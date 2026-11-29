@@ -1,9 +1,9 @@
 'use client';
 
-import { useIsRestoring, useQuery } from '@tanstack/react-query';
+import { useIsRestoring, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Permission } from '@wbm/shared';
 import { BarChart3, MessageCircle, MoreHorizontal, Users, type LucideIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api-client';
 import { firstScreen } from '@/lib/app/install';
 import { appPath, useAppNavigate, useScreen, type AppScreen, type AppTab } from '@/lib/app/navigate';
@@ -63,6 +63,14 @@ export function PhoneShell() {
   useInboxEvents(mounted && online && permissions.has('inbox.view'));
   const twoFactor = useQuery({ queryKey: myTwoFactorKey, queryFn: () => api<MyTwoFactor>('/me/2fa'), enabled: Boolean(me.data), staleTime: 60_000, retry: false });
   const restoring = useIsRestoring();
+  // Back online: refresh what the screens show (FR-019). React Query assumes a connection when the app
+  // opens, so after opening offline it would not notice the connection coming back by itself.
+  const queryClient = useQueryClient();
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    if (online && !wasOnline.current) void queryClient.invalidateQueries();
+    wasOnline.current = online;
+  }, [online, queryClient]);
 
   if (!mounted || !me.data) {
     // Offline with nothing kept on this phone (never opened online, or signed out): say so instead of waiting.

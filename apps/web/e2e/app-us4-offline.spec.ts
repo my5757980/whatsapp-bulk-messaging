@@ -9,6 +9,26 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   test.setTimeout(300_000);
   const suffix = String(Date.now()).slice(-7);
   const diag = collectDiagnostics(page);
+  // In development a Next.js page cannot start without the dev server, so reopening from what the phone
+  // kept cuts the network inside the page (the API and the online flag), while the worker's own offline
+  // answer is checked in a second tab with the browser offline. Production opening on real phones is in
+  // the release checklist.
+  await page.addInitScript(() => {
+    const cut = () => window.localStorage.getItem('wbm-e2e-offline') === '1';
+    const native = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine')!.get!;
+    Object.defineProperty(Navigator.prototype, 'onLine', {
+      configurable: true,
+      get(this: Navigator) {
+        return !cut() && (native.call(this) as boolean);
+      },
+    });
+    const original = window.fetch.bind(window);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (cut() && new URL(url, window.location.href).pathname.startsWith('/api/')) return Promise.reject(new TypeError('Failed to fetch'));
+      return original(input, init);
+    };
+  });
   const admin = await adminOnComputer(browser);
   const nextEmail = `phone.next.${suffix}@company.test`;
   await (await inviteMember(admin, browser, nextEmail, `Next Member ${suffix}`)).context().close();
@@ -51,7 +71,15 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   await page.getByLabel('Reply').fill('Typed without a connection');
   await page.waitForTimeout(1_000);
 
-  // Reopening offline shows the frame, the chat and the draft from the phone (SC-002 on a real phone in the release checklist).
+  // Offline, the worker answers any app screen with the kept frame (a second tab; the live one stays).
+  const probe = await context.newPage();
+  await probe.goto(`/m/chats/${firstChatId}`);
+  await expect(probe.getByTestId('app-loading')).toBeAttached();
+  await probe.close();
+
+  // Reopening without a connection shows the frame, the chat and the draft from the phone.
+  await context.setOffline(false);
+  await page.evaluate(() => window.localStorage.setItem('wbm-e2e-offline', '1'));
   const reopened = Date.now();
   await page.reload();
   await diag.check(
@@ -67,7 +95,10 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
 
   // A customer writes meanwhile; back online, the chat shows it without a reload (SC-006).
   mockInbound(`--from +97152${suffix} --name "${first}" --text "Are you there?" --phone-number-id ${phoneNumberId}`);
-  await context.setOffline(false);
+  await page.evaluate(() => {
+    window.localStorage.removeItem('wbm-e2e-offline');
+    window.dispatchEvent(new Event('online'));
+  });
   await expect(page.getByTestId('offline-banner')).toHaveCount(0, { timeout: 10_000 });
   await diag.check(() => expect(page.getByTestId('timeline')).toContainText('Are you there?', { timeout: 15_000 }));
 
