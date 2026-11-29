@@ -22,6 +22,7 @@ const CONTRACTS = [
   path.join(SPECS, '008-commerce-payments/contracts/commerce-api.openapi.yaml'),
   path.join(SPECS, '009-templates-growth/contracts/templates-growth-api.openapi.yaml'),
   path.join(SPECS, '010-contacts-settings-security/contracts/contacts-settings-api.openapi.yaml'),
+  path.join(SPECS, '011-mobile-app/contracts/app-api.openapi.yaml'),
 ];
 /**
  * The live event stream never ends, so a plain request would hang (inbox-realtime.int-spec.ts covers

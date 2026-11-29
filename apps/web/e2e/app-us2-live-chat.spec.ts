@@ -32,7 +32,7 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
 
   await signInOnPhone(page);
   const headers = await csrfHeaders(page);
-  const phoneNumberId = await connectMockNumber(page, 'App chat', suffix);
+  const { phoneNumberId } = await connectMockNumber(page, 'App chat', suffix);
   const savedReply = await page.request.post('/api/canned-messages', { headers, data: { name: `Opening hours ${suffix}`, type: 'TEXT', text: 'We are open 9 to 6.' } });
   expect(savedReply.status()).toBe(201);
 
@@ -62,9 +62,9 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
   // Text, with thumb-sized buttons.
   const box = page.getByLabel('Reply');
   await box.fill('Yes, it is in stock.');
-  await expectTapTarget(page.getByRole('button', { name: 'Send' }));
+  await expectTapTarget(page.getByRole('button', { name: 'Send', exact: true }));
   await expectTapTarget(page.getByRole('button', { name: 'Add to the message' }));
-  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(timeline).toContainText('Yes, it is in stock.');
 
   // A saved reply with "/", then from the button.
@@ -86,7 +86,7 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
   await page.getByTestId('camera-input').setInputFiles({ name: `photo-${suffix}.png`, mimeType: 'image/png', buffer: solidPng(64, 48) });
   await expect.poll(sentImages, { timeout: 30_000 }).toBe(1);
   await page.getByRole('button', { name: 'Add to the message' }).click();
-  await page.getByRole('button', { name: 'Attach' }).click();
+  await page.getByRole('button', { name: 'Attach', exact: true }).click();
   await page.getByRole('list', { name: 'Media library' }).getByRole('button', { name: new RegExp(`photo-${suffix}`) }).first().click();
   await page.getByRole('button', { name: /^Send "/ }).click();
   await expect.poll(sentImages, { timeout: 30_000 }).toBe(2);
@@ -112,9 +112,9 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
 
   // Transfer to the colleague.
   await page.getByRole('button', { name: 'Chat actions' }).click();
-  await page.getByRole('button', { name: 'Transfer' }).click();
+  await page.getByRole('button', { name: 'Transfer', exact: true }).click();
   await page.getByLabel('Member').selectOption({ label: `${mateName} (agent)` });
-  await page.getByRole('dialog', { name: 'Transfer this chat' }).getByRole('button', { name: 'Transfer' }).click();
+  await page.getByRole('dialog', { name: 'Transfer this chat' }).getByRole('button', { name: 'Transfer', exact: true }).click();
   await expect(page.getByText(new RegExp(`Taken · ${mateName}`))).toBeVisible();
   await page.keyboard.press('Escape');
 

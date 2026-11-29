@@ -25,8 +25,9 @@ export interface AppSummary {
   };
   drips?: { items: Array<{ id: string; name: string; status: string; active: number; finished: number; left: number; canPause: boolean }> };
   ads?: {
-    spendMicros: number;
-    capMicros: number | null;
+    spendMinor: number;
+    capMinor: number | null;
+    currency: string;
     chats: number;
     leads: number;
     items: Array<{ id: string; name: string; status: string; chats: number; leads: number; canPause: boolean }>;

@@ -34,6 +34,7 @@ import { SegmentsController } from './contacts/segments.controller.js';
 import { SegmentsService } from './contacts/segments.service.js';
 import { ConsentService } from './contacts/consent.service.js';
 import { ContactsController } from './contacts/contacts.controller.js';
+import { PhoneImportController, PhoneImportService } from './contacts/phone-import.service.js';
 import { ContactsService } from './contacts/contacts.service.js';
 import { ContactDeletionController } from './contacts/contact-deletion.controller.js';
 import { ContactDeletionService } from './contacts/contact-deletion.service.js';
@@ -166,7 +167,7 @@ export class DomainModule {}
   imports: [DomainModule],
   // Team management needs AuthService, which only the HTTP app loads; keeping these out of
   // DomainModule lets the worker boot without the auth module.
-  providers: [MailerService, InvitationsService, UsersService, PublicContactsService, PublicDripsService, ApiCampaignTriggerService],
+  providers: [MailerService, InvitationsService, UsersService, PublicContactsService, PublicDripsService, ApiCampaignTriggerService, PhoneImportService],
   controllers: [
     NumbersController,
     TemplatesController,
@@ -180,6 +181,8 @@ export class DomainModule {}
     // Feature 010: before ContactsController, whose GET /contacts/:id would catch these paths.
     BulkActionsController,
     ContactsExportController,
+    // Feature 011: phone contacts into contacts.
+    PhoneImportController,
     ContactsController,
     SegmentsController,
     AutoTagsController,

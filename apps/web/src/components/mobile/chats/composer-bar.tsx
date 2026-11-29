@@ -7,9 +7,11 @@ import { MediaPicker, mediaLibraryKey, uploadToLibrary } from '@/components/inbo
 import { NoteComposer } from '@/components/inbox/note-composer';
 import { SavedReplyPicker } from '@/components/inbox/saved-reply-picker';
 import { TemplateSender } from '@/components/inbox/template-sender';
+import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/toaster';
 import { api, ApiError } from '@/lib/api-client';
+import { useDraft } from '@/lib/app/drafts';
 import { OFFLINE_REASON, useOnline } from '@/lib/app/online';
 import { noteTyping } from '@/lib/app/sw-client';
 import { timeLeft } from '@/lib/inbox-queries';
@@ -20,10 +22,14 @@ import { cn } from '@/lib/utils';
 
 const MAX_REPLY_LENGTH = 4096;
 
+type SendBody = Record<string, unknown> & { clientId: string };
+
 /**
- * The phone composer (US2, T027): text with "/" for saved replies, a photo from the camera, a file
- * from the phone or the media library, templates, and notes. It sits above the keyboard because the
- * app's frame follows the visible viewport (resizes-content). The 002 checks and limits apply.
+ * The phone composer (US2 T027, US4 T041): text with "/" for saved replies, a photo from the camera,
+ * a file from the phone or the media library, templates, and notes. It sits above the keyboard because
+ * the app's frame follows the visible viewport (resizes-content). The 002 checks and limits apply.
+ * The draft stays on the phone (offline, after an expired session, across updates); every message has
+ * one client id, so a retry after a dropped connection is never sent twice (FR-019).
  */
 export function ComposerBar({ chat, meId }: { chat: ConversationDetail; meId: string }) {
   const { can } = usePermissions();
@@ -54,8 +60,10 @@ export function ComposerBar({ chat, meId }: { chat: ConversationDetail; meId: st
 function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) {
   const queryClient = useQueryClient();
   const online = useOnline();
-  const [draft, setDraft] = useState('');
+  const draft = useDraft(meId, chat.id);
   const [attachOpen, setAttachOpen] = useState(false);
+  // A send that got no answer (the connection dropped): shown as not sent, retried with the same id.
+  const [unsent, setUnsent] = useState<SendBody | null>(null);
   const camera = useRef<HTMLInputElement>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -63,38 +71,46 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
     return () => window.clearInterval(timer);
   }, []);
 
-  const sent = () => {
+  const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.inboxItems(chat.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.inboxConversation(chat.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.inboxLists });
   };
   const send = useMutation({
-    mutationFn: (body: Record<string, unknown>) => api<ChatItem>(`/inbox/conversations/${chat.id}/messages`, { method: 'POST', json: body }),
+    // Fails at once offline instead of waiting to be sent later: the app has no offline queue (R4).
+    networkMode: 'always',
+    mutationFn: (body: SendBody) => api<ChatItem>(`/inbox/conversations/${chat.id}/messages`, { method: 'POST', json: body }),
     onSuccess: (_item, body) => {
-      if (body.type !== 'media') setDraft('');
-      sent();
+      setUnsent(null);
+      if (body.type !== 'media') draft.clear();
+      refresh();
     },
-    onError: (error) => {
-      toast.error(error instanceof ApiError ? error.message : 'The reply could not be sent');
-      if (error instanceof ApiError && error.code === 'WINDOW_CLOSED') void queryClient.invalidateQueries({ queryKey: queryKeys.inboxConversation(chat.id) });
+    onError: (error, body) => {
+      if (!(error instanceof ApiError)) {
+        setUnsent(body);
+        return;
+      }
+      toast.error(error.message || 'The reply could not be sent');
+      if (error.code === 'WINDOW_CLOSED') void queryClient.invalidateQueries({ queryKey: queryKeys.inboxConversation(chat.id) });
     },
   });
+  const sendNew = (body: Record<string, unknown>) => send.mutate({ ...body, clientId: crypto.randomUUID() });
   // A photo from the camera goes to the media library first, as files from the phone do (002).
   const photo = useMutation({
     mutationFn: (file: File) => uploadToLibrary(file),
     onSuccess: (item) => {
       void queryClient.invalidateQueries({ queryKey: mediaLibraryKey });
-      send.mutate({ type: 'media', mediaAssetId: item.id });
+      sendNew({ type: 'media', mediaAssetId: item.id });
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : 'The photo could not be sent'),
   });
 
-  const picking = draft.startsWith('/');
+  const picking = draft.text.startsWith('/');
   const busy = send.isPending || photo.isPending;
   const submit = () => {
-    const text = draft.trim();
+    const text = draft.text.trim();
     if (!text || picking || busy || !online) return;
-    send.mutate({ type: 'text', text });
+    sendNew({ type: 'text', text });
   };
 
   // Templates work in Past chats too; a chat another member took stays theirs.
@@ -103,11 +119,13 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
     return (
       <div className="grid gap-3 p-3 text-sm text-muted-foreground" data-testid="window-closed">
         <span>🔒 The 24-hour reply window has closed. Free replies are locked until the customer writes again; a template can restart the conversation.</span>
-        {mayAct && (
+        {mayAct && (online ? (
           <div className="[&_button]:min-h-11 [&_button]:w-full">
             <TemplateSender chat={chat} />
           </div>
-        )}
+        ) : (
+          <span>{OFFLINE_REASON}</span>
+        ))}
       </div>
     );
   }
@@ -128,9 +146,22 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
         submit();
       }}
     >
+      {unsent && (
+        <div role="status" data-testid="send-failed" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm">
+          <span>Not sent: the connection dropped.</span>
+          <span className="flex gap-2">
+            <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={send.isPending} onClick={() => send.mutate(unsent)}>
+              Retry
+            </Button>
+            <Button type="button" size="sm" variant="ghost" className="min-h-11" onClick={() => setUnsent(null)}>
+              Dismiss
+            </Button>
+          </span>
+        </div>
+      )}
       {picking && (
         <div className="max-h-60 overflow-y-auto">
-          <SavedReplyPicker query={draft.slice(1)} onSend={(reply, params) => send.mutate({ type: 'canned', cannedMessageId: reply.id, params })} onClose={() => setDraft('')} />
+          <SavedReplyPicker query={draft.text.slice(1)} onSend={(reply, params) => sendNew({ type: 'canned', cannedMessageId: reply.id, params })} onClose={() => draft.setText('')} />
         </div>
       )}
       <div className="flex items-end gap-1.5">
@@ -156,7 +187,7 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
               className="flex min-h-11 items-center gap-3 rounded-md border px-3 text-sm"
               onClick={() => {
                 setAttachOpen(false);
-                setDraft('/');
+                draft.setText('/');
               }}
             >
               <MessageSquareText className="h-5 w-5" aria-hidden /> Saved replies
@@ -165,7 +196,7 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
               <MediaPicker
                 disabled={busy}
                 onSend={(item, caption) => {
-                  send.mutate({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) });
+                  sendNew({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) });
                   setAttachOpen(false);
                 }}
               />
@@ -192,16 +223,16 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
           className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder='Message ("/" for saved replies)'
           maxLength={MAX_REPLY_LENGTH}
-          value={draft}
+          value={draft.text}
           onChange={(event) => {
             noteTyping();
-            setDraft(event.target.value);
+            draft.setText(event.target.value);
           }}
         />
         <button
           type="submit"
           aria-label="Send"
-          disabled={!draft.trim() || picking || busy || !online}
+          disabled={!draft.text.trim() || picking || busy || !online}
           title={online ? undefined : OFFLINE_REASON}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
         >

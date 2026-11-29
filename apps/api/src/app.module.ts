@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { ApiFeaturesModule } from './modules/domain.module.js';
 import { HealthModule } from './modules/health/health.controller.js';
 import { AiApiModule } from './modules/ai/ai.module.js';
+import { MobileModule } from './modules/mobile/mobile.module.js';
 import { FlowsApiModule } from './modules/flows/flows.module.js';
 import { GrowthApiModule } from './modules/growth/growth.module.js';
 import { IntegrationsApiModule } from './modules/integrations/integrations.module.js';
@@ -49,6 +50,8 @@ import { WebhooksApiModule } from './modules/webhooks/webhooks.module.js';
     PaymentsApiModule,
     CommerceApiModule,
     OtpApiModule,
+    // Feature 011: the phone app's quick views.
+    MobileModule,
   ],
 })
 export class AppModule {}

@@ -144,8 +144,8 @@ test('US1: signing in from the installed app with two-factor sign-in, and signin
   // Reopening keeps the session; signing out asks to sign in again.
   await page.goto('/m');
   await expect(page.getByRole('heading', { name: 'Chats' })).toBeVisible();
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto('/m');
   await expect(page).toHaveURL(/\/login/);

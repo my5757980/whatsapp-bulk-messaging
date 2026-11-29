@@ -133,10 +133,11 @@ components:
                   canPause: { type: boolean }
         ads:
           type: object
-          required: [spendMicros, capMicros, chats, leads, items]
+          required: [spendMinor, capMinor, currency, chats, leads, items]
           properties:
-            spendMicros: { type: integer, description: USD micros this month }
-            capMicros: { type: [integer, 'null'] }
+            spendMinor: { type: integer, description: "This month's spend in the ad account's currency, minor units (007)" }
+            capMinor: { type: [integer, 'null'], description: 'The monthly spending cap in minor units, or null' }
+            currency: { type: string }
             chats: { type: integer }
             leads: { type: integer }
             items:

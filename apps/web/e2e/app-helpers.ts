@@ -8,6 +8,8 @@ import { totp } from './totp';
 // on a phone, the installed app and the iPhone emulated with init scripts, a fake Contact Picker,
 // layout checks and contact cards made per run (unique numbers on every run).
 export const PHONE = devices['Pixel 7'];
+/** In the phone project, a bare browser.newContext() takes the phone settings too; a computer needs its own. */
+export const COMPUTER = devices['Desktop Chrome'];
 export const IPHONE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 export const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -59,6 +61,8 @@ export async function asIphone(browser: Browser, options: { installed?: boolean 
     deviceScaleFactor: 3,
     isMobile: true,
     hasTouch: true,
+    // Headless Chromium answers 'denied' without it, which hides the alerts flow.
+    permissions: ['notifications'],
   });
   if (options.installed) {
     await asInstalledApp(context);
@@ -95,12 +99,12 @@ export async function expectTapTarget(locator: Locator): Promise<void> {
   expect(box!.height).toBeGreaterThanOrEqual(44);
 }
 
-/** Unique UAE numbers for this run: a mobile (+97150…) and a Dubai landline (+9714…). */
+/** Unique UAE numbers for this run: a mobile (+97150…) and a Dubai landline (+9714[2-8]…). */
 export function uniqueNumbers(seed = Date.now()): { mobile: (n: number) => string; landline: (n: number) => string } {
   const base = String(seed).slice(-6);
   return {
     mobile: (n: number) => `+97150${base}${n}`,
-    landline: (n: number) => `+9714${base}${n}`,
+    landline: (n: number) => `+9714${2 + (n % 7)}${base}`,
   };
 }
 
@@ -142,7 +146,7 @@ export async function inviteMember(admin: Page, browser: Browser, email: string,
   await admin.getByRole('button', { name: 'Create invitation' }).click();
   const link = await admin.getByLabel('Invitation link').inputValue();
   await admin.keyboard.press('Escape');
-  const member = await (await browser.newContext()).newPage();
+  const member = await (await browser.newContext({ ...COMPUTER })).newPage();
   await member.goto(link);
   await member.getByLabel('Your name').fill(name);
   await member.getByLabel('Password (at least 12 characters)').fill(MEMBER_PASSWORD);
@@ -154,7 +158,7 @@ export async function inviteMember(admin: Page, browser: Browser, email: string,
 
 /** The admin on a computer-sized page (the dashboard). */
 export async function adminOnComputer(browser: Browser): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
+  const page = await (await browser.newContext({ ...COMPUTER })).newPage();
   await page.goto('/login');
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
@@ -164,14 +168,25 @@ export async function adminOnComputer(browser: Browser): Promise<Page> {
 }
 
 /** A connected mock number with synced templates (as the 002 specs do). */
-export async function connectMockNumber(page: Page, prefix: string, suffix: string): Promise<string> {
+export async function connectMockNumber(page: Page, prefix: string, suffix: string): Promise<{ phoneNumberId: string; wabaId: string; numberId: string; label: string }> {
   const headers = await csrfHeaders(page);
   const phoneNumberId = `7${prefix.length}${suffix}`;
-  const connect = await page.request.post('/api/numbers', {
-    headers,
-    data: { label: `${prefix} ${suffix}`, wabaId: `MOCK_WABA_${prefix.replace(/\W/g, '')}${suffix}`, phoneNumberId, accessToken: 'mock-token' },
-  });
+  const wabaId = `MOCK_WABA_${prefix.replace(/\W/g, '')}${suffix}`;
+  const label = `${prefix} ${suffix}`;
+  const connect = await page.request.post('/api/numbers', { headers, data: { label, wabaId, phoneNumberId, accessToken: 'mock-token' } });
   expect(connect.status()).toBe(201);
+  const numberId = ((await connect.json()) as { id: string }).id;
   expect((await page.request.post('/api/templates/sync', { headers })).ok()).toBe(true);
-  return phoneNumberId;
+  return { phoneNumberId, wabaId, numberId, label };
+}
+
+/** The approved order_confirmation template of a mock account (BODY.1 and BODY.2), once synced. */
+export async function syncedTemplate(page: Page, wabaId: string, name = 'order_confirmation'): Promise<{ id: string; name: string }> {
+  let template: { id: string; name: string } | undefined;
+  await expect(async () => {
+    const list = (await (await page.request.get(`/api/templates?wabaId=${wabaId}&status=APPROVED`)).json()) as Array<{ id: string; name: string }>;
+    template = list.find((t) => t.name === name);
+    expect(template).toBeDefined();
+  }).toPass({ timeout: 45_000 });
+  return template!;
 }

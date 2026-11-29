@@ -15,10 +15,14 @@ import { myTwoFactorKey, type MyTwoFactor } from '@/lib/two-factor';
 import { cn } from '@/lib/utils';
 import { ChatScreen } from './chats/chat-screen';
 import { ChatsScreen } from './chats/chats-screen';
+import { BroadcastWizard } from './broadcast/broadcast-wizard';
+import { ResultsScreen } from './results/results-screen';
+import { ContactScreen } from './contacts/contact-screen';
+import { ContactsScreen } from './contacts/contacts-screen';
+import { PhoneImportScreen } from './contacts/phone-import';
 import { InstallBanner } from './install-help';
 import { MoreScreen } from './more/more-screen';
 import { OfflineBanner } from './offline-banner';
-import { PlaceholderScreen } from './placeholder-screen';
 import { UpdatedNotice } from './updated-notice';
 
 const TABS: Array<{ tab: AppTab; label: string; icon: LucideIcon; permission?: Permission }> = [
@@ -33,9 +37,10 @@ function Screen({ tab, screen, me }: { tab: AppTab; screen: AppScreen; me: Me })
     case 'chats':
       return screen.id ? <ChatScreen id={screen.id} meId={me.id} /> : <ChatsScreen />;
     case 'contacts':
-      return <PlaceholderScreen title="Contacts" webPath="/contacts" text="Contacts open on the full page for now." />;
+      if (screen.sub === 'import') return <PhoneImportScreen />;
+      return screen.id ? <ContactScreen id={screen.id} /> : <ContactsScreen />;
     case 'results':
-      return <PlaceholderScreen title="Results" webPath="/campaigns" text="Campaign, drip, ad and AI agent results open on the full page for now." />;
+      return screen.sub === 'broadcast' ? <BroadcastWizard /> : <ResultsScreen />;
     case 'more':
       return <MoreScreen me={me} sub={screen.id} />;
   }
@@ -69,7 +74,7 @@ export function PhoneShell() {
   const tabs = TABS.filter((t) => !t.permission || permissions.has(t.permission));
   const tab: AppTab = screen.tab && tabs.some((t) => t.tab === screen.tab) ? screen.tab : firstScreen(permissions);
   // Inside a chat the composer needs the room; the tabs come back on the list.
-  const showTabs = !(tab === 'chats' && screen.id);
+  const showTabs = !(tab === 'chats' && screen.id) && screen.sub !== 'broadcast';
   const mustSetUp = twoFactor.data?.required === true && !twoFactor.data.enabled;
 
   return (

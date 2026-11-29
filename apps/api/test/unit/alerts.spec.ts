@@ -69,6 +69,10 @@ describe('alert rules', () => {
     expect(rule('WbmOtpSlow')).toMatch(/histogram_quantile\(0\.95[\s\S]*wbm_otp_send_seconds_bucket\[10m\][\s\S]*> 5[\s\S]*for: 10m/);
   });
 
+  it('warn when phone alerts fail (011 T061): over 20% of push alerts, at least 20, in 15 minutes', () => {
+    expect(rule('WbmPushFailing')).toMatch(/wbm_push_alerts_total\{result="failed"\}\[15m\][\s\S]*> 0\.20[\s\S]*>= 20[\s\S]*for: 5m/);
+  });
+
   it('warn when date automations fall behind or sign-in codes keep failing (010 T083)', () => {
     expect(rule('WbmDateAutomationBehind')).toMatch(/max\(wbm_date_automation_behind\) > 0[\s\S]*for: 10m/);
     expect(rule('WbmSecondStepFailures')).toMatch(/wbm_login_second_step_total\{result="failed"\}\[15m\]\)\) > 30/);

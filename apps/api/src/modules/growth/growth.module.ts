@@ -58,5 +58,7 @@ export class GrowthDomainModule {}
     },
   ],
   controllers: [LinkRedirectController, TrackedLinksController, ClicksController, RetriesController, DripsController],
+  // Feature 011: the phone app's quick views read the same drip results (MobileModule).
+  exports: [DripResultsService],
 })
 export class GrowthApiModule {}

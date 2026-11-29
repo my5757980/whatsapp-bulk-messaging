@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { MetricsService } from '../../../common/metrics/metrics.service.js';
 import type { Redis } from 'ioredis';
 import { PrismaService } from '../../../common/prisma/prisma.service.js';
 import { REDIS_CLIENT } from '../../../common/queue/queue.module.js';
@@ -39,6 +40,7 @@ export class PushService {
     private readonly prisma: PrismaService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     @Inject(PUSH_SENDER) private readonly sender: PushSender,
+    @Optional() private readonly metrics?: MetricsService,
   ) {}
 
   get enabled(): boolean {
@@ -57,16 +59,20 @@ export class PushService {
   }
 
   private async deliver(device: { id: string; endpoint: string; p256dh: string; auth: string }, payload: PushPayload): Promise<boolean> {
+    const kind = payload.kind ?? 'other';
     try {
       await this.sender.send({ endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } }, JSON.stringify(payload), { TTL: PUSH_TTL_SECONDS });
       await this.prisma.pushDevice.updateMany({ where: { id: device.id }, data: { lastSuccessAt: new Date() } });
+      this.metrics?.pushAlertsTotal.inc({ kind, result: 'sent' });
       return true;
     } catch (error) {
       const status = (error as { statusCode?: unknown }).statusCode;
       if (status === 404 || status === 410) {
         await this.prisma.pushDevice.deleteMany({ where: { id: device.id } });
+        this.metrics?.pushAlertsTotal.inc({ kind, result: 'gone' });
       } else {
         this.logger.warn({ err: (error as Error).message, status, deviceId: device.id }, 'Push alert not delivered');
+        this.metrics?.pushAlertsTotal.inc({ kind, result: 'failed' });
       }
       return false;
     }

@@ -23,8 +23,8 @@ test('US3: alert kinds, hidden text and devices on the phone', async ({ page }) 
   const suffix = String(Date.now()).slice(-8);
   await asInstalledApp(page);
   await signInOnPhone(page);
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('button', { name: 'Alerts' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'Alerts', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Alerts' })).toBeVisible();
 
   await setSwitch(page, 'Messages in other chats', false);

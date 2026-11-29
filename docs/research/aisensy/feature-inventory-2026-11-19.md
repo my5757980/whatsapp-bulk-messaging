@@ -176,7 +176,7 @@
 | 12.1 | **Website chat button / widget**: number, colour, CTA text, position, margins, corner radius, pre-filled message, widget brand name, image and greeting, per-URL settings; "Generate Snippet" | ✅ A website chat button with a designer and preview, page rules and a snippet; opens and chats counted through chat links (009) | 009 Templates and growth |
 | 12.2 | WhatsApp link and QR generator | ✅ A WhatsApp link and QR generator, with saving as a tracked chat link for our numbers (009) | 009 Templates and growth |
 | 12.3 | Website popup builder, pricing calculator, free AI tools (lead magnets) | ➖ Their marketing tools; a link/QR/widget generator covers our use | – |
-| 12.4 | Android and iOS apps: live chat with push, broadcasts, drip, ads, contact sync, templates, AI agents | ❌ | Mobile (installable web app with push first) |
+| 12.4 | Android and iOS apps: live chat with push, broadcasts, drip, ads, contact sync, templates, AI agents | ✅ The platform installs on Android and iPhone home screens: live chat on phones, alerts with six kinds and hidden text (iPhone from the home screen), offline reading and drafts, quick views of campaigns, drips, ads and AI agents with pause and resume, broadcasts from a template, contacts with call, chat and phone contact import with consent (011). Store apps are not planned. | 011 |
 
 ## 13. Commercial items that do not apply to us ➖
 
@@ -190,7 +190,7 @@
 
 ## Roadmap to full functional parity
 
-Feature numbers follow the order specs are started. 002 to 010 are built; each remaining row gets the
+Feature numbers follow the order specs are started. 002 to 011 are built; each remaining row gets the
 next free number when its spec starts. Agreed order: the AI agent, campaign growth (click tracking
 and drips), integrations, click-to-WhatsApp ads, payments and templates growth are built; the other
 rows are scheduled around them.
@@ -206,7 +206,7 @@ rows are scheduled around them.
 | **008 Commerce and payments** ✅ built | Items 3.13, 4.8, 6.12, 7.4, 8.1–8.4 (8.3 as Stripe payment links) and 11.8: payment requests from chat, flows, campaigns, the API and store orders with statuses, reminders, reports and retargeting; the Meta catalog with product messages and carts into chat orders; WhatsApp Forms; commerce flow steps. Still open: webviews (8.5, optional) | 003, 006 |
 | **009 Templates and growth** ✅ built | Items 4.1, 4.3–4.7, 4.9 and 4.11; 5.3, 5.6 (replied), 5.13 and 5.14; 12.1 and 12.2: one-time codes with authentication templates and a code API, carousel and limited-time offer templates, time-to-live, media from web addresses, replied counts and every row, overview, team and opt-in reports, samples, help, the website chat button and the link generator | 001, 006 |
 | **010 Contacts, settings and security** ✅ built | Items 1.3, 1.4, 1.6 and 2.3; 3.2, 3.3, 3.5, 3.8, 3.9 and 3.10 (3.7 first-message tags came with 003); 5.11: segments with behaviour rules, bulk and automatic tags, lead sources, the contacts export, global attributes, keyword replies, birthday and date automations, two-factor sign-in, the business profile with name status and the blue tick checklist, and number guides. | 001 |
-| **Mobile (installable app with push)** | Item 12.4 | 002 |
+| **011 Mobile app (installable, with alerts)** ✅ built | Item 12.4: the installable app with live chat on phones, six alert kinds and hidden text, offline reading and drafts with safe sends, quick views with pause and resume, broadcasts from a template, and contacts with phone contact import. Still open: store apps (optional) | 002, 005, 007, 010 |
 
 **What depends on Meta, not on us:**
 - business verification and tier upgrades

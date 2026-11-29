@@ -45,6 +45,7 @@ paths:
         - { name: tagId, in: query, schema: { type: string, format: uuid } }
         - { name: attribute, in: query, description: '"key:value", exact match', schema: { type: string, maxLength: 200 } }
         - { name: campaignId, in: query, description: contacts who received this campaign, schema: { type: string, format: uuid } }
+        - { name: contactId, in: query, description: 'Feature 011: one contact''s chats', schema: { type: string, format: uuid } }
         - { name: q, in: query, description: contact name or phone digits, schema: { type: string, maxLength: 100 } }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
