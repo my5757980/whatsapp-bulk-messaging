@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Overview API (feature 012)
+  version: 1.0.0
+  description: >-
+    Read-only routes for the overview home page and the first-steps guide. The overview is built on
+    the server from the services the detail pages already use (009 reports, 002 chat counts, 011
+    summary pieces, 008 payments summary, 001 numbers), so its totals match theirs. Sections the
+    member may not see are left out. No earlier contract changes. Errors use the 001 Error shape.
+servers:
+  - url: /api
+security:
+  - sessionCookie: []
+tags:
+  - name: overview
+paths:
+  /overview:
+    get:
+      tags: [overview]
+      summary: Key numbers and daily trends for the member's role (FR-027 – FR-029)
+      description: >-
+        Any signed-in member. Each section appears only with its permission: messages with
+        reports.view, chats with inbox.view, campaigns, drips and ads with campaigns.view, ai with
+        ai.manage, payments with payments.view, numbers with numbers.view. Days are local days in
+        the company's time zone. today runs from local midnight to now; 7d and 30d are the last 7
+        or 30 local days, including today.
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [today, 7d, 30d], default: 7d } }
+      responses:
+        '200': { description: Overview, content: { application/json: { schema: { $ref: '#/components/schemas/Overview' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /overview/first-steps:
+    get:
+      tags: [overview]
+      summary: Which setup steps the company has done, from existing data (FR-026)
+      x-permission: settings.manage
+      responses:
+        '200': { description: First steps, content: { application/json: { schema: { $ref: '#/components/schemas/FirstSteps' } } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: sid }
+  responses:
+    Unauthenticated: { description: UNAUTHENTICATED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: FORBIDDEN, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    ValidationError: { description: VALIDATION_FAILED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    MessageCounts:
+      type: object
+      required: [sent, delivered, read, replied, failed]
+      properties:
+        sent: { type: integer, minimum: 0 }
+        delivered: { type: integer, minimum: 0 }
+        read: { type: integer, minimum: 0 }
+        replied: { type: integer, minimum: 0 }
+        failed: { type: integer, minimum: 0 }
+    Overview:
+      type: object
+      required: [range, from, to, timezone]
+      description: Sections the member may not see are absent, not zero.
+      properties:
+        range: { type: string, enum: [today, 7d, 30d] }
+        from: { type: string, format: date, description: First local day of the range. }
+        to: { type: string, format: date, description: Last local day of the range (today). }
+        timezone: { type: string, description: The company's IANA time zone. }
+        messages:
+          type: object
+          required: [totals, days]
+          properties:
+            totals: { $ref: '#/components/schemas/MessageCounts' }
+            days:
+              type: array
+              description: One entry per local day of the range, oldest first, including days with no messages.
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/MessageCounts'
+                  - { type: object, required: [day], properties: { day: { type: string, format: date } } }
+        chats:
+          type: object
+          required: [open, waiting, taken]
+          properties:
+            open: { type: integer, minimum: 0 }
+            waiting: { type: integer, minimum: 0 }
+            taken: { type: integer, minimum: 0 }
+        campaigns:
+          type: object
+          required: [running, scheduled, totals]
+          properties:
+            running: { type: integer, minimum: 0 }
+            scheduled: { type: integer, minimum: 0 }
+            totals: { $ref: '#/components/schemas/MessageCounts' }
+        drips:
+          type: object
+          required: [active, enrolled, finished]
+          properties:
+            active: { type: integer, minimum: 0, description: Drips currently running. }
+            enrolled: { type: integer, minimum: 0, description: Contacts enrolled in the range. }
+            finished: { type: integer, minimum: 0, description: Enrolments finished in the range. }
+        ads:
+          type: object
+          required: [active, chats, spendMinor, currency]
+          properties:
+            active: { type: integer, minimum: 0 }
+            chats: { type: integer, minimum: 0, description: Chats started from ads in the range. }
+            spendMinor: { type: [integer, 'null'], description: "Spend in the range from Meta's results, when the ads connection reports it." }
+            currency: { type: [string, 'null'] }
+        ai:
+          type: object
+          required: [conversations, replies, handedOver]
+          properties:
+            conversations: { type: integer, minimum: 0 }
+            replies: { type: integer, minimum: 0 }
+            handedOver: { type: integer, minimum: 0 }
+        payments:
+          type: object
+          required: [paidCount, paidMinor, currency]
+          properties:
+            paidCount: { type: integer, minimum: 0 }
+            paidMinor: { type: integer, minimum: 0 }
+            currency: { type: string }
+        numbers:
+          type: array
+          items:
+            type: object
+            required: [id, label, tier, quality]
+            properties:
+              id: { type: string, format: uuid }
+              label: { type: string }
+              tier: { type: [string, 'null'], description: Meta's messaging limit tier as stored on the number. }
+              quality: { type: string, enum: [GREEN, YELLOW, RED, UNKNOWN] }
+    FirstSteps:
+      type: object
+      required: [numberConnected, templateApproved, contactsAdded, campaignSent, teamInvited, chatReplied, done]
+      properties:
+        numberConnected: { type: boolean }
+        templateApproved: { type: boolean }
+        contactsAdded: { type: boolean }
+        campaignSent: { type: boolean }
+        teamInvited: { type: boolean }
+        chatReplied: { type: boolean }
+        done: { type: boolean, description: True when every step is done; the guide then disappears. }
