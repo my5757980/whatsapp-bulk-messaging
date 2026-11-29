@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useIsRestoring, useQuery } from '@tanstack/react-query';
 import type { Permission } from '@wbm/shared';
 import { BarChart3, MessageCircle, MoreHorizontal, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -62,11 +62,18 @@ export function PhoneShell() {
   // One live event stream while the app is open and online (FR-008).
   useInboxEvents(mounted && online && permissions.has('inbox.view'));
   const twoFactor = useQuery({ queryKey: myTwoFactorKey, queryFn: () => api<MyTwoFactor>('/me/2fa'), enabled: Boolean(me.data), staleTime: 60_000, retry: false });
+  const restoring = useIsRestoring();
 
   if (!mounted || !me.data) {
+    // Offline with nothing kept on this phone (never opened online, or signed out): say so instead of waiting.
+    const nothingKept = mounted && !online && !restoring && !me.isFetching;
     return (
-      <div className="mx-auto flex h-dvh max-w-md flex-col items-center justify-center gap-2 text-sm text-muted-foreground" data-testid="app-loading">
-        Loading…
+      <div
+        className="mx-auto flex h-dvh max-w-md flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted-foreground"
+        data-testid="app-loading"
+        data-waiting={!mounted ? 'start' : restoring ? 'phone-storage' : 'member'}
+      >
+        {nothingKept ? 'You are offline, and nothing is saved on this phone yet. Connect once to sign in and load your chats.' : 'Loading…'}
       </div>
     );
   }

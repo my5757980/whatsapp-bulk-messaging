@@ -84,9 +84,12 @@ test('US3: iPhone alerts need the app on the home screen', async ({ browser }) =
   // in the page, since CI runs without one and the worker-controlled page bypasses routes.
   const app = await asIphone(browser, { installed: true });
   await answerApiGet(app, '/api/push/vapid-public-key', { publicKey: KEYS.p256dh });
-  // The screen only checks that the push interfaces exist; headless Chromium may leave one out.
+  // The screen only checks that the push interfaces exist; headless Chromium may leave one out. Its
+  // contexts also answer "denied" for notifications even when granted; an iPhone not asked yet says
+  // "default".
   await app.addInitScript(() => {
     if (!('PushManager' in window)) Object.defineProperty(window, 'PushManager', { configurable: true, value: class PushManager {} });
+    if ('Notification' in window) Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'default' });
   });
   const diag = collectDiagnostics(app);
   await signInOnPhone(app);

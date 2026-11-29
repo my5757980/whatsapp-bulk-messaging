@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { adminOnComputer, connectMockNumber, inviteMember, MEMBER_PASSWORD, mockInbound, signInOnPhone } from './app-helpers';
+import { adminOnComputer, connectMockNumber, inviteMember, MEMBER_PASSWORD, mockInbound, phoneCacheKeys, phoneState, signInOnPhone } from './app-helpers';
 import { collectDiagnostics } from './diagnostics';
 
 // T038 (feature 011, quickstart US4): the app opens offline with the last loaded chats, keeps the
@@ -33,8 +33,15 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await rowOf(first).click();
   await expect(page.getByTestId('timeline')).toContainText('First question');
-  // The phone cache is written at most once a second.
-  await page.waitForTimeout(2_000);
+  const firstChatId = page.url().split('/').pop()!;
+  // The phone keeps the member, the chat list and the opened chat (FR-017).
+  await diag.check(
+    () =>
+      expect
+        .poll(() => phoneCacheKeys(page), { timeout: 10_000 })
+        .toEqual(expect.arrayContaining(['["me"]', `["inbox","conversation","${firstChatId}"]`, `["inbox","items","${firstChatId}"]`])),
+    () => phoneState(page),
+  );
 
   // Offline: the banner, readable chats, and sending disabled with a reason.
   await context.setOffline(true);
@@ -47,7 +54,10 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   // Reopening offline shows the frame, the chat and the draft from the phone (SC-002 on a real phone in the release checklist).
   const reopened = Date.now();
   await page.reload();
-  await diag.check(() => expect(page.getByTestId('timeline')).toContainText('First question', { timeout: 10_000 }));
+  await diag.check(
+    () => expect(page.getByTestId('timeline')).toContainText('First question', { timeout: 10_000 }),
+    () => phoneState(page),
+  );
   expect(Date.now() - reopened).toBeLessThan(10_000);
   await expect(page.getByTestId('offline-banner')).toBeVisible();
   await expect(page.getByLabel('Reply')).toHaveValue('Typed without a connection');

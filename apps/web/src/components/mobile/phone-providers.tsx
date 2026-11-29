@@ -55,7 +55,7 @@ export function PhoneProviders({ children }: { children: ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="mx-auto flex h-dvh max-w-md items-center justify-center text-sm text-muted-foreground" data-testid="app-loading">
+      <div className="mx-auto flex h-dvh max-w-md items-center justify-center text-sm text-muted-foreground" data-testid="app-loading" data-waiting="providers">
         Loading…
       </div>
     );

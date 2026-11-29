@@ -99,6 +99,54 @@ export async function answerApiGet(target: Page | BrowserContext, path: string, 
   );
 }
 
+/**
+ * The query keys the phone keeps for the signed-in member (IndexedDB `wbm-app-<id>`, store
+ * `query-cache`). The database is only read when it exists, so the check never creates it.
+ */
+export async function phoneCacheKeys(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const member = window.localStorage.getItem('wbm-app-user');
+    const name = `wbm-app-${member}`;
+    if (!member || !(await indexedDB.databases()).some((db) => db.name === name)) return [];
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(name);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      if (!db.objectStoreNames.contains('query-cache')) return [];
+      const stored = await new Promise<{ clientState?: { queries?: Array<{ queryKey: unknown[] }> } } | undefined>((resolve, reject) => {
+        const request = db.transaction('query-cache').objectStore('query-cache').get('client');
+        request.onsuccess = () => resolve(request.result as never);
+        request.onerror = () => reject(request.error);
+      });
+      return (stored?.clientState?.queries ?? []).map((query) => JSON.stringify(query.queryKey));
+    } finally {
+      db.close();
+    }
+  });
+}
+
+/** What the phone app holds right now, for failure messages of the offline checks. */
+export async function phoneState(page: Page): Promise<string> {
+  const page_ = await page.evaluate(async () => {
+    const shellCaches = (await caches.keys()).filter((key) => key.startsWith('wbm-shell'));
+    const shellPaths = (await Promise.all(shellCaches.map(async (key) => (await (await caches.open(key)).keys()).map((r) => new URL(r.url).pathname)))).flat();
+    return {
+      url: window.location.pathname,
+      controller: navigator.serviceWorker.controller ? 'yes' : 'no',
+      reactStarted: Object.keys(document).some((key) => key.startsWith('__reactContainer')),
+      waiting: document.querySelector('[data-testid="app-loading"]')?.getAttribute('data-waiting') ?? null,
+      member: window.localStorage.getItem('wbm-app-user'),
+      databases: (await indexedDB.databases()).map((db) => db.name),
+      caches: await caches.keys(),
+      shellPaths,
+    };
+  });
+  const keys = await phoneCacheKeys(page).catch((e: unknown) => [`(unreadable: ${(e as Error).message})`]);
+  return JSON.stringify({ ...page_, keptQueries: keys.length, keptKeys: keys.slice(0, 12) });
+}
+
 /** A new phone context (Pixel 7), for a second member in the same test. */
 export async function newPhonePage(browser: Browser): Promise<Page> {
   return (await browser.newContext({ ...PHONE })).newPage();
