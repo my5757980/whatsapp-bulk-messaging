@@ -15,8 +15,15 @@ take the longest.
 
 - [ ] **A1. Business portfolio (Admin).**
   - Use one Meta business portfolio (Meta Business Suite) for the company.
-  - The person doing the steps below needs **full control** of it; Security Center is not
-    reachable without it.
+  - The person doing the steps below needs **full control** of it, the highest access level. Security
+    Center is not reachable without it.
+  - **No portfolio yet:**
+    1. Sign in at business.facebook.com with a Facebook profile.
+    2. Open the menu under **Home** (top left) → **Create a business portfolio**.
+    3. Enter the company's name as on its licence, without special characters. Then your name and
+       the company email, which Meta emails to confirm.
+  - Then, under **Settings → People → Invite people**, give the company's owner **full control** too,
+    so the account never depends on one person. Turn on two-factor sign-in for both.
 - [ ] **A2. Website (Admin).**
   - The company's website must load over **https**; business verification checks it.
   - The platform's own address can be a subdomain of the same domain (see A5).
@@ -181,6 +188,8 @@ Each one has its own list in its feature's release checklist.
 
 ## Sources (read 2026-11-30)
 
+- [Create a business portfolio in Meta Business Suite](https://www.facebook.com/business/help/1710077379203657)
+- [Add people to a business portfolio](https://www.facebook.com/business/help/2169003770027706)
 - [Verify your business in Meta Business Suite](https://www.facebook.com/business/help/2058515294227817)
 - [Troubleshoot why your business can't be verified](https://www.facebook.com/business/help/2342133782492969)
 - [Cloud API: get started](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started)
