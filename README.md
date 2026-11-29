@@ -687,6 +687,9 @@ the web proxy.
 
 ## Production notes
 
+To take the platform live, follow the [go-live runbook](docs/go-live.md): Meta verification and the
+number, the server, connecting WhatsApp, the optional parts and the final checks.
+
 - **Images:**
   - API and worker: `docker build -f apps/api/Dockerfile -t wbm-api .` The default command runs
     the API; run `node dist/worker.js` for the worker.
@@ -731,6 +734,7 @@ the web proxy.
 
 ## Documentation
 
+- [Go-live runbook](docs/go-live.md)
 - [Specification](specs/001-whatsapp-bulk-messaging/spec.md)
 - [Implementation plan](specs/001-whatsapp-bulk-messaging/plan.md),
   [research](specs/001-whatsapp-bulk-messaging/research.md) and
