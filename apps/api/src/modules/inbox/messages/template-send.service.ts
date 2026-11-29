@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 import { AppError } from '../../../common/errors/app-error.js';
+import { isUniqueViolation } from '../../../common/prisma/prisma-errors.js';
 import { PrismaService } from '../../../common/prisma/prisma.service.js';
 import { QueueRegistry } from '../../../common/queue/queue.module.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
@@ -19,6 +20,8 @@ export const SendTemplateSchema = z.strictObject({
   templateId: z.uuid(),
   params: z.record(z.string(), z.string().max(1024)).default({}),
   headerMediaAssetId: z.uuid().optional(),
+  // Feature 011 (R4): made by the phone per message, so a retry after a dropped connection is not sent twice.
+  clientId: z.uuid().optional(),
 });
 export type SendTemplateInput = z.infer<typeof SendTemplateSchema>;
 
@@ -39,6 +42,29 @@ export class TemplateSendService {
   ) {}
 
   async send(viewer: Viewer, conversationId: string, input: SendTemplateInput): Promise<ChatItemDto> {
+    // Feature 011 (R4): a repeat of a send that already reached us answers that item and sends nothing.
+    if (input.clientId) {
+      const repeat = await this.sentWithClientId(viewer, conversationId, input.clientId);
+      if (repeat) return repeat;
+    }
+    try {
+      return await this.sendOnce(viewer, conversationId, input);
+    } catch (error) {
+      if (input.clientId && isUniqueViolation(error)) {
+        const repeat = await this.sentWithClientId(viewer, conversationId, input.clientId);
+        if (repeat) return repeat;
+      }
+      throw error;
+    }
+  }
+
+  private async sentWithClientId(viewer: Viewer, conversationId: string, clientId: string): Promise<ChatItemDto | null> {
+    await this.conversations.loadVisible(viewer, conversationId);
+    const existing = await this.prisma.chatMessage.findFirst({ where: { conversationId, clientId }, include: ITEM_INCLUDE });
+    return existing ? toItemDto(existing) : null;
+  }
+
+  private async sendOnce(viewer: Viewer, conversationId: string, input: SendTemplateInput): Promise<ChatItemDto> {
     const chat = await this.conversations.loadVisible(viewer, conversationId);
     if (!chat.contactId) throw refuse('VALIDATION_FAILED', 'This contact was deleted, so the chat cannot be answered');
     if (chat.number.connectionStatus !== 'CONNECTED' || !chat.number.sendingEnabled) {
@@ -91,7 +117,17 @@ export class TemplateSendService {
       });
       await tx.messageEvent.create({ data: { messageId: created.id, type: 'QUEUED', occurredAt: now, dedupeKey: `${created.id}:queued` } });
       await tx.chatMessage.create({
-        data: { id: itemId, conversationId, kind: 'MESSAGE_REF', origin: 'MEMBER', contentType: 'TEMPLATE', messageId: created.id, sentByUserId: viewer.id, occurredAt: now },
+        data: {
+          id: itemId,
+          conversationId,
+          kind: 'MESSAGE_REF',
+          origin: 'MEMBER',
+          contentType: 'TEMPLATE',
+          messageId: created.id,
+          sentByUserId: viewer.id,
+          occurredAt: now,
+          clientId: input.clientId ?? null,
+        },
       });
       await tx.$executeRaw`
         UPDATE conversations

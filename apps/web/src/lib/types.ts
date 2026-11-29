@@ -132,6 +132,8 @@ export interface Campaign {
   offerConfig?: CampaignOfferConfig | null;
   cardMedia?: CampaignCardMedia[] | null;
   allowDuplicateRows?: boolean;
+  /** Feature 011 (R7): created from the phone wizard. */
+  startedInApp?: boolean;
   state: CampaignState;
   scheduledAt: string | null;
   timezone: string;

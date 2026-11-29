@@ -17,6 +17,8 @@ export default tseslint.config(
       '**/next-env.d.ts',
       '.specify/**',
       'history/**',
+      // Generated from apps/web/sw/sw.js by apps/web/scripts/build-sw.mjs (feature 011).
+      'apps/web/public/sw.js',
     ],
   },
   js.configs.recommended,
@@ -39,5 +41,10 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: { emitDecoratorMetadata: true, experimentalDecorators: true },
     },
+  },
+  {
+    // The service worker runs in its own global scope (feature 011, research R3).
+    files: ['apps/web/sw/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } },
   },
 );

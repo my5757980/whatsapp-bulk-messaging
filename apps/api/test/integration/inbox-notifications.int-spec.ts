@@ -86,12 +86,12 @@ describe('Live chat: alerts (US7)', () => {
   });
 
   it('saves the new-message sound preference', async () => {
-    expect((await agent.agent.get('/api/me/notification-preferences')).body).toEqual({ soundEnabled: true });
+    expect((await agent.agent.get('/api/me/notification-preferences')).body).toMatchObject({ soundEnabled: true });
     const put = (body: unknown) => agent.agent.put('/api/me/notification-preferences').set('X-CSRF-Token', agent.csrf).send(body as object);
     const saved = await put({ soundEnabled: false });
     expect(saved.status).toBe(200);
-    expect(saved.body).toEqual({ soundEnabled: false });
-    expect((await agent.agent.get('/api/me/notification-preferences')).body).toEqual({ soundEnabled: false });
+    expect(saved.body).toMatchObject({ soundEnabled: false });
+    expect((await agent.agent.get('/api/me/notification-preferences')).body).toMatchObject({ soundEnabled: false });
     expect((await put({ soundEnabled: 'off' })).status).toBe(422);
     await put({ soundEnabled: true });
   });

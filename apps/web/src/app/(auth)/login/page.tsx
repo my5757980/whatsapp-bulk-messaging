@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { CodeField, RecoveryCodesList, SetupSecret, type TwoFactorSetup } from '@/components/auth/two-factor-parts';
@@ -13,7 +13,10 @@ import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/components/
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { PhoneSignInExtras } from '@/components/mobile/install-help';
 import { ApiError, api } from '@/lib/api-client';
+import { isStandalone } from '@/lib/app/display';
+import { landingPath } from '@/lib/app/install';
 import { queryKeys } from '@/lib/query';
 
 const schema = z.object({
@@ -21,6 +24,7 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password'),
 });
 type LoginValues = z.infer<typeof schema>;
+const noSubscribe = () => () => undefined;
 
 /** Sign-in page (T069), with the feature 010 second step (contracts/login-2fa.md). */
 export default function LoginPage() {
@@ -29,10 +33,14 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<'PASSWORD' | 'CODE' | 'SETUP'>('PASSWORD');
   const form = useForm<LoginValues>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
+  // Until the page is ready, a tap would submit the form natively and put the password in the address
+  // (slow phones, feature 011); the button waits instead.
+  const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   async function signedIn() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-    router.replace('/campaigns');
+    // Feature 011 (FR-004): the installed app and phone-sized screens open the phone app.
+    router.replace(landingPath({ standalone: isStandalone(), width: window.innerWidth }));
   }
 
   async function onSubmit(values: LoginValues) {
@@ -62,7 +70,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
@@ -98,13 +106,14 @@ export default function LoginPage() {
                   {error}
                 </p>
               ) : null}
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button type="submit" disabled={!ready || form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? 'Signing in…' : 'Sign in'}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
+      <PhoneSignInExtras />
     </main>
   );
 }

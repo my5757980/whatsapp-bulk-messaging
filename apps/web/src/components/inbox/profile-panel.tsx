@@ -21,7 +21,7 @@ const CONSENT = { OPTED_IN: 'Opted in', OPTED_OUT: 'Opted out', UNKNOWN: 'Unknow
  * Chat profile (T074, FR-033, FR-034): counters, source, first-message tag, recent campaigns,
  * attributes and tags (editable with contacts.manage), the journey, and block / unblock.
  */
-export function ProfilePanel({ id }: { id: string }) {
+export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: 'panel' | 'sheet' }) {
   const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: queryKeys.inboxConversation(id), queryFn: () => api<ConversationDetail>(`/inbox/conversations/${id}`) });
   const tags = useQuery({ queryKey: ['tags'], queryFn: () => api<Array<{ id: string; name: string }>>('/tags') });
@@ -49,7 +49,7 @@ export function ProfilePanel({ id }: { id: string }) {
   const tagIds = new Set(p.tags.map((t) => t.id));
 
   return (
-    <aside className="hidden min-h-0 overflow-y-auto border-l p-4 text-sm lg:block" aria-label="Contact">
+    <aside className={variant === 'sheet' ? 'min-h-0 text-sm' : 'hidden min-h-0 overflow-y-auto border-l p-4 text-sm lg:block'} aria-label="Contact">
       <div className="mb-3 flex items-start justify-between gap-2">
         <h3 className="font-semibold">{p.name ?? 'Contact'}</h3>
         {p.blocked && <Badge variant="destructive">Blocked</Badge>}

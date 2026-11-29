@@ -1392,6 +1392,7 @@ components:
         variableMapping: { $ref: '#/components/schemas/VariableMapping' }
         headerMediaAssetId: { type: [string, 'null'], format: uuid }
         allowDuplicateRows: { type: boolean, description: 'Feature 009 (R10): one message per upload row, even when a number repeats (uploaded audiences only)' }
+        startedInApp: { type: boolean, description: 'Feature 011 (R7): created from the phone wizard; only shown as a label' }
         offerConfig:
           type: [object, 'null']
           description: Feature 009 (R7) - a limited-time offer's end and where each recipient's code comes from; required for offer templates

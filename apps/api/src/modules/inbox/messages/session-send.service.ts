@@ -3,6 +3,7 @@ import { checkChatMedia, type ChatMediaKind } from '@wbm/shared';
 import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 import { AppError } from '../../../common/errors/app-error.js';
+import { isUniqueViolation } from '../../../common/prisma/prisma-errors.js';
 import { PrismaService } from '../../../common/prisma/prisma.service.js';
 import { QueueRegistry } from '../../../common/queue/queue.module.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
@@ -30,6 +31,8 @@ export const SendMessageSchema = z
     fileName: z.string().max(240).optional(),
     cannedMessageId: z.uuid().optional(),
     params: z.record(z.string(), z.string().max(1024)).optional(),
+    // Feature 011 (R4): made by the phone per message, so a retry after a dropped connection is not sent twice.
+    clientId: z.uuid().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.type === 'text' && !value.text?.trim()) ctx.addIssue({ code: 'custom', path: ['text'], message: 'Write a message first' });
@@ -78,8 +81,29 @@ export class SessionSendService {
   ) {}
 
   async send(viewer: Viewer, conversationId: string, input: SendMessageInput): Promise<ChatItemDto> {
+    // Feature 011 (R4): a repeat of a send that already reached us answers that item and sends nothing.
+    if (input.clientId) {
+      const repeat = await this.sentWithClientId(viewer, conversationId, input.clientId);
+      if (repeat) return repeat;
+    }
     const chat = await this.prepare(viewer, conversationId);
-    return this.deliver(viewer, chat, await this.resolve(chat, input));
+    try {
+      return await this.deliver(viewer, chat, await this.resolve(chat, input), input.clientId);
+    } catch (error) {
+      // Two repeats at once: the unique index lets one in; the other answers its item.
+      if (input.clientId && isUniqueViolation(error)) {
+        const repeat = await this.sentWithClientId(viewer, conversationId, input.clientId);
+        if (repeat) return repeat;
+      }
+      throw error;
+    }
+  }
+
+  /** The item a member's send with this clientId already made in this chat, if any (feature 011, R4). */
+  async sentWithClientId(viewer: Viewer, conversationId: string, clientId: string): Promise<ChatItemDto | null> {
+    await this.conversations.loadVisible(viewer, conversationId);
+    const existing = await this.prisma.chatMessage.findFirst({ where: { conversationId, clientId }, include: ITEM_INCLUDE });
+    return existing ? toItemDto(existing) : null;
   }
 
   /**
@@ -109,7 +133,7 @@ export class SessionSendService {
     return this.deliver(viewer, chat, outgoing);
   }
 
-  private async deliver(viewer: Viewer, chat: ConversationRow, outgoing: Outgoing): Promise<ChatItemDto> {
+  private async deliver(viewer: Viewer, chat: ConversationRow, outgoing: Outgoing, clientId?: string): Promise<ChatItemDto> {
     const conversationId = chat.id;
     // A member's reply stops the flow answering the chat, also one the member started (003 FR-026),
     // and the AI agent; a reply it is preparing is not sent (004 FR-026).
@@ -134,6 +158,7 @@ export class SessionSendService {
           status: 'QUEUED',
           sentByUserId: viewer.id,
           occurredAt: now,
+          clientId: clientId ?? null,
         },
       });
       await tx.$executeRaw`

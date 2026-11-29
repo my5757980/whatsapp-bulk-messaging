@@ -25,6 +25,7 @@ import { InboxNotifier } from './notifications/inbox-notifier.js';
 import { NotificationPrefsController } from './notifications/notification-prefs.controller.js';
 import { PushDevicesController, PushDevicesService, PushKeyController } from './notifications/push-devices.controller.js';
 import { createPushSender, PUSH_SENDER } from './notifications/push-sender.js';
+import { PushDevicesCollector } from './notifications/push-devices.collector.js';
 import { APP_CONFIG } from '../../common/config/config.module.js';
 import type { AppConfig } from '../../common/config/config.js';
 import { DEFAULT_INBOX_STREAM_OPTIONS, INBOX_STREAM_OPTIONS, StreamFanoutService } from './realtime/stream-fanout.service.js';
@@ -46,6 +47,8 @@ import { DEFAULT_INBOX_STREAM_OPTIONS, INBOX_STREAM_OPTIONS, StreamFanoutService
     JourneyService,
     AutoRepliesService,
     InboxNotifier,
+    // Feature 011 (R11): alert devices by kind, at scrape time.
+    PushDevicesCollector,
     { provide: PUSH_SENDER, inject: [APP_CONFIG], useFactory: (config: AppConfig) => createPushSender(config) },
   ],
   exports: [

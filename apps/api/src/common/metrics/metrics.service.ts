@@ -408,6 +408,28 @@ export class MetricsService {
     registers: [this.registry],
   });
 
+  // Feature 011 (research R11): the phone app's alerts and phone contact imports.
+  readonly pushAlertsTotal = new Counter({
+    name: 'wbm_push_alerts_total',
+    help: 'Push alerts by kind and result: sent, failed, gone (the push service dropped the subscription)',
+    labelNames: ['kind', 'result'] as const,
+    registers: [this.registry],
+  });
+
+  readonly pushDevices = new Gauge({
+    name: 'wbm_push_devices',
+    help: 'Alert devices by kind (APP or BROWSER), set at scrape time',
+    labelNames: ['kind'] as const,
+    registers: [this.registry],
+  });
+
+  readonly phoneImportsTotal = new Counter({
+    name: 'wbm_phone_imports_total',
+    help: 'Numbers from phone contact imports by result: imported, matched, skipped',
+    labelNames: ['result'] as const,
+    registers: [this.registry],
+  });
+
   constructor() {
     collectDefaultMetrics({ register: this.registry });
   }

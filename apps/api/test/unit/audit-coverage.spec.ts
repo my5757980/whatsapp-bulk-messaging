@@ -174,6 +174,8 @@ describe('audit coverage', () => {
       'security.2fa_required_changed',
       'business_profile.changed',
       'oba_checklist.changed',
+      // Feature 011
+      'contacts.phone_imported',
     ]);
   });
 

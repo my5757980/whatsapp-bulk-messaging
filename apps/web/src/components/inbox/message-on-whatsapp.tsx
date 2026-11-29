@@ -18,7 +18,7 @@ interface ChatNumber {
 }
 
 /** Opens (or creates) the contact's chat and goes to it (T044); asks for the number when there are several. */
-export function MessageOnWhatsApp({ contactId }: { contactId: string }) {
+export function MessageOnWhatsApp({ contactId, label = 'Message on WhatsApp', onOpened }: { contactId: string; label?: string; onOpened?: (chatId: string) => void }) {
   const router = useRouter();
   const [choosing, setChoosing] = useState(false);
   const [numberId, setNumberId] = useState('');
@@ -26,7 +26,8 @@ export function MessageOnWhatsApp({ contactId }: { contactId: string }) {
 
   const open = useMutation({
     mutationFn: (id: string) => api<ConversationSummary>('/inbox/conversations', { method: 'POST', json: { contactId, numberId: id } }),
-    onSuccess: (chat) => router.push(`/inbox?c=${chat.id}`),
+    // Feature 011: the phone app opens the chat in its own screen.
+    onSuccess: (chat) => (onOpened ? onOpened(chat.id) : router.push(`/inbox?c=${chat.id}`)),
     onError: (error) => toast.error(error instanceof ApiError ? error.message : 'The chat could not be opened'),
   });
 
@@ -40,7 +41,7 @@ export function MessageOnWhatsApp({ contactId }: { contactId: string }) {
   return (
     <>
       <Button variant="secondary" onClick={start} disabled={numbers.isLoading || open.isPending}>
-        Message on WhatsApp
+        {label}
       </Button>
       <Dialog open={choosing} onOpenChange={setChoosing}>
         <DialogContent>

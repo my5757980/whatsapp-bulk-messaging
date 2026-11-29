@@ -34,7 +34,8 @@ export function inboundMediaJob(data: InboundMediaJobData): QueuedJob<InboundMed
 
 /** Push alert triggers (FR-037). The worker works out the recipients and texts. */
 export type InboxNotifyJobData =
-  | { kind: 'message'; conversationId: string; itemId: string }
+  // Feature 011: newChat marks the first customer message of a new or reopened chat (alert kind new_chat).
+  | { kind: 'message'; conversationId: string; itemId: string; newChat?: boolean }
   | { kind: 'requesting'; conversationId: string; userIds: string[] }
   | { kind: 'transferred'; conversationId: string; userIds: string[]; byName: string }
   | { kind: 'mention'; conversationId: string; userIds: string[]; byName: string };

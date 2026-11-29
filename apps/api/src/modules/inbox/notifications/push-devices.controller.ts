@@ -18,6 +18,9 @@ const RegisterDeviceSchema = z.strictObject({
     .refine((u) => u.startsWith('https://'), 'must be an https URL'),
   keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
   label: z.string().trim().max(80).optional(),
+  // Feature 011 (R5): APP when the page runs as the installed app; decides the alert's target path.
+  kind: z.enum(['BROWSER', 'APP']).default('BROWSER'),
+  platform: z.enum(['android', 'ios', 'desktop', 'other']).optional(),
 });
 type RegisterDeviceInput = z.infer<typeof RegisterDeviceSchema>;
 const PauseSchema = z.strictObject({ paused: z.boolean() });
@@ -26,12 +29,22 @@ export interface PushDeviceDto {
   id: string;
   label: string | null;
   paused: boolean;
+  kind: 'BROWSER' | 'APP';
+  platform: string | null;
   createdAt: string;
   lastSuccessAt: string | null;
 }
 
-function toDto(row: { id: string; label: string; paused: boolean; createdAt: Date; lastSuccessAt: Date | null }): PushDeviceDto {
-  return { id: row.id, label: row.label || null, paused: row.paused, createdAt: row.createdAt.toISOString(), lastSuccessAt: row.lastSuccessAt?.toISOString() ?? null };
+function toDto(row: { id: string; label: string; paused: boolean; kind: 'BROWSER' | 'APP'; platform: string | null; createdAt: Date; lastSuccessAt: Date | null }): PushDeviceDto {
+  return {
+    id: row.id,
+    label: row.label || null,
+    paused: row.paused,
+    kind: row.kind,
+    platform: row.platform,
+    createdAt: row.createdAt.toISOString(),
+    lastSuccessAt: row.lastSuccessAt?.toISOString() ?? null,
+  };
 }
 
 /** "Chrome on Windows" from the browser's User-Agent, when the page sends no label. */
@@ -65,14 +78,16 @@ export class PushDevicesService {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`push_devices:endpoint:${input.endpoint}`}::text))`;
       const existing = await tx.pushDevice.findUnique({ where: { endpoint: input.endpoint } });
       const keys = { p256dh: input.keys.p256dh, auth: input.keys.auth };
+      // An app installed from the same browser shares its subscription: registering again updates the kind.
+      const where = { kind: input.kind, platform: input.platform ?? null };
       if (existing?.userId === userId) {
-        return toDto(await tx.pushDevice.update({ where: { id: existing.id }, data: { ...keys, label, paused: false } }));
+        return toDto(await tx.pushDevice.update({ where: { id: existing.id }, data: { ...keys, ...where, label, paused: false } }));
       }
       if ((await tx.pushDevice.count({ where: { userId } })) >= MAX_PUSH_DEVICES) {
         throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'DEVICE_LIMIT', `You can turn on alerts for at most ${MAX_PUSH_DEVICES} browsers or devices; remove one first`);
       }
       if (existing) await tx.pushDevice.delete({ where: { id: existing.id } });
-      return toDto(await tx.pushDevice.create({ data: { userId, endpoint: input.endpoint, ...keys, label } }));
+      return toDto(await tx.pushDevice.create({ data: { userId, endpoint: input.endpoint, ...keys, ...where, label } }));
     });
   }
 

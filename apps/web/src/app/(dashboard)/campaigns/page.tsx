@@ -101,6 +101,11 @@ export default function CampaignsPage() {
                       <div className="text-xs text-muted-foreground">
                         {c.templateName ?? 'No template'} · {c.numberLabel ?? 'No number'}
                       </div>
+                      {c.startedInApp ? (
+                        <Badge variant="outline" className="mt-1" data-testid="started-in-app">
+                          Started in the app
+                        </Badge>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <Badge variant={campaignStateVariant[c.state]}>{titleCase(c.state)}</Badge>

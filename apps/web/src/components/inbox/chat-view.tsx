@@ -1,6 +1,6 @@
 'use client';
 
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { toast } from '@/components/ui/toaster';
 import { api, ApiError } from '@/lib/api-client';
 import { Can } from '@/lib/permissions';
 import { AdReferralCard } from '@/components/inbox/ad-referral-card';
-import { STATE_LABEL, type ChatItemPage, type ConversationDetail, type ConversationSummary } from '@/lib/inbox-types';
+import { useChatDetail, useChatTimeline, useMarkRead } from '@/lib/inbox-queries';
+import { STATE_LABEL, type ConversationDetail, type ConversationSummary } from '@/lib/inbox-types';
 import { queryKeys } from '@/lib/query';
 import { ChatItemView } from './chat-item-view';
 import { Composer } from './composer';
@@ -16,38 +17,13 @@ import { AiAgentBanner } from './ai-banner';
 import { FlowSessionBanner, StartFlowButton } from './flow-start';
 import { TransferDialog } from './transfer-dialog';
 
-/** Marks the chat read at most every 3 s while it is open and the tab is visible (R8). */
-function useMarkRead(id: string, newestItemId: string | undefined) {
-  const queryClient = useQueryClient();
-  const last = useRef(0);
-  useEffect(() => {
-    if (!newestItemId || document.visibilityState !== 'visible') return;
-    const now = Date.now();
-    if (now - last.current < 3_000) return;
-    last.current = now;
-    void api(`/inbox/conversations/${id}/read`, { method: 'POST' })
-      .then(() => {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.inboxUnread });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.inboxLists });
-      })
-      .catch(() => undefined);
-  }, [id, newestItemId, queryClient]);
-}
 
 export function ChatView({ id, meId, canMonitor }: { id: string; meId: string; canMonitor: boolean }) {
   const queryClient = useQueryClient();
   const bottom = useRef<HTMLDivElement>(null);
 
-  const detail = useQuery({
-    queryKey: queryKeys.inboxConversation(id),
-    queryFn: () => api<ConversationDetail>(`/inbox/conversations/${id}`),
-  });
-  const timeline = useInfiniteQuery({
-    queryKey: queryKeys.inboxItems(id),
-    queryFn: ({ pageParam }) => api<ChatItemPage>(`/inbox/conversations/${id}/items${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`),
-    initialPageParam: '' as string,
-    getNextPageParam: (page) => page.nextBefore ?? undefined,
-  });
+  const detail = useChatDetail(id);
+  const timeline = useChatTimeline(id);
 
   // Pages arrive newest first; show the oldest at the top.
   const items = useMemo(() => (timeline.data?.pages.flatMap((p) => p.items) ?? []).slice().reverse(), [timeline.data]);

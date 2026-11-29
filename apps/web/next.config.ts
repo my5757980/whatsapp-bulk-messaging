@@ -6,6 +6,16 @@ import type { NextConfig } from 'next';
 // is fixed at build time, so container builds pass API_INTERNAL_URL as a build argument.
 const apiInternalUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
+/** One version per build (feature 011): the phone cache key. scripts/build-sw.mjs uses the same rule. */
+export const buildVersion =
+  process.env.APP_VERSION ?? process.env.GITHUB_SHA?.slice(0, 12) ?? new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+
+/** The service worker script is never cached by the browser and may run only this origin's code (feature 011). */
+export const serviceWorkerHeaders: Array<{ key: string; value: string }> = [
+  { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+  { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+];
+
 /**
  * Security headers for every page (T198). Without per-request nonces Next.js needs inline
  * scripts, so script-src keeps 'unsafe-inline'; everything else is limited to this origin.
@@ -40,9 +50,16 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(process.cwd(), '../..'),
   reactStrictMode: true,
   poweredByHeader: false,
+  // The e2e run hides the dev tools button: on phone screens it sits on the app's bottom-left buttons.
+  ...(process.env.WBM_HIDE_DEV_INDICATOR === '1' ? { devIndicators: false as const } : {}),
+  env: { NEXT_PUBLIC_BUILD_VERSION: buildVersion },
   async headers() {
     // /api/* responses come from the API, which sends its own stricter headers (helmet).
-    return [{ source: '/((?!api/).*)', headers: securityHeaders(process.env.NODE_ENV !== 'production') }];
+    return [
+      { source: '/((?!api/).*)', headers: securityHeaders(process.env.NODE_ENV !== 'production') },
+      // Later rules win for the same header key, so the worker gets its own policy (contracts/service-worker.md §1).
+      { source: '/sw.js', headers: serviceWorkerHeaders },
+    ];
   },
   async rewrites() {
     return [

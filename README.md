@@ -600,6 +600,49 @@ Feature 010 ([spec](specs/010-contacts-settings-security/spec.md), [quickstart](
   are still pending 30 minutes after their send time, and `WbmSecondStepFailures` when more than 30
   sign-in codes fail in 15 minutes.
 
+## Mobile app
+
+Feature 011 ([spec](specs/011-mobile-app/spec.md), [quickstart](specs/011-mobile-app/quickstart.md),
+[contract](specs/011-mobile-app/contracts/app-api.openapi.yaml), [service worker](specs/011-mobile-app/contracts/service-worker.md)).
+The platform installs on Android and iPhone home screens as the team's app; there are no store apps.
+
+- **Installing:** on Android, *Install app* appears on the sign-in page and in the app; on iPhone the
+  app shows the two Share-menu steps. The installed app (and phone-sized screens) opens `/m`, a phone
+  shell with *Chats*, *Contacts*, *Results* and *More*, shown by permission. Accounts, roles and
+  two-factor sign-in are the web's.
+- **Live chat on phones:** the 002 tabs, counts and filters; a chat with the reply window countdown;
+  text, saved replies ("/" or the button), a photo from the camera, files from the phone or the media
+  library, templates and notes; take over, transfer, close and the profile in bottom sheets. Dialogs
+  open as bottom sheets on phone-sized screens everywhere.
+- **Alerts:** six kinds (new chats, messages in my chats, messages in other chats, waiting for an agent,
+  chats transferred to me, mentions) and *Hide message text*, per member in *More → Alerts* and on the
+  dashboard's alerts page. With every kind on, members get the same alerts as before. Devices are the
+  app or a browser with a platform; app alerts open the phone app's chat. On iPhone, alerts work only
+  in the app on the home screen (iOS 16.4+).
+- **Offline:** the service worker keeps the shell and the build's files (never API answers); the
+  phone keeps each member's last loaded chats and drafts in IndexedDB. Offline, a banner shows,
+  chats stay readable and sending is disabled; back online, the screen refreshes by itself. Every
+  live chat send carries a `clientId`, so a retry after a dropped connection is never sent twice.
+  Signing out deletes the member's phone data and this device's alerts.
+- **Results:** today or the last 7 days for campaigns, drips, ads and AI agents, with the numbers of
+  their pages (`GET /api/app/summary`), and pause or resume where the role allows.
+- **Broadcast from the phone:** number, approved template, a saved segment, a tag or all opted-in
+  contacts, variables, the estimate, then send now or schedule, through the campaign routes.
+  Campaigns made there show *Started in the app*. Templates with media headers, carousels or offers,
+  and other audiences, are saved as drafts to finish on a computer.
+- **Contacts:** search, profile, *Call* (roles that see full numbers) and *Chat*. *Import from phone*
+  uses the Contact Picker on Android Chrome, or a contact card file (vCard 2.1, 3.0 or 4.0) elsewhere.
+  Only names and numbers leave the phone, and a dry run shows each number's result first. New contacts
+  get the lead source *Import* "Phone contacts". They are opted in only when the member confirms
+  consent; an import never lowers consent. Imports are audited with counts only
+  (`contacts.phone_imported`).
+- **Service worker builds:** `apps/web/sw/sw.js` is the source; `npm run dev` and `npm run build`
+  write `apps/web/public/sw.js` with the build version (`APP_VERSION`, else the commit, else the
+  build time). It is not committed.
+- **Monitoring:** `wbm_push_alerts_total{kind,result}`, `wbm_push_devices{kind}` and
+  `wbm_phone_imports_total{result}`. The alert `WbmPushFailing` fires when more than 20% of at least
+  20 push alerts fail in 15 minutes.
+
 ## Getting started
 
 Prerequisites: Node.js 26, npm 11 and Docker Desktop. The full walkthrough, including how to
@@ -649,6 +692,8 @@ the web proxy.
     the API; run `node dist/worker.js` for the worker.
   - Migrations: `--target migrate` builds an image that runs `prisma migrate deploy`.
   - Web: `docker build -f apps/web/Dockerfile --build-arg API_INTERNAL_URL=http://api:4000 -t wbm-web .`
+    Give the web container `APP_NAME` too: it names the installed app on phones (feature 011). The
+    installed app and its alerts need the production address on https.
 - **Required settings:** with `NODE_ENV=production` the API refuses to start unless
   `COOKIE_SECURE=true` and `APP_URL` uses https.
 - **Health checks:** `/api/health` (API) and `/health` on the worker port. Both need the

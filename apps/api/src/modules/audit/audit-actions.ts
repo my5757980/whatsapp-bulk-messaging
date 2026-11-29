@@ -164,6 +164,8 @@ export const AUDIT_ACTIONS = [
   'security.2fa_required_changed',
   'business_profile.changed',
   'oba_checklist.changed',
+  // Feature 011 (installable mobile app)
+  'contacts.phone_imported',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

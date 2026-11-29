@@ -46,6 +46,8 @@ export const ConversationListQuerySchema = z.object({
     .regex(/^[^:]+:.*$/, 'use key:value')
     .optional(),
   campaignId: z.uuid().optional(),
+  /** Feature 011 (FR-027): one contact's chats, for the phone app's contact profile. */
+  contactId: z.uuid().optional(),
   q: z.string().trim().max(100).optional(),
   cursor: z.string().max(300).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
@@ -180,6 +182,7 @@ export class ConversationsService {
     const filters: Prisma.Sql[] = [visibleSql(viewer, rules, { conversation: 'c', contact: 'k' })];
     if (query.mine) filters.push(Prisma.sql`c.intervened_by_id = ${viewer.id}::uuid`);
     if (query.numberId) filters.push(Prisma.sql`c.number_id = ${query.numberId}::uuid`);
+    if (query.contactId) filters.push(Prisma.sql`c.contact_id = ${query.contactId}::uuid`);
     if (query.tagId) filters.push(Prisma.sql`EXISTS (SELECT 1 FROM contact_tags ct WHERE ct.contact_id = c.contact_id AND ct.tag_id = ${query.tagId}::uuid)`);
     if (query.attribute) {
       const split = query.attribute.indexOf(':');

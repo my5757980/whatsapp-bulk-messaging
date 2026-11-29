@@ -112,6 +112,7 @@ export default function CampaignDetailPage() {
             <Badge variant={campaignStateVariant[c.state]} data-testid="campaign-state">
               {titleCase(c.state)}
             </Badge>
+            {c.startedInApp ? <Badge variant="outline">Started in the app</Badge> : null}
           </div>
           <p className="text-sm text-muted-foreground">
             {c.templateName} · {c.numberLabel} · launched {formatDateTime(c.launchedAt)}

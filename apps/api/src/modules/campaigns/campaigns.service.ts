@@ -40,6 +40,8 @@ export const CampaignInputSchema = z
       .nullable(),
     /** Feature 009 (research R10): one message per upload row, even when a number repeats. */
     allowDuplicateRows: z.boolean(),
+    /** Feature 011 (R7): created from the phone wizard; stored on create only, shown as a label. */
+    startedInApp: z.boolean(),
   })
   .partial()
   .strict();
@@ -123,6 +125,7 @@ export function toCampaignDto(c: CampaignWithRefs, totals?: StatusTotals) {
     cardMedia: c.cardMedia ?? null,
     offerConfig: c.offerConfig ?? null,
     allowDuplicateRows: c.allowDuplicateRows,
+    startedInApp: c.startedInApp,
     state: c.state,
     scheduledAt: iso(c.scheduledAt),
     timezone: c.timezone,
@@ -276,7 +279,7 @@ export class CampaignsService {
     assertSegmentAudience(input.audienceType ?? 'UPLOAD', input.segmentId ?? null);
     await this.assertRefs(input);
     const campaign = await this.prisma.campaign.create({
-      data: { ...this.data(input), name: input.name, audienceType: input.audienceType ?? 'UPLOAD', createdById: userId },
+      data: { ...this.data(input), name: input.name, audienceType: input.audienceType ?? 'UPLOAD', createdById: userId, startedInApp: input.startedInApp ?? false },
       include: REFS,
     });
     return toCampaignDto(campaign, emptyTotals());

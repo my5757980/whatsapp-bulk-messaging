@@ -217,7 +217,7 @@ export class InboundChatHandler implements WebhookChangeHandler, OnModuleInit {
     await this.publisher.conversation(outcome.conversationId, outcome.created ? undefined : outcome.previous);
     // A chat that starts waiting for an agent gets that alert instead of a new-message alert.
     if (outcome.becameRequesting) await this.routing.alertRequesting(outcome.conversationId);
-    else await this.notifier.queue({ kind: 'message', conversationId: outcome.conversationId, itemId });
+    else await this.notifier.queue({ kind: 'message', conversationId: outcome.conversationId, itemId, newChat: outcome.created || outcome.newOpening });
     // An opt-out stops the AI agent at once; the flow router below ends flows and answers it (004 FR-027).
     if (optOutKeyword) await this.aiAgents.onOptOut(outcome.conversationId);
     // Feature 010 (US4, R8): the confirmation reply to a consent keyword (the 001 handler has applied it). Sent

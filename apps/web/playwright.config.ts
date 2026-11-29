@@ -15,7 +15,11 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /app-us.*\.spec\.ts/ },
+    // Feature 011: the installable app on a phone. Service workers stay allowed for the offline shell.
+    { name: 'phone', use: { ...devices['Pixel 7'], serviceWorkers: 'allow' }, testMatch: /app-us.*\.spec\.ts/ },
+  ],
   webServer: [
     {
       command: 'npm run dev -w @wbm/mock-meta',
@@ -44,6 +48,8 @@ export default defineConfig({
       cwd: repoRoot,
       reuseExistingServer: true,
       timeout: 180_000,
+      // Merged with the runner's environment: no dev tools button over the phone app's buttons (011).
+      env: { WBM_HIDE_DEV_INDICATOR: '1' },
     },
   ],
 });

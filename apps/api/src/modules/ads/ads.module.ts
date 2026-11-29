@@ -52,5 +52,7 @@ const CONTROLLERS: Type[] = [AdsConnectionController, AdCampaignsController, AdT
   imports: [AdsDomainModule],
   providers: API_PROVIDERS,
   controllers: CONTROLLERS,
+  // Feature 011: the phone app's quick views read the same ad results (MobileModule).
+  exports: [AdResultsService],
 })
 export class AdsApiModule {}

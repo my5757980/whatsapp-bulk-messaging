@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,8 @@ export function TemplateSender({ chat, variant = 'default' }: { chat: Conversati
   const [open, setOpen] = useState(false);
   const [templateId, setTemplateId] = useState('');
   const [params, setParams] = useState<Record<string, string>>({});
+  // Feature 011 (R4): one id per template message, so a retry after a dropped connection is not sent twice.
+  const clientId = useRef<string | null>(null);
 
   const templates = useQuery({
     queryKey: ['templates', { status: 'APPROVED', numberId: chat.numberId }],
@@ -41,10 +43,12 @@ export function TemplateSender({ chat, variant = 'default' }: { chat: Conversati
   const send = useMutation({
     mutationFn: () => {
       const values = Object.fromEntries((template?.variables ?? []).map((v) => [v.key, params[v.key]?.trim() ?? '']));
-      return api<ChatItem>(`/inbox/conversations/${chat.id}/template`, { method: 'POST', json: { templateId, params: values } });
+      clientId.current ??= crypto.randomUUID();
+      return api<ChatItem>(`/inbox/conversations/${chat.id}/template`, { method: 'POST', json: { templateId, params: values, clientId: clientId.current } });
     },
     onSuccess: () => {
       toast.success('Template queued');
+      clientId.current = null;
       setOpen(false);
       setTemplateId('');
       setParams({});
@@ -75,6 +79,7 @@ export function TemplateSender({ chat, variant = 'default' }: { chat: Conversati
               value={templateId}
               onChange={(e) => {
                 setTemplateId(e.target.value);
+                clientId.current = null;
                 setParams({});
               }}
             >

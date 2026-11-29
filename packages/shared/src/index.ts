@@ -66,3 +66,7 @@ export * from './contacts/date-automation.js';
 export * from './settings/business-profile.js';
 export * from './settings/oba-checklist.js';
 export * from './settings/number-guides.js';
+// Feature 011 (installable mobile app)
+export * from './mobile/alerts.js';
+export * from './mobile/app.js';
+export * from './mobile/vcard.js';

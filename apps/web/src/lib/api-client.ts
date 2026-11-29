@@ -1,5 +1,6 @@
 // Browser API client (T066): same-origin /api (proxied to NestJS), cookies included,
 // CSRF double-submit header on mutations, contract Error shape parsed into ApiError.
+import { reportNetworkResult } from './app/network';
 
 export interface ApiErrorDetail {
   field: string;
@@ -43,13 +44,21 @@ export async function api<T>(path: string, init: ApiRequestInit = {}): Promise<T
   }
 
   const { json, ...rest } = init;
-  const res = await fetch(`/api${path}`, {
-    ...rest,
-    method,
-    headers,
-    credentials: 'include',
-    body: json !== undefined ? JSON.stringify(json) : (init.body ?? null),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      ...rest,
+      method,
+      headers,
+      credentials: 'include',
+      body: json !== undefined ? JSON.stringify(json) : (init.body ?? null),
+    });
+  } catch (error) {
+    // No answer at all (not a cancelled request): the phone app shows its offline state (feature 011, R4).
+    if (!(error instanceof DOMException && error.name === 'AbortError')) reportNetworkResult(false);
+    throw error;
+  }
+  reportNetworkResult(true);
 
   if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/auth/login')) {
     window.location.assign('/login');

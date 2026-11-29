@@ -3,12 +3,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Permission } from '@wbm/shared';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AssistantButton } from '@/components/ai/assistant-panel';
 import { NotificationsBell } from '@/components/layout/notifications-bell';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api-client';
+import { signOutOnThisPhone } from '@/lib/app/sign-out';
 import { useInboxEvents, useNewMessageSound } from '@/lib/inbox-events';
 import { queryKeys } from '@/lib/query';
 import { useMe } from '@/lib/session';
@@ -43,7 +44,6 @@ const NAV: Array<{ href: string; label: string; permission: Permission }> = [
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const me = useMe();
   const pathname = usePathname();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const canChat = me.data?.permissions.includes('inbox.view') ?? false;
   // One live event stream per tab, on every dashboard page (badges and sound work everywhere).
@@ -61,10 +61,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const twoFactor = useQuery({ queryKey: myTwoFactorKey, queryFn: () => api<MyTwoFactor>('/me/2fa'), enabled: Boolean(me.data), staleTime: 60_000, retry: false });
   const mustSetUp = twoFactor.data?.required === true && !twoFactor.data.enabled;
 
+  // Feature 011 (FR-020): signing out also removes this browser's alerts and anything the phone app kept here.
   async function signOut() {
-    await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
-    queryClient.clear();
-    router.replace('/login');
+    await signOutOnThisPhone(queryClient, me.data?.id ?? null);
   }
 
   if (me.isLoading) return <div className="p-8 text-muted-foreground">Loading…</div>;
@@ -104,6 +103,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-3 border-b px-6 py-3 text-sm">
+          {/* Feature 011 (US1): phones get the phone app. */}
+          <Link href="/m" className="mr-auto font-medium text-primary md:hidden">
+            Open the phone view
+          </Link>
           {canChat && (
             <Link href="/account/notifications" className="text-muted-foreground hover:text-foreground">
               Alerts
