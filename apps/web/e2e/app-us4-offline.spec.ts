@@ -15,6 +15,8 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   await admin.context().close();
 
   await signInOnPhone(page);
+  // The worker controls the page before the screens to keep are loaded, so their files come through it.
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 30_000 }).toBe(true);
   const { phoneNumberId } = await connectMockNumber(page, 'App offline', suffix);
   const first = `Offline One ${suffix}`;
   const second = `Offline Two ${suffix}`;
@@ -45,7 +47,7 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   // Reopening offline shows the frame, the chat and the draft from the phone (SC-002 on a real phone in the release checklist).
   const reopened = Date.now();
   await page.reload();
-  await expect(page.getByTestId('timeline')).toContainText('First question', { timeout: 10_000 });
+  await diag.check(() => expect(page.getByTestId('timeline')).toContainText('First question', { timeout: 10_000 }));
   expect(Date.now() - reopened).toBeLessThan(10_000);
   await expect(page.getByTestId('offline-banner')).toBeVisible();
   await expect(page.getByLabel('Reply')).toHaveValue('Typed without a connection');
@@ -64,11 +66,24 @@ test('US4: offline reading, drafts, safe sends and signing out on a shared phone
   await expect(page.getByTestId('timeline').getByText('Typed without a connection')).toHaveCount(1);
   await expect(page.getByLabel('Reply')).toHaveValue('');
 
-  // A send cut off by the connection shows Not sent; the retry sends it once.
-  await page.route('**/api/inbox/conversations/*/messages', (route) => route.abort('internetdisconnected'), { times: 1 });
+  // A send whose answer the connection lost (the server got it) shows Not sent; the retry sends it once.
+  // The page's fetch drops the answer: routes do not see requests from worker-controlled pages.
+  await page.evaluate(() => {
+    const original = window.fetch.bind(window);
+    let armed = true;
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await original(input, init);
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (armed && init?.method === 'POST' && /\/api\/inbox\/conversations\/[^/]+\/messages$/.test(new URL(url, window.location.href).pathname)) {
+        armed = false;
+        throw new TypeError('Failed to fetch');
+      }
+      return response;
+    };
+  });
   await page.getByLabel('Reply').fill('Sent after a retry');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(page.getByTestId('send-failed')).toBeVisible();
+  await diag.check(() => expect(page.getByTestId('send-failed')).toBeVisible());
   await page.getByTestId('send-failed').getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByTestId('send-failed')).toHaveCount(0);
   await expect(page.getByTestId('timeline').getByText('Sent after a retry')).toHaveCount(1);

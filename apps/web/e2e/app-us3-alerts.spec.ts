@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
-import { asInstalledApp, asIphone, csrfHeaders, signInOnPhone } from './app-helpers';
+import { answerApiGet, asInstalledApp, asIphone, csrfHeaders, signInOnPhone } from './app-helpers';
+import { collectDiagnostics } from './diagnostics';
 
 // T032 (feature 011, quickstart US3): the alert kinds and hidden text, alert devices with their kind and
 // platform, and the iPhone rule. Headless browsers have no push service, so devices are registered
@@ -79,12 +80,18 @@ test('US3: iPhone alerts need the app on the home screen', async ({ browser }) =
   await expect(safari.getByRole('button', { name: 'Turn on alerts' })).toHaveCount(0);
   await safari.context().close();
 
-  // In the installed app the explanation comes first (iPhone asks only once). The push keys are mocked,
-  // since CI runs without them.
+  // In the installed app the explanation comes first (iPhone asks only once). The push key is answered
+  // in the page, since CI runs without one and the worker-controlled page bypasses routes.
   const app = await asIphone(browser, { installed: true });
-  await app.route('**/api/push/vapid-public-key', (route) => route.fulfill({ json: { publicKey: KEYS.p256dh } }));
+  await answerApiGet(app, '/api/push/vapid-public-key', { publicKey: KEYS.p256dh });
+  // The screen only checks that the push interfaces exist; headless Chromium may leave one out.
+  await app.addInitScript(() => {
+    if (!('PushManager' in window)) Object.defineProperty(window, 'PushManager', { configurable: true, value: class PushManager {} });
+  });
+  const diag = collectDiagnostics(app);
   await signInOnPhone(app);
   await app.goto('/m/more/alerts');
+  await diag.check(() => expect(app.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 15_000 }));
   await app.getByRole('button', { name: 'Continue' }).click();
   await expect(app.getByRole('button', { name: 'Turn on alerts' })).toBeVisible();
   await app.context().close();

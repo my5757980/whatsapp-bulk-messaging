@@ -39,11 +39,12 @@ test('US6: a broadcast from the phone', async ({ page, browser }) => {
   await page.getByLabel('Send from').selectOption(numberId);
   await page.getByLabel('Approved template').selectOption(template.id);
   await expectNoSideScroll(page);
-  await page.getByRole('button', { name: 'Next' }).click();
+  // Exact: in development the Next.js dev tools button is also named "…Next…".
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
 
   await page.getByRole('radio', { name: 'A saved segment' }).check();
   await page.getByLabel('Segment', { exact: true }).selectOption({ label: segmentName });
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
 
   const first = page.getByTestId('phone-mapping-BODY.1');
   await first.getByLabel('Value from').selectOption('field');
@@ -75,7 +76,7 @@ test('US6: a broadcast from the phone', async ({ page, browser }) => {
   await page.getByLabel('Broadcast name').fill(`Phone draft ${suffix}`);
   await page.getByLabel('Send from').selectOption(numberId);
   await page.getByLabel('Approved template').selectOption(template.id);
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('radio', { name: /Another audience/ }).check();
   await page.getByTestId('finish-on-computer').getByRole('button', { name: 'Save as a draft for a computer' }).click();
   await expect(page.getByTestId('broadcast-done')).toContainText('Saved as a draft');

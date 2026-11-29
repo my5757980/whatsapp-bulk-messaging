@@ -199,9 +199,17 @@ describe('service worker: requests', () => {
     body = 'second';
     expect(await (await worker.navigate('/m')).response!.text()).toBe('shell second');
     expect(await (await worker.get('/_next/static/chunks/a.js')).response!.text()).toBe('code second');
+    // The newest screen (not the offline page) is the offline shell for every /m path.
+    worker.route('/m/chats', () => new Response('chats screen'));
+    await worker.navigate('/m/chats');
+    worker.route('/m/offline', () => new Response('offline page'));
+    await worker.navigate('/m/offline');
     worker.goOffline();
-    expect(await (await worker.navigate('/m/chats/1')).response!.text()).toBe('shell second');
+    expect(await (await worker.navigate('/m/chats/1')).response!.text()).toBe('chats screen');
+    expect(await (await worker.navigate('/m/chats')).response!.text()).toBe('chats screen');
     expect(await (await worker.get('/_next/static/chunks/a.js')).response!.text()).toBe('code second');
+    // Development file names carry changing queries; offline, the same file without them is used.
+    expect(await (await worker.get('/_next/static/chunks/a.js?v=2')).response!.text()).toBe('code second');
   });
 
   it('never touches the API, sign-in, desktop pages, other methods or other origins', async () => {

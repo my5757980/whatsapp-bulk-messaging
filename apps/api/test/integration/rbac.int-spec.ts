@@ -9,7 +9,7 @@ import { createTestContext, signIn, type SignedInAgent, type TestContext } from 
 // T167, T097, 003 T086, 004 T108, 005 T064: every operation's `x-permission` in the dashboard (001),
 // live chat (002), flows (003), AI (004) and campaign growth (005) contracts is enforced for each
 // role (001 FR-007, 002 FR-041, 003 FR-038, 004 FR-045 and FR-049, 005 FR-037), with the 006
-// integrations, 007 ads and 008 commerce contracts.
+// integrations, 007 ads and 008 commerce contracts, and those of 009, 010 and 011 (the mobile app).
 const SPECS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../specs');
 const CONTRACTS = [
   path.join(SPECS, '001-whatsapp-bulk-messaging/contracts/dashboard-api.openapi.yaml'),
@@ -128,6 +128,9 @@ describe('Role permissions on every endpoint', () => {
     expect(operations.some((op) => op.route === '/numbers/{id}/business-profile' && op.method === 'put' && op.permission === 'numbers.manage')).toBe(true);
     // Self-service 2FA and the sign-in steps have no x-permission, so they are not role checked.
     expect(operations.some((op) => op.route.startsWith('/me/2fa') || op.route.startsWith('/auth/login'))).toBe(false);
+    // And the mobile app: quick views and phone contact imports (011 T063).
+    expect(operations.some((op) => op.route === '/app/summary' && op.method === 'get' && op.permission === 'campaigns.view')).toBe(true);
+    expect(operations.some((op) => op.route === '/contacts/phone-import' && op.method === 'post' && op.permission === 'contacts.manage')).toBe(true);
   });
 
   it.each(ROLES)('%s gets 403 exactly where the role table says so', async (role) => {

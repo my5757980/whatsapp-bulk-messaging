@@ -48,6 +48,8 @@ export default defineConfig({
       cwd: repoRoot,
       reuseExistingServer: true,
       timeout: 180_000,
+      // Merged with the runner's environment: no dev tools button over the phone app's buttons (011).
+      env: { WBM_HIDE_DEV_INDICATOR: '1' },
     },
   ],
 });

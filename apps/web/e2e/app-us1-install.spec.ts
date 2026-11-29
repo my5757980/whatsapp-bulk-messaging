@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { adminOnComputer, asInstalledApp, asIphone, inviteMember, MEMBER_PASSWORD, signInOnPhone } from './app-helpers';
+import { adminOnComputer, asInstalledApp, asIphone, inviteMember, MEMBER_PASSWORD, onLoginPage, signInOnPhone } from './app-helpers';
 import { collectDiagnostics } from './diagnostics';
 import { totp } from './totp';
 
@@ -124,13 +124,13 @@ test('US1: signing in from the installed app with two-factor sign-in, and signin
   // The installed app asks to sign in, and the password alone never opens it.
   await asInstalledApp(page);
   await page.goto('/m');
-  await expect(page).toHaveURL(/\/login/);
+  await onLoginPage(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(MEMBER_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText('Enter the 6-digit code from your authenticator app.')).toBeVisible();
+  await diag.check(() => expect(page.getByText('Enter the 6-digit code from your authenticator app.')).toBeVisible({ timeout: 10_000 }));
   await page.goto('/m');
-  await expect(page).toHaveURL(/\/login/);
+  await onLoginPage(page);
 
   // With the code it lands on live chat.
   await page.getByLabel('Email').fill(email);

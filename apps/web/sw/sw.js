@@ -53,19 +53,27 @@ async function shellFirst(request) {
   }
 }
 
-/** Development: the network first, so nobody runs stale code; the cache only offline. */
+/**
+ * Development: the network first, so nobody runs stale code; the cache only offline. The newest
+ * screen is also the offline shell for every /m path: development builds load files the page asks
+ * for at run time, and only that screen's files are sure to have come through this worker.
+ */
 async function networkFirst(request, cacheName, navigation) {
   const cache = await caches.open(cacheName);
   const pathname = new URL(request.url).pathname;
   try {
     const response = await fetch(request);
     if (cacheable(response)) {
-      if (navigation) await rememberShell(cache, pathname, response);
-      else await cache.put(request, response.clone());
+      if (navigation) {
+        await cache.put(pathname, response.clone());
+        if (pathname !== OFFLINE_URL) await cache.put(SHELL_URL, response.clone());
+      } else {
+        await cache.put(request, response.clone());
+      }
     }
     return response;
   } catch (error) {
-    const cached = navigation ? await cachedShell(cache, pathname) : await cache.match(request);
+    const cached = navigation ? await cachedShell(cache, pathname) : ((await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true })));
     if (cached) return cached;
     if (navigation) return offlineAnswer(cache);
     throw error;

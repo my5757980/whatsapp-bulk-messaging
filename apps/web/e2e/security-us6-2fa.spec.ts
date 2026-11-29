@@ -51,6 +51,8 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
 
     // 2. Signing in again needs a code (the next step: each code works once).
     await member.getByRole('button', { name: 'Sign out' }).click();
+    // Signing out ends with its own page load; going to /login before it lands would be cut off.
+    await expect(member).toHaveURL(/\/login/);
     await passwordStep(member, email);
     await expect(member.getByText('Enter the 6-digit code from your authenticator app.')).toBeVisible();
     await member.getByLabel('Code from your app').fill('000000');
@@ -70,6 +72,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     const newcomer = await invite(page, browser, newEmail, `Newcomer ${suffix}`);
     await expect(newcomer.getByTestId('two-factor-banner')).toBeVisible();
     await newcomer.getByRole('button', { name: 'Sign out' }).click();
+    await expect(newcomer).toHaveURL(/\/login/);
     await passwordStep(newcomer, newEmail);
     await newcomer.getByRole('button', { name: 'Start setup' }).click();
     const newSecret = (await newcomer.getByTestId('totp-secret').textContent())!.trim();

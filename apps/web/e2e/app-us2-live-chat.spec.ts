@@ -71,6 +71,9 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
   await box.fill('/Opening');
   await page.getByRole('option', { name: new RegExp(`Opening hours ${suffix}`) }).click();
   await expect(timeline.getByText('We are open 9 to 6.')).toHaveCount(1);
+  // The send has finished when the box is empty again.
+  await diag.check(() => expect(box).toHaveValue('', { timeout: 15_000 }));
+  await diag.check(() => expect(page.getByRole('button', { name: 'Add to the message' })).toBeEnabled({ timeout: 15_000 }));
   await page.getByRole('button', { name: 'Add to the message' }).click();
   await page.getByRole('button', { name: 'Saved replies' }).click();
   await page.getByRole('option', { name: new RegExp(`Opening hours ${suffix}`) }).click();

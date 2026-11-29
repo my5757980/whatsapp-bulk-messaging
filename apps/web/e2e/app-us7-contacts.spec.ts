@@ -24,11 +24,12 @@ test('US7: find a contact, call and chat; an agent sees a masked phone and no Ca
   const admin = await adminOnComputer(browser);
   const agentEmail = `phone.contacts.${suffix}@company.test`;
   await (await inviteMember(admin, browser, agentEmail, `Contacts Agent ${suffix}`)).context().close();
+  // Connected before the phone signs in: the phone keeps its number list for 10 seconds.
+  const { numberId } = await connectMockNumber(admin, 'App contacts', suffix);
   await admin.context().close();
 
   await signInOnPhone(page);
   const headers = await csrfHeaders(page);
-  const { numberId } = await connectMockNumber(page, 'App contacts', suffix);
   const numbers = uniqueNumbers(Date.now());
   const phone = numbers.mobile(1);
   const name = `Field Contact ${suffix}`;
@@ -53,7 +54,7 @@ test('US7: find a contact, call and chat; an agent sees a masked phone and no Ca
   const which = page.getByRole('dialog', { name: 'Which number?' });
   await Promise.race([page.waitForURL(/\/m\/chats\//), which.waitFor()]);
   if (await which.isVisible()) {
-    await which.getByLabel('Number').selectOption(numberId);
+    await diag.check(() => which.getByLabel('Number').selectOption(numberId, { timeout: 15_000 }).then(() => undefined));
     await which.getByRole('button', { name: 'Open chat' }).click();
   }
   await expect(page).toHaveURL(/\/m\/chats\/[0-9a-f-]+$/);

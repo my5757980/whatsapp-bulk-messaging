@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { CodeField, RecoveryCodesList, SetupSecret, type TwoFactorSetup } from '@/components/auth/two-factor-parts';
@@ -24,6 +24,7 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password'),
 });
 type LoginValues = z.infer<typeof schema>;
+const noSubscribe = () => () => undefined;
 
 /** Sign-in page (T069), with the feature 010 second step (contracts/login-2fa.md). */
 export default function LoginPage() {
@@ -32,6 +33,9 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<'PASSWORD' | 'CODE' | 'SETUP'>('PASSWORD');
   const form = useForm<LoginValues>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
+  // Until the page is ready, a tap would submit the form natively and put the password in the address
+  // (slow phones, feature 011); the button waits instead.
+  const ready = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   async function signedIn() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
@@ -102,7 +106,7 @@ export default function LoginPage() {
                   {error}
                 </p>
               ) : null}
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button type="submit" disabled={!ready || form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? 'Signing in…' : 'Sign in'}
               </Button>
             </form>

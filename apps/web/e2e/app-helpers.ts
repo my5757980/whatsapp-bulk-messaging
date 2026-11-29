@@ -20,8 +20,15 @@ export const mockInbound = (args: string) => execSync(`npm run mock:inbound -- $
 export { ADMIN_EMAIL, ADMIN_PASSWORD, csrfHeaders };
 
 /** Signs in on the phone; phone-sized screens and the installed app land on /m (T022). */
+/** On the sign-in page and ready for typing: its button is enabled only once the page runs. */
+export async function onLoginPage(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeEnabled({ timeout: 15_000 });
+}
+
 export async function signInOnPhone(page: Page, email = ADMIN_EMAIL, password = ADMIN_PASSWORD, totpSecret?: string): Promise<void> {
   await page.goto('/login');
+  await onLoginPage(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -69,6 +76,27 @@ export async function asIphone(browser: Browser, options: { installed?: boolean 
     await context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { configurable: true, value: true }));
   }
   return context.newPage();
+}
+
+/**
+ * Answers one GET API path from the page itself. Routes do not see requests from pages a service
+ * worker controls (Playwright issue 1090), and the phone app's pages are controlled.
+ */
+export async function answerApiGet(target: Page | BrowserContext, path: string, body: unknown): Promise<void> {
+  await target.addInitScript(
+    ({ path: wanted, json }) => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+        if (method === 'GET' && new URL(url, window.location.href).pathname === wanted) {
+          return new Response(JSON.stringify(json), { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        return original(input, init);
+      };
+    },
+    { path, json: body },
+  );
 }
 
 /** A new phone context (Pixel 7), for a second member in the same test. */

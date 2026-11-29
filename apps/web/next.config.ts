@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(process.cwd(), '../..'),
   reactStrictMode: true,
   poweredByHeader: false,
+  // The e2e run hides the dev tools button: on phone screens it sits on the app's bottom-left buttons.
+  ...(process.env.WBM_HIDE_DEV_INDICATOR === '1' ? { devIndicators: false as const } : {}),
   env: { NEXT_PUBLIC_BUILD_VERSION: buildVersion },
   async headers() {
     // /api/* responses come from the API, which sends its own stricter headers (helmet).
