@@ -38,7 +38,7 @@ depends on its shape, although it never reaches the server.
 
 | Column | Type | Notes |
 |---|---|---|
-| `client_id` | `uuid` NULL | Made by the phone for each live chat send (R4). Unique per chat (a partial unique index on `(conversation_id, client_id)` where it is not null); a send that repeats a known `client_id` answers with the existing item and sends nothing. |
+| `client_id` | `uuid` NULL | Made by the phone for each live chat send (R4). Unique per chat (a unique index on `(conversation_id, client_id)`; rows without one never clash, since NULLs are distinct); a send that repeats a known `client_id` answers with the existing item and sends nothing. |
 
 ### `campaigns` (feature 001)
 
@@ -109,7 +109,7 @@ and icons, named `wbm-shell-<version>` and `wbm-static-<version>`; never API ans
 - `CREATE TYPE "PushDeviceKind" AS ENUM ('BROWSER', 'APP')`
 - `push_devices`: `kind`, `platform`
 - `notification_preferences`: the seven columns with defaults (existing rows get the defaults)
-- `chat_messages`: `client_id` and its partial unique index
+- `chat_messages`: `client_id` and its unique index
 - `campaigns`: `started_in_app`
 
 The change is additive; rolling back drops the columns and the type.

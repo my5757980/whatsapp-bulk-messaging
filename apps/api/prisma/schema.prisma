@@ -916,6 +916,8 @@ model Campaign {
   /// Feature 010: the saved segment of a SEGMENT audience (R2).
   segmentId          String?              @map("segment_id") @db.Uuid
   segment            Segment?             @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  /// Feature 011: created from the phone wizard (R7); only shown as a label.
+  startedInApp       Boolean              @default(false) @map("started_in_app")
 
   @@index([state])
   @@map("campaigns")
@@ -1379,10 +1381,14 @@ model ChatMessage {
   failedAt       DateTime?       @map("failed_at") @db.Timestamptz
   /// Waiting for an AI agent's reply (004 research R5): the AI router sets it, the turn that answers clears it.
   aiPending      Boolean         @default(false) @map("ai_pending")
+  /// Feature 011: made by the phone for each send, so a retry after a dropped connection is answered
+  /// with this item instead of a second message (R4). NULLs never clash in the unique index.
+  clientId       String?         @map("client_id") @db.Uuid
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
   aiReplies      AiReply[]
 
+  @@unique([conversationId, clientId])
   @@index([conversationId, occurredAt, id])
   @@map("chat_messages")
 }
@@ -1519,10 +1525,24 @@ model NotificationPreference {
   userId       String   @id @map("user_id") @db.Uuid
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   soundEnabled Boolean  @default(true) @map("sound_enabled")
+  /// Feature 011: one switch per alert kind, all on by default, and hidden message text (R5).
+  alertNewChat          Boolean @default(true) @map("alert_new_chat")
+  alertMyChatMessage    Boolean @default(true) @map("alert_my_chat_message")
+  alertOtherChatMessage Boolean @default(true) @map("alert_other_chat_message")
+  alertWaiting          Boolean @default(true) @map("alert_waiting")
+  alertAssigned         Boolean @default(true) @map("alert_assigned")
+  alertMention          Boolean @default(true) @map("alert_mention")
+  hideMessageText       Boolean @default(false) @map("hide_message_text")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("notification_preferences")
+}
+
+/// Feature 011: a subscription from the installed app (display mode standalone) or a browser (R5).
+enum PushDeviceKind {
+  BROWSER
+  APP
 }
 
 /// Browser push subscriptions, at most 5 per user (FR-037); removed on a 404 or 410 from the push service.
@@ -1535,6 +1555,10 @@ model PushDevice {
   auth          String
   label         String    @db.VarChar(80)
   paused        Boolean   @default(false)
+  /// Feature 011: APP alerts open the phone app's chat, BROWSER alerts the dashboard's (R5).
+  kind          PushDeviceKind @default(BROWSER)
+  /// android, ios, desktop or other, sent by the page when it subscribes.
+  platform      String?   @db.VarChar(12)
   lastSuccessAt DateTime? @map("last_success_at") @db.Timestamptz
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz

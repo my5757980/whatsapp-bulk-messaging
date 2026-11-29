@@ -13,7 +13,10 @@ import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/components/
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { PhoneSignInExtras } from '@/components/mobile/install-help';
 import { ApiError, api } from '@/lib/api-client';
+import { isStandalone } from '@/lib/app/display';
+import { landingPath } from '@/lib/app/install';
 import { queryKeys } from '@/lib/query';
 
 const schema = z.object({
@@ -32,7 +35,8 @@ export default function LoginPage() {
 
   async function signedIn() {
     await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-    router.replace('/campaigns');
+    // Feature 011 (FR-004): the installed app and phone-sized screens open the phone app.
+    router.replace(landingPath({ standalone: isStandalone(), width: window.innerWidth }));
   }
 
   async function onSubmit(values: LoginValues) {
@@ -62,7 +66,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
@@ -105,6 +109,7 @@ export default function LoginPage() {
           </Form>
         </CardContent>
       </Card>
+      <PhoneSignInExtras />
     </main>
   );
 }

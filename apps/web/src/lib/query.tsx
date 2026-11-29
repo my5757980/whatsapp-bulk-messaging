@@ -28,22 +28,25 @@ export const queryKeys = {
   inboxUnread: ['inbox', 'unread'] as const,
   notificationPrefs: ['notification-preferences'] as const,
   pushDevices: ['push-devices'] as const,
+  // Feature 011: the phone app's quick views.
+  appSummary: (range: string) => ['app-summary', range] as const,
 };
 
+/** The client defaults, shared by the dashboard and the phone shell's own client (feature 011). */
+export function makeQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 10_000,
+        refetchOnWindowFocus: false,
+        // Do not retry client errors (401/403/404/422); retry transient failures twice.
+        retry: (failureCount, error) => !(error instanceof ApiError && error.status < 500) && failureCount < 2,
+      },
+    },
+  });
+}
+
 export function QueryProvider({ children }: { children: ReactNode }) {
-  const [client] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 10_000,
-            refetchOnWindowFocus: false,
-            // Do not retry client errors (401/403/404/422); retry transient failures twice.
-            retry: (failureCount, error) =>
-              !(error instanceof ApiError && error.status < 500) && failureCount < 2,
-          },
-        },
-      }),
-  );
+  const [client] = useState(makeQueryClient);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

@@ -7,7 +7,7 @@ import { AUDIT_ACTIONS } from '../../src/modules/audit/audit-actions.js';
 // T175: every audited action of data-model.md §1 is recorded somewhere in the code base.
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
 /** Actions listed before the code that records them exists (empty: every action is recorded). */
-const PENDING = new Set<string>([]);
+const PENDING = new Set<string>(['contacts.phone_imported']);
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -174,6 +174,8 @@ describe('audit coverage', () => {
       'security.2fa_required_changed',
       'business_profile.changed',
       'oba_checklist.changed',
+      // Feature 011
+      'contacts.phone_imported',
     ]);
   });
 

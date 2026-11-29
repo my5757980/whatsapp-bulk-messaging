@@ -104,6 +104,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-3 border-b px-6 py-3 text-sm">
+          {/* Feature 011 (US1): phones get the phone app. */}
+          <Link href="/m" className="mr-auto font-medium text-primary md:hidden">
+            Open the phone view
+          </Link>
           {canChat && (
             <Link href="/account/notifications" className="text-muted-foreground hover:text-foreground">
               Alerts

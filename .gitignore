@@ -26,6 +26,8 @@ blob-report/
 npm-debug.log*
 *.tmp
 *.swp
+# Feature 011: written by apps/web/scripts/build-sw.mjs from apps/web/sw/sw.js
+apps/web/public/sw.js
 
 # OS / editors
 .DS_Store

@@ -25,7 +25,8 @@ export type ContractFile =
   | 'public-payments-v1.openapi.yaml'
   | 'templates-growth-api.openapi.yaml'
   | 'public-otp-v1.openapi.yaml'
-  | 'contacts-settings-api.openapi.yaml';
+  | 'contacts-settings-api.openapi.yaml'
+  | 'app-api.openapi.yaml';
 
 interface MediaTypeObject {
   schema?: object;
@@ -62,6 +63,7 @@ const FEATURE_OF: Record<ContractFile, string> = {
   'templates-growth-api.openapi.yaml': TEMPLATES_GROWTH,
   'public-otp-v1.openapi.yaml': TEMPLATES_GROWTH,
   'contacts-settings-api.openapi.yaml': '010-contacts-settings-security',
+  'app-api.openapi.yaml': '011-mobile-app',
 };
 const contractsDir = (file: ContractFile) => path.join(specsDir, FEATURE_OF[file], 'contracts');
 

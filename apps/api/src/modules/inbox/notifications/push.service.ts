@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import { PrismaService } from '../../../common/prisma/prisma.service.js';
 import { REDIS_CLIENT } from '../../../common/queue/queue.module.js';
-import type { Role } from '../../../generated/prisma/client.js';
+import type { PushDeviceKind, Role } from '../../../generated/prisma/client.js';
 import { presenceKey } from '../realtime/stream-fanout.service.js';
 import { PUSH_SENDER, type PushSender } from './push-sender.js';
 
@@ -22,6 +22,8 @@ export interface PushPayload {
   url: string;
   /** One alert per chat on a device: a newer alert replaces the older one. */
   tag: string;
+  /** Feature 011: the alert kind (research R5). */
+  kind?: string;
 }
 
 /**
@@ -43,14 +45,14 @@ export class PushService {
     return this.sender.enabled;
   }
 
-  /** Returns the number of devices reached. */
-  async send(recipients: readonly PushRecipient[], payloadFor: (recipient: PushRecipient) => PushPayload): Promise<number> {
+  /** Returns the number of devices reached. The payload may differ per device kind (feature 011: the target path). */
+  async send<R extends PushRecipient>(recipients: readonly R[], payloadFor: (recipient: R, device: { kind: PushDeviceKind }) => PushPayload): Promise<number> {
     if (!this.sender.enabled || recipients.length === 0) return 0;
     const present = await this.redis.mget(recipients.map((r) => presenceKey(r.id)));
     const away = new Map(recipients.filter((_, i) => present[i] === null).map((r) => [r.id, r]));
     if (away.size === 0) return 0;
     const devices = await this.prisma.pushDevice.findMany({ where: { userId: { in: [...away.keys()] }, paused: false } });
-    const delivered = await Promise.all(devices.map((device) => this.deliver(device, payloadFor(away.get(device.userId)!))));
+    const delivered = await Promise.all(devices.map((device) => this.deliver(device, payloadFor(away.get(device.userId)!, device))));
     return delivered.filter(Boolean).length;
   }
 

@@ -60,7 +60,7 @@ helpers and the phone shell.
   - the enum `PushDeviceKind` (`BROWSER`, `APP`)
   - `push_devices.kind` (default `BROWSER`) and `platform` (varchar 12)
   - `notification_preferences`: `alert_new_chat`, `alert_my_chat_message`, `alert_other_chat_message`, `alert_waiting`, `alert_assigned` and `alert_mention` (default true), and `hide_message_text` (default false)
-  - `chat_messages.client_id` (uuid), with a partial unique index on `(conversation_id, client_id)` where it is not null
+  - `chat_messages.client_id` (uuid), with a unique index on `(conversation_id, client_id)` (NULLs never clash)
   - `campaigns.started_in_app` (default false)
 - [ ] T006 [P] Write packages/shared/src/mobile/alerts.ts and alerts.test.ts (research R5):
   - `ALERT_KINDS` in the order `new_chat`, `my_chat_message`, `other_chat_message`, `waiting`, `assigned`, `mention`, with labels in our own words

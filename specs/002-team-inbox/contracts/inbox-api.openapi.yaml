@@ -195,6 +195,7 @@ paths:
                   type: object
                   description: values for {{n}} parameters of a canned message
                   additionalProperties: { type: string, maxLength: 1024 }
+                clientId: { type: string, format: uuid, description: 'Feature 011 (R4): made by the phone per message; a repeat in the same chat answers the existing item and sends nothing' }
       responses:
         '202': { description: Queued, content: { application/json: { schema: { $ref: '#/components/schemas/ChatItem' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -223,6 +224,7 @@ paths:
                   description: values keyed like BODY.1, HEADER.1, BUTTON.0.1
                   additionalProperties: { type: string, maxLength: 1024 }
                 headerMediaAssetId: { type: string, format: uuid }
+                clientId: { type: string, format: uuid, description: 'Feature 011 (R4): made by the phone per message; a repeat in the same chat answers the existing item and sends nothing' }
       responses:
         '202': { description: Queued (a MESSAGE_REF item), content: { application/json: { schema: { $ref: '#/components/schemas/ChatItem' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -564,26 +566,38 @@ paths:
   /me/notification-preferences:
     get:
       tags: [notifications]
-      summary: The caller's sound preference
+      summary: The caller's sound preference, alert kinds and hidden message text (feature 011, R5)
       x-permission: inbox.view
       responses:
         '200':
-          description: Preferences
-          content: { application/json: { schema: { type: object, required: [soundEnabled], properties: { soundEnabled: { type: boolean } } } } }
+          description: Preferences, with defaults for members who never saved any
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
     put:
       tags: [notifications]
-      summary: Save the caller's sound preference
+      summary: Save any of the caller's preferences
       x-permission: inbox.view
       security: [{ sessionCookie: [], csrfHeader: [] }]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [soundEnabled], additionalProperties: false, properties: { soundEnabled: { type: boolean } } }
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                soundEnabled: { type: boolean }
+                alertNewChat: { type: boolean }
+                alertMyChatMessage: { type: boolean }
+                alertOtherChatMessage: { type: boolean }
+                alertWaiting: { type: boolean }
+                alertAssigned: { type: boolean }
+                alertMention: { type: boolean }
+                hideMessageText: { type: boolean }
       responses:
         '200':
           description: Saved
-          content: { application/json: { schema: { type: object, properties: { soundEnabled: { type: boolean } } } } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
 
   /me/push-devices:
     get:
@@ -614,6 +628,8 @@ paths:
                   required: [p256dh, auth]
                   properties: { p256dh: { type: string }, auth: { type: string } }
                 label: { type: string, maxLength: 80 }
+                kind: { type: string, enum: [BROWSER, APP], default: BROWSER, description: 'Feature 011: APP when the page runs as the installed app' }
+                platform: { type: string, enum: [android, ios, desktop, other] }
       responses:
         '201': { description: Registered, content: { application/json: { schema: { $ref: '#/components/schemas/PushDevice' } } } }
         '422': { description: DEVICE_LIMIT (5 already registered) or VALIDATION_FAILED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
@@ -903,12 +919,26 @@ components:
         tagName: { type: [string, 'null'] }
         attributeKey: { type: string }
         attributeValue: { type: string }
+    NotificationPreferences:
+      type: object
+      required: [soundEnabled, alertNewChat, alertMyChatMessage, alertOtherChatMessage, alertWaiting, alertAssigned, alertMention, hideMessageText]
+      properties:
+        soundEnabled: { type: boolean }
+        alertNewChat: { type: boolean }
+        alertMyChatMessage: { type: boolean }
+        alertOtherChatMessage: { type: boolean }
+        alertWaiting: { type: boolean }
+        alertAssigned: { type: boolean }
+        alertMention: { type: boolean }
+        hideMessageText: { type: boolean }
     PushDevice:
       type: object
       properties:
         id: { type: string, format: uuid }
         label: { type: [string, 'null'] }
         paused: { type: boolean }
+        kind: { type: string, enum: [BROWSER, APP] }
+        platform: { type: [string, 'null'], enum: [android, ios, desktop, other, null] }
         createdAt: { type: string, format: date-time }
         lastSuccessAt: { type: [string, 'null'], format: date-time }
     TeamMetrics:

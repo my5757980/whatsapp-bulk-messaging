@@ -12,6 +12,8 @@ info:
     Error shape.
 servers:
   - url: /api
+security:
+  - sessionCookie: []
 tags:
   - name: app
   - name: phone-import
