@@ -62,22 +62,36 @@ uncertain point.
 ## R3. The service worker: shell, updates and alerts
 
 - **Decision:**
-  - Extend the existing hand-written `apps/web/public/sw.js` (feature 002 alerts) instead of adding a
-    service worker library.
+  - Extend the existing hand-written service worker (feature 002 alerts) instead of adding a service
+    worker library. Its source moves to `apps/web/sw/sw.js`; a small script
+    (`apps/web/scripts/build-sw.mjs`, run before `dev` and `build`) writes `public/sw.js` with the
+    build version inside. Every release therefore changes the worker's bytes, and browsers notice it
+    even when the page that registers it is an old cached copy.
   - **Caches**, named with the build version:
-    - on install: the `/m` shell page and an offline fallback page
-    - at runtime: `/_next/static/*`, the icons and fonts, cache-first (file names are hashed and
-      never change)
-    - navigations under `/m`: network first with a 3-second timeout, falling back to the cached
-      shell, which renders the right screen from the URL
-    - `/api/*`, sign-in pages and anything else: never cached by the service worker
-  - **Updates:** the page registers `/sw.js?v=<build>` with `updateViaCache: 'none'`; the server
-    sends `sw.js` with `Cache-Control: no-cache` and a strict `Content-Security-Policy`. A new
-    version installs in the background, takes over when the app is next opened (never in the middle
-    of typing), deletes the old caches, and the app shows "Updated" once.
+    - on install: the `/m` shell page, an offline fallback page, and the `/_next/static/*` files
+      the shell page references
+    - at runtime: other `/_next/static/*` files, the icons and fonts, cache first (file names are
+      hashed and never change)
+    - navigations under `/m`: the cached shell first, so the app opens at once on any connection
+      (SC-002); the shell renders the right screen from the URL
+    - in development (`npm run dev`), navigations and static files go to the network first and use
+      the cache only offline, so developers never run stale code
+    - `/api/*`, sign-in pages and anything else: not handled by the service worker, never cached
+  - **Registration and updates:**
+    - The phone shell and the sign-in page on phone-sized screens register `/sw.js` with
+      `updateViaCache: 'none'` and ask for an update check each time the app is opened or shown
+      again. Desktop pages register it only when alerts are turned on, as in 002.
+    - The server sends `sw.js` with `Cache-Control: no-cache` and a strict
+      `Content-Security-Policy`.
+    - A new version installs in the background. It takes over at once when the app starts with it
+      already waiting, when the app goes to the background, or within 10 seconds of opening if
+      nothing has been typed; never in the middle of typing.
+    - Drafts live in IndexedDB (R4), so the reload never loses them. The old caches are deleted, and
+      the app shows "Updated" once (FR-005).
   - **Alerts:** the existing `push` and `notificationclick` handlers stay; the payload gains the
-    target path, which is `/m/chats/{id}` for app devices and `/inbox?c={id}` for browsers (R5).
-    A click focuses an open app window and moves it to the chat, or opens one.
+    alert kind and the target path, which is `/m/chats/{id}` for app devices and `/inbox?c={id}` for
+    browsers (R5). A click focuses an open window of the platform and moves it to the chat, or opens
+    one.
 - **Facts checked:** the Next.js guide registers the worker with `updateViaCache: 'none'` and serves
   `sw.js` with `no-cache` and a script-only CSP; for full offline caching it points to Serwist as one
   option, and offers an experimental `useOffline` hook. ([Next.js PWA guide](https://github.com/vercel/next.js/blob/canary/docs/01-app/02-guides/progressive-web-apps.mdx), [Offline support](https://github.com/vercel/next.js/blob/canary/docs/01-app/02-guides/offline-support.mdx))
@@ -111,13 +125,22 @@ uncertain point.
     the banner shows, send buttons and actions are disabled with a reason. Mutations are never
     persisted or replayed (no offline queue). When the connection returns, the app refetches what is
     on screen.
-  - **Sign-out, a 401, or a different member:** the app deletes that member's database and
-    unsubscribes this phone's push subscription.
-    - On sign-out it first removes the alert device (`DELETE /me/push-devices/{id}`, 002) while the
-      session is still valid.
-    - After a 401 it cannot, but the push service then answers 404/410 for the unsubscribed
-      endpoint, and the 002 code deletes the device at the next alert.
-    - Nothing personal sits in the service worker caches, so they stay.
+  - **Never sent twice:** every live chat send (`POST /inbox/conversations/{id}/messages` and
+    `/template`, 002) carries a `clientId` made on the phone. The api stores it on the chat item
+    (unique per chat), and a send that repeats a known `clientId` answers with the existing item and
+    sends nothing. A send cut off by a dropped connection shows *Not sent* with *Retry*, and the
+    retry reuses the same `clientId` (FR-019, SC-006).
+  - **Opening:** the app remembers the last member's id in `localStorage` (`wbm-app-user`) and opens
+    that member's database at once, before `/auth/me` answers (FR-017).
+  - **Sign-out:** the app removes this phone's alert device (`DELETE /me/push-devices/{id}`, 002)
+    while the session is still valid, unsubscribes the push subscription, deletes the member's
+    database, then signs out. If the device call fails (offline), the push service answers 404/410
+    for the unsubscribed endpoint and the 002 code deletes the device at the next alert.
+  - **A different member signs in:** the previous member's database is deleted before the new
+    member's data loads.
+  - **An expired session (401):** the database and alerts stay, so drafts survive (spec edge case);
+    the app shows the sign-in page and opens the database again only for the same member.
+  - Nothing personal sits in the service worker caches, so they stay.
 - **Rationale:** reading the last loaded chats offline and keeping drafts is what members need (spec
   US4); keeping data per member in IndexedDB and deleting it on sign-out keeps a shared phone safe.
 - **Alternatives considered:**
@@ -182,8 +205,8 @@ uncertain point.
     - line unfolding; `FN` with `N` as a fallback; every `TEL` with its types
     - 2.1 `ENCODING=QUOTED-PRINTABLE` with `CHARSET`
     - everything else ignored
-  - **Only names and phone numbers leave the phone.** The app shows each number with its name and
-    the result of the 001 phone check before importing.
+  - **Only names and phone numbers leave the phone.** Before importing, the app shows each number
+    with its name and its result from a dry run of the same route (`dryRun: true`, nothing written).
   - **New route `POST /contacts/phone-import`** (up to 1,000 people per call, `contacts.manage`):
     - checks each number with the default country rules
     - matches existing contacts and never lowers their consent
@@ -275,7 +298,8 @@ uncertain point.
   - **Integration:**
     - each alert kind and preference with the fake push sender (002)
     - device kinds and target paths
-    - the phone import (consent confirmed or not, matching, never lowering consent, audit)
+    - repeated `clientId` sends answered once
+    - the phone import (dry runs, consent confirmed or not, matching, never lowering consent, audit)
     - the summary route against the web numbers
     - `startedInApp` on campaigns
   - **Contract:** the new routes and the changed 001 and 002 schemas.

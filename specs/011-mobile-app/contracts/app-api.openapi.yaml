@@ -6,8 +6,10 @@ info:
     Routes added for the installable app: the quick view summary and the phone contact import. The
     app otherwise uses the existing dashboard routes. Changes to earlier contracts, applied with the
     implementation: 001 dashboard-api (POST /campaigns and Campaign gain startedInApp), 002 inbox-api
-    (GET and PUT /me/notification-preferences gain the alert kinds and hideMessageText; POST
-    /me/push-devices and PushDevice gain kind and platform). Errors use the 001 Error shape.
+    (GET and PUT /me/notification-preferences gain the alert kinds and hideMessageText, and PUT takes
+    any subset of the fields; POST /me/push-devices and PushDevice gain kind and platform; POST
+    /inbox/conversations/{id}/messages and /template gain an optional clientId). Errors use the 001
+    Error shape.
 servers:
   - url: /api
 tags:
@@ -44,6 +46,7 @@ paths:
               properties:
                 from: { type: string, enum: [PICKER, VCARD] }
                 consentConfirmed: { type: boolean, description: The member confirms these people agreed to receive WhatsApp messages from the business }
+                dryRun: { type: boolean, default: false, description: Check the numbers only; nothing is written or audited }
                 people:
                   type: array
                   minItems: 1
@@ -167,9 +170,21 @@ components:
                   canPause: { type: boolean }
     PhoneImportResult:
       type: object
-      required: [imported, matched, skipped]
+      required: [dryRun, imported, matched, skipped, checked]
       properties:
-        imported: { type: integer, description: New contacts created }
+        dryRun: { type: boolean }
+        imported: { type: integer, description: New contacts created (or that would be created in a dry run) }
+        checked:
+          type: array
+          description: Every picked number with its result, in the order given, for the preview
+          items:
+            type: object
+            required: [phone, result]
+            properties:
+              name: { type: [string, 'null'] }
+              phone: { type: string, description: 'The number as given, masked for roles that see masked phones' }
+              result: { type: string, enum: [new, existing, skipped] }
+              reason: { type: [string, 'null'], enum: [invalid, not_mobile, duplicate_in_import, null] }
         matched: { type: integer, description: Numbers that already belonged to a contact (consent never lowered) }
         skipped:
           type: array
@@ -178,5 +193,5 @@ components:
             required: [phone, reason]
             properties:
               name: { type: [string, 'null'] }
-              phone: { type: string, description: The number as given, masked for roles that see masked phones }
+              phone: { type: string, description: 'The number as given, masked for roles that see masked phones' }
               reason: { type: string, enum: [invalid, not_mobile, duplicate_in_import] }

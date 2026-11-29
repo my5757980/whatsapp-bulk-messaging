@@ -2,7 +2,7 @@
 
 **Feature**: 011-mobile-app | **Date**: 2026-11-28 | **Research**: [research.md](./research.md)
 
-No new tables. Three existing tables gain columns; one enum and one audit action are added. One
+No new tables. Four existing tables gain columns; one enum and one audit action are added. One
 migration: `20261219000000_mobile_app`. Data kept on the phone is described in §4 because the plan
 depends on its shape, although it never reaches the server.
 
@@ -33,6 +33,12 @@ depends on its shape, although it never reaches the server.
 
 - A member without a row gets every default (as 002 does for `sound_enabled`).
 - Preferences apply to all the member's devices; each device can still be paused (002).
+
+### `chat_messages` (feature 002)
+
+| Column | Type | Notes |
+|---|---|---|
+| `client_id` | `uuid` NULL | Made by the phone for each live chat send (R4). Unique per chat (a partial unique index on `(conversation_id, client_id)` where it is not null); a send that repeats a known `client_id` answers with the existing item and sends nothing. |
 
 ### `campaigns` (feature 001)
 
@@ -65,6 +71,8 @@ actions), campaign launches, sign-ins.
     reason (`invalid`, `not_mobile`, `duplicate_in_import`).
   - Limits: up to 1,000 people per request, names up to 120 characters, numbers up to 30 characters
     before checking.
+  - A dry run (`dryRun: true`) answers the same checks for the preview, writes nothing and is not
+    audited.
 - **Alerts** (R5) read `notification_preferences` and `push_devices` at send time; nothing new is
   stored per alert.
 
@@ -81,7 +89,8 @@ IndexedDB database `wbm-app-<userId>`, created by the phone shell (R4):
   - the inbox lists of each tab
   - the items of the last 20 opened chats (their last 50 items)
   - saved replies, approved templates, opened contacts, the app summary
-- **Deleted** on sign-out, on a 401 answer, and when a different member signs in on the phone.
+- **Deleted** on sign-out and when a different member signs in on the phone. An expired session
+  (401) keeps it for the same member, so drafts survive.
 
 Cache Storage (service worker, R3) holds only the `/m` shell, the offline page, static build files
 and icons, named `wbm-shell-<version>` and `wbm-static-<version>`; never API answers.
@@ -100,6 +109,7 @@ and icons, named `wbm-shell-<version>` and `wbm-static-<version>`; never API ans
 - `CREATE TYPE "PushDeviceKind" AS ENUM ('BROWSER', 'APP')`
 - `push_devices`: `kind`, `platform`
 - `notification_preferences`: the seven columns with defaults (existing rows get the defaults)
+- `chat_messages`: `client_id` and its partial unique index
 - `campaigns`: `started_in_app`
 
 The change is additive; rolling back drops the columns and the type.

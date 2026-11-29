@@ -24,12 +24,13 @@ for the work members do on the go:
 - **Phone shell:** one new client route `/m/[[...screen]]` with bottom tabs, switching screens with
   the History API so no network is needed; it reuses the existing hooks, API client and live chat
   parts, restyled; the desktop pages do not change (R2).
-- **Service worker:** the 002 `sw.js` extended with versioned caches for the shell and static
-  files, network-first navigations under `/m`, never caching API answers, quiet updates and the alert
-  payload's target path (R3).
+- **Service worker:** the 002 worker, built with the release version inside, extended with versioned
+  caches for the shell and static files, the shell served from the cache first, never caching API
+  answers, quiet updates and the alert payload's target path (R3).
 - **Offline data:** the TanStack Query cache for allowlisted queries, persisted per member to
   IndexedDB with `@tanstack/react-query-persist-client` and our own small persister; drafts in the
-  same database; everything deleted on sign-out (R4).
+  same database; everything deleted on sign-out; live chat sends carry a client id, so a retry after a
+  dropped connection never sends twice (R4).
 - **Alerts:** six alert kinds with per-member switches and *hide message text* on
   `notification_preferences`; `push_devices` learns whether it is the app or a browser and the
   platform; iPhone alerts only from the installed app after a tap (R5).
@@ -63,6 +64,7 @@ for the work members do on the go:
 - **Changed tables:**
   - `push_devices`: `kind`, `platform`
   - `notification_preferences`: six alert kind switches and `hide_message_text`
+  - `chat_messages`: `client_id` (unique per chat)
   - `campaigns`: `started_in_app`
 - **New enum:** `PushDeviceKind`. **New audit action:** `contacts.phone_imported`.
 - **One migration:** `20261219000000_mobile_app`.
@@ -106,7 +108,7 @@ tools/mock-meta); the app is the web app installed, not a separate project.
 
 **Scale/Scope**:
 - Up to 30 team members, each with up to 5 alert devices; 20 numbers; 500,000 contacts.
-- 7 stories, 32 requirements; 1 new client route with about 15 screens, 2 new api routes, 3 changed
+- 7 stories, 32 requirements; 1 new client route with about 15 screens, 2 new api routes, 4 changed
   tables.
 
 ## Constitution Check
@@ -118,7 +120,7 @@ tools/mock-meta); the app is the web app installed, not a separate project.
 | I. Official WhatsApp Cloud API & policy | No new sending path: replies, templates and broadcasts go through the existing 001/002 routes, so the 24-hour window, approved templates, opt-in for marketing, opt-out and the kill switch all apply. Imported phone contacts are opted in only when the member confirms consent, which is recorded (R6). |
 | II. Original product, no copying | Screens, icon and wording are our own; the feature list comes from the public inventory. |
 | III. Security & privacy by default | Same authentication, roles, CSRF and 2FA. Phone data per member, deleted on sign-out; no API answers in service worker caches. Alerts carry no full numbers for masked roles and never codes. Phone import sends only picked names and numbers and audits counts only (R4, R5, R6, R9). |
-| IV. Reliable bulk messaging | The phone broadcast uses the 001 campaign engine (queue, rate limits, retries, pause). No offline queue, so nothing is sent late or twice (R4, R7). |
+| IV. Reliable bulk messaging | The phone broadcast uses the 001 campaign engine (queue, rate limits, retries, pause). No offline queue, and live chat sends carry a client id, so nothing is sent late or twice (R4, R7). |
 | V. Test-first | Every story starts with failing unit, integration, contract and e2e tests; push is faked; iPhone checks are listed for real devices (R10). |
 | VI. Observability | Push alert results by kind, device counts by kind and phone imports, with a push failure alert (R11). |
 | VII. Simplicity & smallest viable change | The web app becomes installable; no new backend, no store apps, no service worker library. One small official dependency, justified below. Desktop pages are untouched. |
@@ -126,7 +128,7 @@ tools/mock-meta); the app is the web app installed, not a separate project.
 **Result**: PASS. The new dependency is recorded in Complexity Tracking.
 
 **Re-check after Phase 1**: PASS.
-- The data model adds columns to three existing tables and no new tables.
+- The data model adds columns to four existing tables and no new tables.
 - The contracts add two routes with the 001 error shape and extend two earlier schemas.
 - The service worker contract keeps API answers out of shared caches.
 
@@ -163,13 +165,14 @@ apps/api/
     ├── inbox/notifications/      # notify processor: alert kinds, preferences, device target paths (R5)
     ├── inbox/notifications/notification-prefs.controller.ts   # alert switches, hide text
     ├── inbox/notifications/push-devices.controller.ts         # kind, platform
-    ├── app/app-summary.service.ts + controller                # GET /app/summary (R8)
+    ├── inbox/messages/           # clientId on live chat sends (R4)
+    ├── mobile/app-summary.service.ts + controller + mobile.module.ts   # GET /app/summary (R8)
     ├── contacts/phone-import.service.ts + controller          # POST /contacts/phone-import (R6)
     ├── campaigns/                # startedInApp on create (R7)
     └── (touched) metrics, alerts, audit actions
 
 apps/web/
-├── public/sw.js                  # shell and static caches, updates, alert target paths (R3)
+├── sw/sw.js + scripts/build-sw.mjs   # the worker source, and the step that writes public/sw.js (R3)
 ├── src/app/manifest.ts           # web app manifest (R1)
 ├── src/app/app-icon/[size]/route.tsx   # icons drawn with next/og (R1)
 ├── src/app/layout.tsx            # appleWebApp metadata, apple-touch-icon, service worker registration
@@ -183,8 +186,8 @@ tools/mock-meta/                  # no change (the app uses the existing mock ro
 ```
 
 **Structure Decision**: the existing monorepo layout. The phone shell is one new route group in the
-web app; the api gains two small modules (`app`, the phone import in `contacts`) and extends the 002
-notification code. Shared parsing and alert rules live in `@wbm/shared`.
+web app; the api gains a small `mobile` module and the phone import in `contacts`, and extends the
+002 notification and send code. Shared parsing and alert rules live in `@wbm/shared`.
 
 ## Delivery order
 
