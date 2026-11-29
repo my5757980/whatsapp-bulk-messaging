@@ -60,8 +60,14 @@ export function trimClient(client: PersistedClient): PersistedClient {
 }
 
 const connections = new Map<string, Promise<IDBDatabase>>();
+/**
+ * Members whose data this page deleted (signing out, or another member signing in). Their database is
+ * never opened again here, so a cache save or draft still on its way cannot create it again (FR-020).
+ */
+const deletedMembers = new Set<string>();
 
 export function openMemberDb(userId: string): Promise<IDBDatabase> {
+  if (deletedMembers.has(userId)) return Promise.reject(new Error('This member signed out on this phone'));
   let pending = connections.get(userId);
   if (!pending) {
     pending = new Promise<IDBDatabase>((resolve, reject) => {
@@ -141,6 +147,7 @@ function forgetMember(): void {
 
 /** Deletes a member's phone data: cached chats and drafts. */
 export async function deleteMemberData(userId: string): Promise<void> {
+  deletedMembers.add(userId);
   const pending = connections.get(userId);
   connections.delete(userId);
   if (pending) (await pending.catch(() => null))?.close();

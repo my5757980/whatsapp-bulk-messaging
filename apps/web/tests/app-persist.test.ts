@@ -1,6 +1,6 @@
 import type { PersistedClient } from '@tanstack/react-query-persist-client';
 import { describe, expect, it } from 'vitest';
-import { dbName, lastMember, otherMemberIds, rememberMember, shouldPersistQuery, trimClient } from '../src/lib/app/persist';
+import { createIdbPersister, dbName, deleteMemberData, lastMember, openMemberDb, otherMemberIds, rememberMember, shouldPersistQuery, trimClient } from '../src/lib/app/persist';
 
 // T014 (feature 011, research R4, data-model.md §4): what the phone keeps, and for whom.
 const ok = (queryKey: unknown[], extra: Record<string, unknown> = {}) => ({ queryKey, state: { status: 'success', dataUpdatedAt: 0, data: null, ...extra } });
@@ -64,6 +64,15 @@ describe('trimClient', () => {
 });
 
 describe('member data', () => {
+  it('never opens a deleted member database again, so a late save after signing out writes nothing', async () => {
+    rememberMember('member-gone');
+    await deleteMemberData('member-gone');
+    expect(lastMember()).toBeNull();
+    await expect(openMemberDb('member-gone')).rejects.toThrow('signed out');
+    // The persister swallows it: a throttled save on its way does not break the sign-out.
+    await expect(createIdbPersister('member-gone').persistClient({ timestamp: 0, buster: 'v', clientState: { queries: [], mutations: [] } })).resolves.toBeUndefined();
+  });
+
   it('names one database per member', () => {
     expect(dbName('u1')).toBe('wbm-app-u1');
   });
