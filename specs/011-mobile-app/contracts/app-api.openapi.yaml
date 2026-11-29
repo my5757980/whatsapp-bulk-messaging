@@ -1,0 +1,182 @@
+openapi: 3.1.0
+info:
+  title: Mobile app API (feature 011)
+  version: 1.0.0
+  description: >-
+    Routes added for the installable app: the quick view summary and the phone contact import. The
+    app otherwise uses the existing dashboard routes. Changes to earlier contracts, applied with the
+    implementation: 001 dashboard-api (POST /campaigns and Campaign gain startedInApp), 002 inbox-api
+    (GET and PUT /me/notification-preferences gain the alert kinds and hideMessageText; POST
+    /me/push-devices and PushDevice gain kind and platform). Errors use the 001 Error shape.
+servers:
+  - url: /api
+tags:
+  - name: app
+  - name: phone-import
+paths:
+  /app/summary:
+    get:
+      tags: [app]
+      summary: Quick views of campaigns, drips, ads and AI agents for the member's role (FR-021, FR-023)
+      x-permission: campaigns.view
+      description: >-
+        Every role has campaigns.view. The aiAgents section appears only with ai.manage, and each
+        item's canPause reflects the permission its pause route requires.
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [today, 7d], default: today } }
+      responses:
+        '200': { description: Summary, content: { application/json: { schema: { $ref: '#/components/schemas/AppSummary' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /contacts/phone-import:
+    post:
+      tags: [phone-import]
+      summary: Import people picked from the phone's address book or a contact card file (FR-029 – FR-032)
+      x-permission: contacts.manage
+      security: [{ sessionCookie: [], csrfHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [from, consentConfirmed, people]
+              properties:
+                from: { type: string, enum: [PICKER, VCARD] }
+                consentConfirmed: { type: boolean, description: The member confirms these people agreed to receive WhatsApp messages from the business }
+                people:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [phones]
+                    properties:
+                      name: { type: [string, 'null'], maxLength: 120 }
+                      phones: { type: array, minItems: 1, maxItems: 10, items: { type: string, minLength: 3, maxLength: 30 } }
+      responses:
+        '200': { description: Result, content: { application/json: { schema: { $ref: '#/components/schemas/PhoneImportResult' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: sid }
+    csrfHeader: { type: apiKey, in: header, name: X-CSRF-Token }
+  responses:
+    ValidationError: { description: VALIDATION_FAILED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: array, items: { type: object, required: [field, issue], properties: { field: { type: string }, issue: { type: string } } } }
+    Counts:
+      type: object
+      required: [sent, delivered, read, replied, failed]
+      properties:
+        sent: { type: integer }
+        delivered: { type: integer }
+        read: { type: integer }
+        replied: { type: integer }
+        failed: { type: integer }
+    AppSummary:
+      type: object
+      required: [range, from, to]
+      description: Sections appear only for members allowed to see them.
+      properties:
+        range: { type: string, enum: [today, 7d] }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        campaigns:
+          type: object
+          required: [running, scheduled, totals, items]
+          properties:
+            running: { type: integer }
+            scheduled: { type: integer }
+            totals: { $ref: '#/components/schemas/Counts' }
+            items:
+              type: array
+              maxItems: 10
+              items:
+                type: object
+                required: [id, name, state, counts, canPause]
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  state: { type: string }
+                  counts: { $ref: '#/components/schemas/Counts' }
+                  canPause: { type: boolean }
+        drips:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 10
+              items:
+                type: object
+                required: [id, name, status, active, finished, left, canPause]
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  status: { type: string }
+                  active: { type: integer }
+                  finished: { type: integer }
+                  left: { type: integer }
+                  canPause: { type: boolean }
+        ads:
+          type: object
+          required: [spendMicros, capMicros, chats, leads, items]
+          properties:
+            spendMicros: { type: integer, description: USD micros this month }
+            capMicros: { type: [integer, 'null'] }
+            chats: { type: integer }
+            leads: { type: integer }
+            items:
+              type: array
+              maxItems: 10
+              items:
+                type: object
+                required: [id, name, status, chats, leads, canPause]
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  status: { type: string }
+                  chats: { type: integer }
+                  leads: { type: integer }
+                  canPause: { type: boolean }
+        aiAgents:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 10
+              items:
+                type: object
+                required: [id, name, status, conversations, answered, handedOver, canPause]
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  status: { type: string }
+                  conversations: { type: integer }
+                  answered: { type: integer }
+                  handedOver: { type: integer }
+                  canPause: { type: boolean }
+    PhoneImportResult:
+      type: object
+      required: [imported, matched, skipped]
+      properties:
+        imported: { type: integer, description: New contacts created }
+        matched: { type: integer, description: Numbers that already belonged to a contact (consent never lowered) }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [phone, reason]
+            properties:
+              name: { type: [string, 'null'] }
+              phone: { type: string, description: The number as given, masked for roles that see masked phones }
+              reason: { type: string, enum: [invalid, not_mobile, duplicate_in_import] }
