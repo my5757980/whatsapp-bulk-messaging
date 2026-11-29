@@ -42,7 +42,7 @@ describe('parseVCards', () => {
 
   it('decodes quoted-printable in other character sets', () => {
     const file = ['BEGIN:VCARD', 'VERSION:2.1', 'FN;CHARSET=WINDOWS-1252;ENCODING=QUOTED-PRINTABLE:Ren=E9e', 'TEL:0501234567', 'END:VCARD'].join('\r\n');
-    expect(parseVCards(file)[0].name).toBe('Renée');
+    expect(parseVCards(file)[0]?.name).toBe('Renée');
   });
 
   it('reads vCard 3.0 from iCloud with grouped properties, type lists and escapes', () => {
@@ -85,8 +85,8 @@ describe('parseVCards', () => {
     const tels = Array.from({ length: 12 }, (_, i) => `TEL:+9715011100${String(i).padStart(2, '0')}`);
     const one = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${'x'.repeat(200)}`, ...tels, 'END:VCARD'].join('\n');
     const [person] = parseVCards(one);
-    expect(person.phones).toHaveLength(10);
-    expect(person.name).toHaveLength(120);
+    expect(person?.phones).toHaveLength(10);
+    expect(person?.name).toHaveLength(120);
 
     const many = Array.from({ length: 1005 }, (_, i) => `BEGIN:VCARD\nVERSION:3.0\nFN:P${i}\nTEL:+97150${String(1000000 + i)}\nEND:VCARD`).join('\n');
     expect(parseVCards(many)).toHaveLength(1000);
