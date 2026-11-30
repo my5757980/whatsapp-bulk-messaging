@@ -52,9 +52,9 @@ function SavedReplies() {
   });
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
+    <Card data-pattern="L">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-60">
           <CardTitle>Saved replies</CardTitle>
           <CardDescription>Ready answers for live chat. Members type &quot;/&quot; in the reply box to use them. Up to 200.</CardDescription>
         </div>

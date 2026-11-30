@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/format';
 import { Can } from '@/lib/permissions';
@@ -47,7 +48,7 @@ function Library() {
   });
 
   return (
-    <Card>
+    <Card data-pattern="L">
       <CardHeader>
         <CardTitle>Media library</CardTitle>
         <CardDescription>Images up to 5 MB (JPEG, PNG), video and audio up to 16 MB, documents up to 100 MB.</CardDescription>
@@ -74,18 +75,21 @@ function Library() {
             {upload.isPending && <span className="text-sm text-muted-foreground">Uploading…</span>}
           </div>
         </Can>
-        <ul className="grid gap-2" data-testid="media-library">
-          {items.data?.items.length === 0 && <li className="text-sm text-muted-foreground">The library is empty.</li>}
+        {items.isLoading ? <RowsSkeleton rows={3} label="Loading the library" className="p-0" /> : null}
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="media-library">
+          {items.data?.items.length === 0 && <li className="text-sm text-muted-foreground sm:col-span-2 xl:col-span-3">The library is empty.</li>}
           {items.data?.items.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-3 rounded-md border p-2 text-sm">
-              <span className="min-w-0 truncate">
-                {ICON[item.kind]} {item.displayName ?? 'File'}{' '}
-                <span className="text-xs text-muted-foreground">
+            <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-card p-3 text-sm shadow-soft">
+              <span className="grid min-w-0 gap-0.5">
+                <span className="truncate font-medium">
+                  {ICON[item.kind]} {item.displayName ?? 'File'}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
                   {Math.ceil(item.sizeBytes / 1024)} KB · {formatDateTime(item.createdAt)}
                 </span>
               </span>
-              <span className="flex shrink-0 gap-1">
-                <a className="text-xs underline" href={`/api/inbox/media/${item.id}`} target="_blank" rel="noreferrer">
+              <span className="flex shrink-0 items-center gap-1">
+                <a className="inline-flex min-h-11 items-center px-1 text-xs underline lg:min-h-0" href={`/api/inbox/media/${item.id}`} target="_blank" rel="noreferrer">
                   Open
                 </a>
                 <Can permission="media.manage">

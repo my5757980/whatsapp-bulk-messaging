@@ -1,11 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { RequirePermission } from '@/components/require-permission';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 
 type Period = 'today' | '7d' | '30d';
@@ -58,14 +60,14 @@ function TeamView() {
   const m = metrics.data;
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Team view</h1>
-          <Link href="/inbox" className="text-sm text-muted-foreground hover:text-foreground">
-            ← Live chat
-          </Link>
-        </div>
+    <div className="grid gap-6" data-pattern="D">
+      <div className="grid gap-2">
+        <Link href="/inbox" className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Live chat
+        </Link>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Team view</h1>
         <label className="flex items-center gap-2 text-sm">
           Period
           <NativeSelect aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
@@ -77,9 +79,10 @@ function TeamView() {
           </NativeSelect>
         </label>
       </div>
+      </div>
 
       {!m ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <PageSkeleton variant="detail" label="Loading the team view" />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

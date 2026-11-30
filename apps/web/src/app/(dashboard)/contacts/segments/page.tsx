@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { contacts010Keys, type Segment, type SegmentCount } from '@/lib/contacts-010';
 import { errorMessage } from '@/lib/errors';
@@ -37,13 +38,13 @@ function CountCell({ id }: { id: string }) {
 function SegmentList() {
   const segments = useQuery({ queryKey: contacts010Keys.segments, queryFn: () => api<{ items: Segment[] }>('/segments') });
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
             ← Contacts
           </Link>
-          <h1 className="text-2xl font-semibold">Segments</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Segments</h1>
           <p className="text-sm text-muted-foreground">Saved audiences that stay up to date. Use them for campaigns, drips and filters.</p>
         </div>
         <Can permission="campaigns.manage">
@@ -55,7 +56,7 @@ function SegmentList() {
       <Card>
         <CardContent className="p-0">
           {segments.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading segments" />
           ) : segments.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(segments.error)}</p>
           ) : !segments.data?.items.length ? (

@@ -127,12 +127,12 @@ function ImportContacts() {
   }
 
   return (
-    <div className="grid max-w-4xl gap-6">
+    <div data-pattern="W" className="grid max-w-4xl gap-6">
       <div>
         <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
           ← Contacts
         </Link>
-        <h1 className="text-2xl font-semibold">Import contacts</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Import contacts</h1>
         <p className="text-sm text-muted-foreground">Existing contacts are matched by phone number and updated; new numbers are added. Opted-out contacts stay opted out.</p>
       </div>
       <form onSubmit={submit} className="grid gap-6">

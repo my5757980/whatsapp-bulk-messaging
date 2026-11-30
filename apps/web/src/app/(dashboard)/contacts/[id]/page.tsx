@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { consentLabel, formatDateTime, titleCase } from '@/lib/format';
@@ -33,7 +34,7 @@ export default function ContactDetailPage() {
   });
 
   if (contact.isLoading || attributes.isLoading)
-    return <p className="text-sm text-muted-foreground">Loading…</p>;
+    return <PageSkeleton variant="detail" label="Loading the contact" />;
   if (contact.error || !contact.data)
     return <p className="text-sm text-destructive">{errorMessage(contact.error)}</p>;
   // Remount the editors when the contact changes so their state starts from the saved values.
@@ -108,13 +109,13 @@ function ContactView({
   }
 
   return (
-    <div className="grid max-w-4xl gap-6">
+    <div data-pattern="D" className="grid max-w-4xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
             ← Contacts
           </Link>
-          <h1 className="text-2xl font-semibold">{contact.name ?? 'Unnamed contact'}</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">{contact.name ?? 'Unnamed contact'}</h1>
           <p className="text-sm text-muted-foreground">
             {contact.phone} · {contact.countryCode} · added {formatDateTime(contact.createdAt)}
           </p>
@@ -227,7 +228,7 @@ function ContactView({
                 <Label htmlFor="consent">Status</Label>
                 <NativeSelect
                   id="consent"
-                  className="w-40"
+                  className="w-full sm:w-40"
                   value={consent}
                   onChange={(e) => setConsent(e.target.value as ConsentStatusValue)}
                 >

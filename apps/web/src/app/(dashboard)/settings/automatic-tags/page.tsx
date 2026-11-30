@@ -62,7 +62,7 @@ function AutomaticTags() {
   const remove = useMutation({ mutationFn: (id: string) => api(`/auto-tag-rules/${id}`, { method: 'DELETE' }), onSuccess: refresh, onError: toastError });
 
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div data-pattern="L" className="grid max-w-3xl gap-6">
       <div>
         <h2 className="text-lg font-semibold">Automatic tags</h2>
         <p className="text-sm text-muted-foreground">Tags added when something happens. Rules apply from now on and never remove tags.</p>

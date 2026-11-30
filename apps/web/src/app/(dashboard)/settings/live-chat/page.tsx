@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { api, ApiError } from '@/lib/api-client';
 
 const DAYS = [
@@ -56,7 +58,7 @@ export default function LiveChatSettingsPage() {
 
 function Settings() {
   const settings = useQuery({ queryKey: ['live-chat-settings'], queryFn: () => api<LiveChatSettings>('/live-chat/settings') });
-  if (!settings.data) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!settings.data) return <PageSkeleton variant="form" label="Loading the live chat settings" />;
   return <SettingsForm key={JSON.stringify(settings.data)} settings={settings.data} />;
 }
 
@@ -104,7 +106,7 @@ function SettingsForm({ settings }: { settings: LiveChatSettings }) {
     setHours({ ...hours, [day]: hours[day].map((range, i) => (i === index ? ((part === 0 ? [value, range[1]] : [range[0], value]) as [string, string]) : range)) });
 
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-6">
+    <form onSubmit={submit} className="grid max-w-3xl gap-6" data-pattern="F">
       <Card>
         <CardHeader>
           <CardTitle>Talk to a person</CardTitle>
@@ -149,7 +151,7 @@ function SettingsForm({ settings }: { settings: LiveChatSettings }) {
           </div>
           {DAYS.map(([day, label]) => (
             <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="w-24">{label}</span>
+              <span className="w-full font-medium sm:w-24 sm:font-normal">{label}</span>
               {hours[day].length === 0 && <span className="text-muted-foreground">Closed</span>}
               {hours[day].map((range, i) => (
                 <span key={i} className="flex items-center gap-1">
@@ -200,11 +202,11 @@ function SettingsForm({ settings }: { settings: LiveChatSettings }) {
       </Card>
 
       <p className="text-xs text-muted-foreground">Automatic messages are never sent to opted-out or blocked contacts, or in reply to keywords.</p>
-      <div>
+      <StickyActions className="sm:justify-start">
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? 'Saving…' : 'Save'}
         </Button>
-      </div>
+      </StickyActions>
     </form>
   );
 }

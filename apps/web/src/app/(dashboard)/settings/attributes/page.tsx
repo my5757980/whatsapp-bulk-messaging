@@ -57,7 +57,7 @@ function AttributesCard() {
   }
 
   return (
-    <Card>
+    <Card data-pattern="L">
       <CardHeader>
         <CardTitle className="text-base">Custom attributes</CardTitle>
         <CardDescription>Typed fields on every contact, usable in filters and template variables. The key and type cannot change later.</CardDescription>
@@ -108,15 +108,15 @@ function AttributesCard() {
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="attr-key">Key</Label>
-              <Input id="attr-key" name="key" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="last_order_date" className="w-48" />
+              <Input id="attr-key" name="key" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="last_order_date" className="w-full sm:w-48" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="attr-label">Label</Label>
-              <Input id="attr-label" name="label" required maxLength={60} placeholder="Last order date" className="w-48" />
+              <Input id="attr-label" name="label" required maxLength={60} placeholder="Last order date" className="w-full sm:w-48" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="attr-type">Type</Label>
-              <NativeSelect id="attr-type" className="w-36" value={type} onChange={(e) => setType(e.target.value as AttributeType)}>
+              <NativeSelect id="attr-type" className="w-full sm:w-36" value={type} onChange={(e) => setType(e.target.value as AttributeType)}>
                 <option value="TEXT">Text</option>
                 <option value="NUMBER">Number</option>
                 <option value="DATE">Date</option>
@@ -183,7 +183,7 @@ function TagsCard() {
         </div>
         <Can permission="contacts.manage">
           <form
-            className="flex items-end gap-2"
+            className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (name.trim()) create.mutate();
@@ -191,7 +191,7 @@ function TagsCard() {
           >
             <div className="grid gap-1.5">
               <Label htmlFor="tag-name">New tag</Label>
-              <Input id="tag-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} className="w-48" />
+              <Input id="tag-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} className="w-full sm:w-48" />
             </div>
             <Button type="submit" variant="secondary" disabled={create.isPending}>
               Add tag
