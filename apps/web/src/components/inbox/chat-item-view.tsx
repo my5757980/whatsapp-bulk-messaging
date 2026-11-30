@@ -26,7 +26,7 @@ export function Ticks({ status }: { status: ChatItemStatus | null }) {
   };
   const symbol = status === 'QUEUED' || status === 'SENDING' ? '🕓' : status === 'SENT' ? '✓' : status === 'FAILED' ? '⚠' : '✓✓';
   return (
-    <span title={label[status]} aria-label={label[status]} className={cn('ml-1 text-xs', status === 'READ' && 'text-sky-600', status === 'FAILED' && 'text-destructive')}>
+    <span title={label[status]} aria-label={label[status]} className={cn('ml-1 text-xs', status === 'READ' && 'font-semibold text-info', status === 'FAILED' && 'text-destructive')}>
       {symbol}
     </span>
   );
@@ -181,7 +181,7 @@ function Body({ item }: { item: ChatItem }) {
         <div className="grid gap-1 text-sm" data-testid="form-message">
           {str(p.header) && <p className="font-medium">{str(p.header)}</p>}
           <p className="whitespace-pre-wrap break-words">{item.text}</p>
-          <span className="rounded border bg-background px-2 py-1 text-center text-xs">📝 {str(p.cta) ?? 'Open form'}</span>
+          <span className="rounded-md border bg-background px-2 py-1 text-center text-xs">📝 {str(p.cta) ?? 'Open form'}</span>
           {str(p.formName) ? <span className="text-xs text-muted-foreground">Form {str(p.formName)}</span> : null}
         </div>
       );
@@ -267,35 +267,39 @@ function adReferral(value: unknown): { metaAdId: string; headline: string | null
   return typeof metaAdId === 'string' ? { metaAdId, headline: typeof headline === 'string' ? headline : null } : null;
 }
 
-/** One timeline entry; customer messages on the left, ours on the right. */
+/** One timeline entry; customer messages on the left, ours on the right, internal notes dashed. */
 export function ChatItemView({ item }: { item: ChatItem }) {
   const ours = item.kind !== 'INBOUND';
+  const note = item.kind === 'NOTE';
   const referral = adReferral(item.payload?.referral);
   return (
     <div className={cn('flex', ours ? 'justify-end' : 'justify-start')} data-testid="chat-item" data-kind={item.kind}>
       <div
         className={cn(
-          'max-w-[78%] rounded-lg px-3 py-2 shadow-sm',
-          ours ? 'bg-emerald-50 dark:bg-emerald-950' : 'bg-card border',
-          item.kind === 'NOTE' && 'border border-dashed border-amber-400 bg-amber-50 dark:bg-amber-950',
+          'min-w-0 max-w-[min(85%,40rem)] rounded-2xl px-3 py-2 shadow-soft',
+          note
+            ? 'rounded-br-md border border-dashed border-warning bg-warning-soft'
+            : ours
+              ? 'rounded-br-md bg-primary-soft'
+              : 'rounded-bl-md border bg-card',
         )}
       >
         {referral ? (
-          <p className="mb-1 text-[11px] text-sky-700 dark:text-sky-300" data-testid="ad-referral">
+          <p className="mb-1 text-[11px] font-medium text-info-soft-foreground" data-testid="ad-referral">
             From the ad: {referral.headline ?? referral.metaAdId}
           </p>
         ) : null}
         <Body item={item} />
         <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
-          {item.kind === 'NOTE' && <span className="font-medium text-amber-700 dark:text-amber-300">Internal note ·</span>}
+          {note && <span className="font-medium text-warning-text">Internal note ·</span>}
           {item.sentBy && <span>{item.sentBy.name} ·</span>}
           {item.origin === 'AUTOMATIC' && <span>{automationName(item) ? `Automatic · ${automationName(item)} ·` : 'Automatic ·'}</span>}
           <span>{time(item.occurredAt)}</span>
-          {ours && item.kind !== 'NOTE' && <Ticks status={item.status} />}
+          {ours && !note && <Ticks status={item.status} />}
         </div>
         <AiUsed item={item} />
         {item.firstClickAt ? (
-          <p className="mt-1 text-right text-[11px] text-emerald-700 dark:text-emerald-300" data-testid="link-opened">
+          <p className="mt-1 text-right text-[11px] font-medium text-success-soft-foreground" data-testid="link-opened">
             Link opened {time(item.firstClickAt)}
           </p>
         ) : null}

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageSkeleton } from '@/components/ui/skeleton';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from '@/lib/api-client';
 import { signOutOnThisPhone } from '@/lib/app/sign-out';
 import { SETTINGS_ITEM, visibleGroups } from '@/lib/design/nav';
@@ -17,6 +18,9 @@ import { CommandPalette } from './command-palette';
 import { MobileDrawer } from './mobile-drawer';
 import { SideNav } from './side-nav';
 import { TopBar } from './top-bar';
+
+/** Screens that fill the area under the top bar edge to edge, with their own scrolling panes (live chat). */
+export const EDGE_TO_EDGE: readonly RegExp[] = [/^\/inbox$/];
 
 /**
  * The authenticated frame (feature 012, research R5/R6; it keeps everything T070, 002, 010 and 011 put in
@@ -58,42 +62,52 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
   const unreadCount = unread.data?.total ?? 0;
   const member = `${me.data.name} · ${me.data.role.toLowerCase()}`;
   const paletteGroups = settings ? [...groups, { id: 'settings', label: 'Settings', items: [settings] }] : groups;
+  const edge = EDGE_TO_EDGE.some((route) => route.test(pathname));
 
   return (
-    <div className="flex min-h-dvh bg-background">
-      <SideNav appName={appName} groups={groups} settings={settings} pathname={pathname} unread={unreadCount} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          drawer={
-            <MobileDrawer
-              appName={appName}
-              groups={groups}
-              settings={settings}
-              pathname={pathname}
-              unread={unreadCount}
-              canChat={canChat}
-              member={member}
-              onSignOut={signOut}
-            />
-          }
-          search={<CommandPalette groups={paletteGroups} />}
-          canChat={canChat}
-          canAssist={can('assistant.use')}
-          member={member}
-          onSignOut={signOut}
-        />
-        {mustSetUp && !pathname.startsWith('/account/two-factor') ? (
-          <div role="status" className="border-b bg-warning-soft px-4 py-2 text-sm text-warning-text lg:px-6" data-testid="two-factor-banner">
-            Your company requires two-factor sign-in.{' '}
-            <Link href="/account/two-factor" className="font-medium underline">
-              Set it up now
-            </Link>
-          </div>
-        ) : null}
-        <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-          <div className="mx-auto w-full min-w-0 max-w-[100rem]">{children}</div>
-        </main>
+    // Tooltips close as soon as the pointer leaves, so they never sit over the next thing clicked.
+    <TooltipProvider delayDuration={300} disableHoverableContent>
+      <div className="flex min-h-dvh bg-background">
+        <SideNav appName={appName} groups={groups} settings={settings} pathname={pathname} unread={unreadCount} />
+        <div className={edge ? 'flex h-dvh min-w-0 flex-1 flex-col' : 'flex min-w-0 flex-1 flex-col'}>
+          <TopBar
+            drawer={
+              <MobileDrawer
+                appName={appName}
+                groups={groups}
+                settings={settings}
+                pathname={pathname}
+                unread={unreadCount}
+                canChat={canChat}
+                member={member}
+                onSignOut={signOut}
+              />
+            }
+            search={<CommandPalette groups={paletteGroups} />}
+            canChat={canChat}
+            canAssist={can('assistant.use')}
+            member={member}
+            onSignOut={signOut}
+          />
+          {mustSetUp && !pathname.startsWith('/account/two-factor') ? (
+            <div role="status" className="border-b bg-warning-soft px-4 py-2 text-sm text-warning-text lg:px-6" data-testid="two-factor-banner">
+              Your company requires two-factor sign-in.{' '}
+              <Link href="/account/two-factor" className="font-medium underline">
+                Set it up now
+              </Link>
+            </div>
+          ) : null}
+          {edge ? (
+            <main id="main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {children}
+            </main>
+          ) : (
+            <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+              <div className="mx-auto w-full min-w-0 max-w-[100rem]">{children}</div>
+            </main>
+          )}
+        </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }

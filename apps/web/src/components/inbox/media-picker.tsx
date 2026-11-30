@@ -1,13 +1,16 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Paperclip } from 'lucide-react';
 import { checkChatMedia } from '@wbm/shared';
 import { useState } from 'react';
+import { TOOL_BUTTON, TOOL_ICON, TOOL_LABEL } from '@/components/inbox/composer-tool';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { Tooltip } from '@/components/ui/tooltip';
 import { api, ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -76,11 +79,14 @@ export function MediaPicker({
         if (!next) reset();
       }}
     >
-      <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" disabled={disabled}>
-          {choosing ? 'Choose file' : 'Attach'}
-        </Button>
-      </DialogTrigger>
+      <Tooltip content="Attach a file">
+        <DialogTrigger asChild>
+          <Button type="button" size="sm" variant="outline" disabled={disabled} className={TOOL_BUTTON}>
+            <Paperclip className={TOOL_ICON} aria-hidden />
+            <span className={TOOL_LABEL}>{choosing ? 'Choose file' : 'Attach'}</span>
+          </Button>
+        </DialogTrigger>
+      </Tooltip>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{choosing ? 'Choose a file' : 'Send a file'}</DialogTitle>

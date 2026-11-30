@@ -206,10 +206,14 @@ jobs:
           npm run build -w @wbm/shared
           npm run build -w @wbm/web
       - name: First-load JS per route against main (25 KB gzip budget)
+        id: bundle
         run: npm run perf:web-bundle -- --base ../main-build/apps/web --head apps/web
+      # The vitals still run when the bundle check fails, so one run reports both.
       - run: npx --no-install playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
         working-directory: apps/web
       - name: Web vitals on a throttled phone (LCP, INP, CLS)
+        if: ${{ !cancelled() }}
         run: npm run perf:web-vitals
 
   secret-scan:

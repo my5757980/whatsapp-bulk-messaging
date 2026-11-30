@@ -80,7 +80,7 @@ export function SavedReplyPicker({ query, onSend, onClose }: { query: string; on
           <button
             type="button"
             aria-label={reply.favorite ? `Remove ${reply.name} from favourites` : `Add ${reply.name} to favourites`}
-            className={cn('text-lg leading-none', reply.favorite ? 'text-amber-500' : 'text-muted-foreground')}
+            className={cn('text-lg leading-none', reply.favorite ? 'text-warning' : 'text-muted-foreground')}
             onClick={() => star.mutate(reply)}
           >
             {reply.favorite ? '★' : '☆'}

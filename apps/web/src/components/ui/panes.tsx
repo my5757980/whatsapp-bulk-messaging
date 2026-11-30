@@ -9,14 +9,14 @@ import { cn } from '@/lib/utils';
  * Multi-pane screens (feature 012, FR-005, research R5): live chat, designers, builders. The rules are
  * those of lib/design/panes.ts, done with container queries on this component, so the right panes show
  * on the first paint (no layout jump) and inside any parent width:
- * - under 48rem (768 px): only the active pane (`active`, normally the URL's `?pane=`);
- * - from 48rem: every pane whose `from` width is reached (`laptop` 60rem, `desktop` 64rem, `wide` 80rem).
+ * - under 42rem (672 px): only the active pane (`active`, normally the URL's `?pane=`);
+ * - from 42rem: every pane whose `from` width is reached (`laptop` 60rem, `desktop` 64rem, `wide` 80rem).
  */
 const FROM_CLASS: Record<PaneFrom, string> = {
   tablet: '',
-  laptop: '@3xl:@max-[60rem]:hidden',
-  desktop: '@3xl:@max-5xl:hidden',
-  wide: '@3xl:@max-7xl:hidden',
+  laptop: '@2xl:@max-[60rem]:hidden',
+  desktop: '@2xl:@max-5xl:hidden',
+  wide: '@2xl:@max-7xl:hidden',
 };
 
 export interface PaneDef {
@@ -38,7 +38,7 @@ export function Panes({ panes, active, className }: { panes: PaneDef[]; active?:
           aria-label={pane.label}
           data-pane={pane.id}
           data-active={pane.id === current || undefined}
-          className={cn('flex min-h-0 min-w-0 flex-col', pane.id === current ? '' : '@max-3xl:hidden', FROM_CLASS[pane.from ?? 'tablet'], pane.className)}
+          className={cn('flex min-h-0 min-w-0 flex-col', pane.id === current ? '' : '@max-2xl:hidden', FROM_CLASS[pane.from ?? 'tablet'], pane.className)}
         >
           {pane.content}
         </section>

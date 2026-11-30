@@ -25,6 +25,15 @@ describe('visiblePanes', () => {
     expect(visiblePanes(959, LIVE_CHAT, null)).toEqual(['list', 'chat']);
   });
 
+  it('shows two panes on a portrait tablet next to the icon rail (768 px − 72 px)', () => {
+    expect(visiblePanes(696, LIVE_CHAT, null)).toEqual(['list', 'chat']);
+    expect(visiblePanes(672, LIVE_CHAT, 'chat')).toEqual(['list', 'chat']);
+  });
+
+  it('keeps one pane just under the tablet width (a phone turned sideways)', () => {
+    expect(visiblePanes(671, LIVE_CHAT, 'chat')).toEqual(['chat']);
+  });
+
   it('shows all three live chat panes from a 960 px container (a 1280 px laptop with the side menu)', () => {
     expect(visiblePanes(960, LIVE_CHAT, null)).toEqual(['list', 'chat', 'profile']);
     expect(visiblePanes(1020, LIVE_CHAT, null)).toEqual(['list', 'chat', 'profile']);

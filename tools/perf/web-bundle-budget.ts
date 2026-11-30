@@ -108,6 +108,13 @@ function main(): void {
     );
   }
   const over = rows.filter((r) => r.over);
+  const line = (r: (typeof rows)[number]) =>
+    `${r.route}: ${r.base === null ? 'new' : kb(r.base)} → ${kb(r.head)}${r.growth === null ? '' : ` (${signedKb(r.growth)})`}${r.note ? `, ${r.note}` : ''}`;
+  // In GitHub Actions the numbers also go to the run's annotations, readable without the raw log.
+  if (process.env.GITHUB_ACTIONS) {
+    console.log(`::notice title=First-load JS, largest growth::${rows.slice(0, 12).map(line).join('%0A')}`);
+    for (const r of over.slice(0, 10)) console.log(`::error title=Over the ${kb(budget)} budget::${line(r)}`);
+  }
   if (over.length > 0) {
     console.error(`\n${over.length} route(s) grew by more than ${kb(budget)}: ${over.map((r) => r.route).join(', ')}`);
     process.exitCode = 1;
@@ -116,4 +123,11 @@ function main(): void {
   }
 }
 
-main();
+try {
+  main();
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Bundle budget could not run::${message}`);
+  console.error(message);
+  process.exitCode = 1;
+}

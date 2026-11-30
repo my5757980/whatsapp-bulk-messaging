@@ -1,13 +1,16 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FileText } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { TOOL_BUTTON, TOOL_ICON, TOOL_LABEL } from '@/components/inbox/composer-tool';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { Tooltip } from '@/components/ui/tooltip';
 import { api, ApiError } from '@/lib/api-client';
 import type { ChatItem, ConversationDetail } from '@/lib/inbox-types';
 import { queryKeys } from '@/lib/query';
@@ -61,11 +64,14 @@ export function TemplateSender({ chat, variant = 'default' }: { chat: Conversati
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" size="sm" variant={variant}>
-          Send template
-        </Button>
-      </DialogTrigger>
+      <Tooltip content="Send an approved template">
+        <DialogTrigger asChild>
+          <Button type="button" size="sm" variant={variant} className={TOOL_BUTTON}>
+            <FileText className={TOOL_ICON} aria-hidden />
+            <span className={TOOL_LABEL}>Send template</span>
+          </Button>
+        </DialogTrigger>
+      </Tooltip>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Send a template</DialogTitle>

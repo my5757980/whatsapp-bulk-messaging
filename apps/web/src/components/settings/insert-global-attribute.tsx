@@ -1,7 +1,10 @@
 'use client';
 
+import { Braces } from 'lucide-react';
+import { TOOL_BUTTON, TOOL_ICON, TOOL_LABEL } from '@/components/inbox/composer-tool';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useGlobalAttributes, type GlobalAttribute } from '@/lib/global-attributes';
 
 /**
@@ -13,11 +16,14 @@ export function InsertGlobalAttribute({ onInsert, disabled }: { onInsert: (attri
   const items = globals.data?.items ?? [];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm" disabled={disabled}>
-          Insert global attribute
-        </Button>
-      </DropdownMenuTrigger>
+      <Tooltip content="Insert a global attribute">
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" size="sm" disabled={disabled} className={TOOL_BUTTON}>
+            <Braces className={TOOL_ICON} aria-hidden />
+            <span className={TOOL_LABEL}>Insert global attribute</span>
+          </Button>
+        </DropdownMenuTrigger>
+      </Tooltip>
       <DropdownMenuContent align="end" className="max-h-72 w-72 overflow-y-auto">
         <DropdownMenuLabel>Global attributes</DropdownMenuLabel>
         <DropdownMenuSeparator />

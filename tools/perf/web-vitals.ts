@@ -191,6 +191,7 @@ async function main(): Promise<void> {
     browser = await chromium.launch();
     const state = await signIn(browser);
     const failures: string[] = [];
+    const summary: string[] = [];
     console.log(`Web vitals on a phone, ${CPU_SLOWDOWN}× CPU slowdown, fast 4G, median of ${runs} loads\n`);
     console.log(['page'.padEnd(14), 'LCP'.padStart(9), 'INP'.padStart(8), 'CLS'.padStart(7)].join(' '));
     for (const check of CHECKS) {
@@ -201,11 +202,14 @@ async function main(): Promise<void> {
       const cls = median(samples.map((s) => s.cls));
       const over = [lcp > BUDGET.lcp && 'LCP', inp > BUDGET.inp && 'INP', cls >= BUDGET.cls && 'CLS'].filter(Boolean) as string[];
       if (over.length) failures.push(`${check.name}: ${over.join(', ')}`);
+      summary.push(`${check.name}: LCP ${Math.round(lcp)} ms, INP ${Math.round(inp)} ms, CLS ${cls.toFixed(3)}${over.length ? ` (over: ${over.join(', ')})` : ''}`);
       console.log(
         [check.name.padEnd(14), `${Math.round(lcp)} ms`.padStart(9), `${Math.round(inp)} ms`.padStart(8), cls.toFixed(3).padStart(7), over.length ? `OVER: ${over.join(', ')}` : ''].join(' '),
       );
     }
     console.log(`\nBudgets: LCP ≤ ${BUDGET.lcp} ms, INP ≤ ${BUDGET.inp} ms, CLS < ${BUDGET.cls}`);
+    // In GitHub Actions the numbers also go to the run's annotations, readable without the raw log.
+    if (process.env.GITHUB_ACTIONS) console.log(`::${failures.length ? 'error' : 'notice'} title=Web vitals on a throttled phone::${summary.join('%0A')}`);
     if (failures.length) {
       console.error(`Over budget: ${failures.join('; ')}`);
       process.exitCode = 1;
@@ -218,6 +222,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Web vitals could not run::${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
   console.error(error);
   process.exitCode = 1;
 });
