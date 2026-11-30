@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { aiKeys, type AgentDetail, type AgentStarterSummary, type AgentSummary, type StarterAttributeOffer } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -82,8 +83,8 @@ function AgentsList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {agents.data.map((agent) => (
-                  <TableRow key={agent.id} data-testid="agent-row">
+                {agents.data.map((agent, index) => (
+                  <TableRow key={agent.id} data-testid="agent-row" className={STAGGER_CLASS} style={staggerStyle(index)}>
                     <TableCell>
                       <Link href={`/ai-agents/${agent.id}`} className="font-medium hover:underline">
                         {agent.name}

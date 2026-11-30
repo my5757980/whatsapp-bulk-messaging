@@ -9,6 +9,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LiveHighlight } from '@/components/motion/live-highlight';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { api } from '@/lib/api-client';
 import { CHAT_LIST_TABS, chatListFilters, chatTime, useConversations, useInboxNumbers, type ChatListTab } from '@/lib/inbox-queries';
 import { initials } from '@/lib/initials';
@@ -149,20 +151,21 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
             />
           </li>
         )}
-        {chats.map((c) => {
+        {chats.map((c, index) => {
           const name = c.contactName ?? c.phone ?? 'Unknown contact';
           const active = selectedId === c.id;
           return (
-            <li key={c.id}>
+            <li key={c.id} className={STAGGER_CLASS} style={staggerStyle(index)}>
               <button
                 onClick={() => onSelect(c.id)}
                 aria-current={active ? 'true' : undefined}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors',
+                  'relative isolate flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors',
                   active ? 'bg-primary-soft' : 'hover:bg-accent',
                 )}
                 data-testid="conversation-row"
               >
+                <LiveHighlight watch={c.lastActivityAt} />
                 <span
                   aria-hidden
                   className={cn(

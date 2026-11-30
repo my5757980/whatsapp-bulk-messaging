@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime, titleCase } from '@/lib/format';
@@ -119,8 +120,8 @@ export default function TemplatesPage() {
         />
       ) : (
         <ul className={GRID} aria-label="Templates">
-          {templates.data.map((t) => (
-            <li key={t.id} className="grid">
+          {templates.data.map((t, index) => (
+            <li key={t.id} className={`grid ${STAGGER_CLASS}`} style={staggerStyle(index)}>
               <TemplateCard template={t} />
             </li>
           ))}

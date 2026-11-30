@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
+import { LiveHighlight } from '@/components/motion/live-highlight';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { ErrorMeaning } from '@/components/help/error-meaning';
@@ -185,14 +186,18 @@ export default function CampaignDetailPage() {
             <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-bright transition-[width] duration-500" style={{ width: `${percent}%` }} />
           </div>
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
-            {TOTALS.map(({ key, label, accent }) => (
-              <div key={key} className={cn('relative overflow-hidden rounded-lg border bg-card p-3 pl-4 before:absolute before:inset-y-0 before:left-0 before:w-1', accent)}>
-                <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                <dd className="font-display text-xl font-semibold tabular-nums" data-testid={`total-${key}`}>
-                  {formatNumber(key === 'inQueue' ? c.totals.pending + c.totals.queued : c.totals[key])}
-                </dd>
-              </div>
-            ))}
+            {TOTALS.map(({ key, label, accent }) => {
+              const value = key === 'inQueue' ? c.totals.pending + c.totals.queued : c.totals[key];
+              return (
+                <div key={key} className={cn('relative isolate overflow-hidden rounded-lg border bg-card p-3 pl-4 before:absolute before:inset-y-0 before:left-0 before:w-1', accent)}>
+                  <LiveHighlight watch={value} />
+                  <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                  <dd className="font-display text-xl font-semibold tabular-nums" data-testid={`total-${key}`}>
+                    {formatNumber(value)}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </CardContent>
       </Card>

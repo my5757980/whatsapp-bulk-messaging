@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageSkeleton } from '@/components/ui/skeleton';
+import { Reveal } from '@/components/motion/reveal';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -128,8 +130,8 @@ function OverviewTab({ range }: { range: string }) {
         <Download report="overview" range={range} />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="overview-totals">
-        {[...COLUMNS.map(([key, label]) => [label, formatNumber(o.totals[key] as number)] as const), ['Est. cost', usd(o.totals.estimatedCostUsd)] as const].map(([label, value]) => (
-          <Card key={label}>
+        {[...COLUMNS.map(([key, label]) => [label, formatNumber(o.totals[key] as number)] as const), ['Est. cost', usd(o.totals.estimatedCostUsd)] as const].map(([label, value], index) => (
+          <Card key={label} className={STAGGER_CLASS} style={staggerStyle(index)}>
             <CardContent className="pt-4">
               <div className="text-xs text-muted-foreground">{label}</div>
               <div className="text-2xl font-semibold" data-testid={`overview-${label.toLowerCase().replace(/\W+/g, '-')}`}>
@@ -139,9 +141,15 @@ function OverviewTab({ range }: { range: string }) {
           </Card>
         ))}
       </div>
-      <CountsTable title="By template category" testId="overview-categories" rows={o.byCategory.map((c) => ({ label: titleCase(c.category), c }))} />
-      <CountsTable title="By number" testId="overview-numbers" rows={o.byNumber.map((n) => ({ label: n.label, c: n }))} />
-      <CountsTable title="By day" testId="overview-days" rows={o.days.map((d) => ({ label: d.day, c: d }))} />
+      <Reveal>
+        <CountsTable title="By template category" testId="overview-categories" rows={o.byCategory.map((c) => ({ label: titleCase(c.category), c }))} />
+      </Reveal>
+      <Reveal>
+        <CountsTable title="By number" testId="overview-numbers" rows={o.byNumber.map((n) => ({ label: n.label, c: n }))} />
+      </Reveal>
+      <Reveal>
+        <CountsTable title="By day" testId="overview-days" rows={o.days.map((d) => ({ label: d.day, c: d }))} />
+      </Reveal>
       {o.failedByReason.length ? (
         <Card>
           <CardHeader>

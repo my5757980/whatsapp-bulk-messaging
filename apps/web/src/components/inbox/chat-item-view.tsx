@@ -5,6 +5,7 @@ import type { AiItemPayload, ChatItem, ChatItemStatus } from '@/lib/inbox-types'
 import { cn } from '@/lib/utils';
 import { ChatOrderCard } from './chat-order-card';
 import { PaymentCard } from './payment-card';
+import { HIGHLIGHT_CLASS } from '@/lib/design/motion';
 
 const mediaUrl = (id: string) => `/api/inbox/media/${id}`;
 const str = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
@@ -268,12 +269,12 @@ function adReferral(value: unknown): { metaAdId: string; headline: string | null
 }
 
 /** One timeline entry; customer messages on the left, ours on the right, internal notes dashed. */
-export function ChatItemView({ item }: { item: ChatItem }) {
+export function ChatItemView({ item, fresh = false }: { item: ChatItem; fresh?: boolean }) {
   const ours = item.kind !== 'INBOUND';
   const note = item.kind === 'NOTE';
   const referral = adReferral(item.payload?.referral);
   return (
-    <div className={cn('flex', ours ? 'justify-end' : 'justify-start')} data-testid="chat-item" data-kind={item.kind}>
+    <div className={cn('flex rounded-xl', ours ? 'justify-end' : 'justify-start', fresh && HIGHLIGHT_CLASS)} data-testid="chat-item" data-kind={item.kind} data-fresh={fresh || undefined}>
       <div
         className={cn(
           'min-w-0 max-w-[min(85%,40rem)] rounded-2xl px-3 py-2 shadow-soft',

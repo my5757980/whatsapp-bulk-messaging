@@ -23,3 +23,5 @@ export const STAGGER_CLASS = 'motion-safe:animate-rise';
 
 /** A gentle 1.2 s colour wash on something that just changed live (new message, changed row, counter). */
 export const HIGHLIGHT_CLASS = 'motion-safe:animate-highlight';
+/** How long the wash runs (globals.css --animate-highlight). */
+export const HIGHLIGHT_MS = 1200;

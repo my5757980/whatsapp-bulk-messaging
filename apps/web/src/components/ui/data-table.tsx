@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from './skeleton';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 
 /**
  * Lists of records (feature 012, FR-004, research R5, contracts/design-guide.md §3). One table, one DOM:
@@ -88,13 +89,15 @@ export function DataTable<T>({
                   ))}
                 </tr>
               ))
-            : (rows ?? []).map((row) => (
+            : (rows ?? []).map((row, index) => (
                 <tr
                   key={rowKey(row)}
                   role="row"
                   {...rowProps?.(row)}
+                  style={{ ...staggerStyle(index), ...rowProps?.(row)?.style }}
                   className={cn(
                     'border-b transition-colors duration-150 hover:bg-muted/50 last:border-0',
+                    STAGGER_CLASS,
                     'max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-start max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-lg max-md:border max-md:bg-card max-md:p-4 max-md:shadow-soft max-md:last:border',
                     rowProps?.(row)?.className,
                   )}

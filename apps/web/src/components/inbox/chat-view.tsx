@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, UserRound } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { ArrowDown, ArrowLeft, UserRound } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -68,11 +68,34 @@ export function ChatView({
   // Pages arrive newest first; show the oldest at the top.
   const items = useMemo(() => (timeline.data?.pages.flatMap((p) => p.items) ?? []).slice().reverse(), [timeline.data]);
   const newestId = items.at(-1)?.id;
+  // The messages there when the chat opened. Anything after the last of them arrived live and gets the
+  // highlight (T061); earlier pages load above them and do not.
+  const opened = useRef<Set<string> | null>(null);
+  if (opened.current === null && timeline.data) opened.current = new Set(items.map((item) => item.id));
+  const lastOpened = opened.current ? items.findLastIndex((item) => opened.current?.has(item.id)) : items.length;
   useMarkRead(id, newestId);
-  // A block body: scrollIntoView() returns a Promise in recent browsers, and an effect may only return a cleanup function.
+
+  // Follow new messages only while the member is at the bottom (or sent the message); someone reading
+  // earlier messages keeps their place and gets a "new messages" button instead (T061).
+  const atBottom = useRef(true);
+  const [below, setBelow] = useState(0);
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: 'end' });
+    const newest = items.at(-1);
+    if (!newest) return;
+    if (atBottom.current || newest.sentBy?.id === meId) {
+      // A block body: scrollIntoView() returns a Promise in recent browsers, and an effect may only return a cleanup function.
+      bottom.current?.scrollIntoView({ block: 'end' });
+      setBelow(0);
+    } else {
+      setBelow((n) => n + 1);
+    }
+    // Only a new newest message moves the timeline.
   }, [newestId]);
+  const toBottom = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bottom.current?.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' });
+    setBelow(0);
+  };
 
   const refresh = (summary?: ConversationSummary) => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.inboxConversation(id) });
@@ -163,6 +186,11 @@ export function ChatView({
       <div
         className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain bg-muted/40 bg-[radial-gradient(circle_at_1px_1px,var(--color-border)_1px,transparent_0)] [background-size:22px_22px] p-3 sm:p-4"
         data-testid="timeline"
+        onScroll={(event) => {
+          const box = event.currentTarget;
+          atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+          if (atBottom.current) setBelow(0);
+        }}
       >
         {timeline.hasNextPage && (
           <div className="flex justify-center">
@@ -171,9 +199,17 @@ export function ChatView({
             </Button>
           </div>
         )}
-        {items.map((item) => (
-          <ChatItemView key={item.id} item={item} />
+        {items.map((item, index) => (
+          <ChatItemView key={item.id} item={item} fresh={index > lastOpened} />
         ))}
+        {below > 0 && (
+          <div className="pointer-events-none sticky bottom-1 flex justify-center">
+            <Button size="sm" className="pointer-events-auto rounded-full shadow-raised" onClick={toBottom} data-testid="new-messages">
+              <ArrowDown className="h-4 w-4" aria-hidden />
+              {below === 1 ? 'New message' : `${below} new messages`}
+            </Button>
+          </div>
+        )}
         <div ref={bottom} />
       </div>
 
