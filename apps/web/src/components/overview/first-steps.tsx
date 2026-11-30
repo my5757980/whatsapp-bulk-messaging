@@ -3,7 +3,7 @@
 import { FIRST_STEPS, type FirstStep } from '@wbm/shared';
 import { CheckCircle2, Circle, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFirstSteps } from '@/lib/overview';
 import { cn } from '@/lib/utils';
@@ -25,14 +25,15 @@ const hiddenKey = (userId: string) => `wbm-first-steps-hidden-${userId}`;
  */
 export function FirstSteps({ userId }: { userId: string }) {
   const steps = useFirstSteps(true);
-  const [hidden, setHidden] = useState(true);
-  useEffect(() => {
+  // Read on the first render (the guide only renders in the browser, after the numbers), so it never
+  // shows for a moment and then hides.
+  const [hidden, setHidden] = useState(() => {
     try {
-      setHidden(window.localStorage.getItem(hiddenKey(userId)) === '1');
+      return typeof window !== 'undefined' && window.localStorage.getItem(hiddenKey(userId)) === '1';
     } catch {
-      setHidden(false);
+      return false;
     }
-  }, [userId]);
+  });
 
   if (hidden || !steps.data || steps.data.done) return null;
   const done = FIRST_STEPS.filter((step) => steps.data[step]).length;

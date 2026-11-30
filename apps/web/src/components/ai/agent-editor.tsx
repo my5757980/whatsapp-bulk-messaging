@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toaster';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
 import { aiKeys, type AgentDetail } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
 import { toastError } from '@/lib/errors';
-import { AgentStatusBadge } from './agent-status-badge';
 import { InstructionsTab } from './instructions-tab';
 import { KnowledgeTab } from './knowledge-tab';
 import { NumbersPanel } from './numbers-panel';
@@ -155,7 +156,7 @@ export function AgentEditor({ initial, onReload }: { initial: AgentDetail; onRel
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
-          <AgentStatusBadge agent={meta} />
+          <StatusBadge domain="agent" value={meta.status} label={publishedLabel(meta)} />
           {unpublishedChanges && <span className="text-xs text-muted-foreground">Changes not published yet</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">

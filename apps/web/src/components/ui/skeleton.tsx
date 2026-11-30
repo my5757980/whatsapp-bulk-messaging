@@ -66,7 +66,10 @@ export function PageSkeleton({ variant = 'list', label = 'Loading content' }: { 
       {variant === 'home' && (
         <>
           <CardsGrid cards={4} />
-          <Skeleton className="h-64 w-full rounded-lg" />
+          <div className="grid gap-4 rounded-xl border bg-card p-5">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-64 w-full rounded-lg" />
+          </div>
         </>
       )}
       {variant === 'detail' && (

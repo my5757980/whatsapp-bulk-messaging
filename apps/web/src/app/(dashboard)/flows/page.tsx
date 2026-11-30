@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { FlowStatusBadge } from '@/components/flows/flow-status-badge';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +17,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { flowKeys, type FlowDetail, type FlowSummary } from '@/lib/flows';
@@ -97,7 +98,7 @@ function FlowsList() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <FlowStatusBadge flow={flow} />
+                      <StatusBadge domain="flow" value={flow.status} label={publishedLabel(flow)} />
                       {flow.hasUnpublishedChanges && <div className="mt-1 text-xs text-muted-foreground">Changes not published yet</div>}
                     </TableCell>
                     <TableCell>

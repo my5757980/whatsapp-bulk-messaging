@@ -10,13 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { api, ApiError } from '@/lib/api-client';
 import { toastError } from '@/lib/errors';
 import { addStep, flowKeys, PALETTE, pasteStep, removeStep, STEP_LABELS, type FlowDetail } from '@/lib/flows';
 import { AnalyticsBar, useFlowAnalytics, type AnalyticsPeriod } from './analytics-overlay';
 import { FlowCanvas } from './flow-canvas';
-import { FlowStatusBadge } from './flow-status-badge';
 import { ProblemsPanel } from './problems-panel';
 import { SecretsPanel, type FlowSecret } from './secrets-panel';
 import { TestPanel } from './test-panel';
@@ -268,7 +269,7 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
-          <FlowStatusBadge flow={meta} />
+          <StatusBadge domain="flow" value={meta.status} label={publishedLabel(meta)} />
           {unpublishedChanges && <span className="text-xs text-muted-foreground">Changes not published yet</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">

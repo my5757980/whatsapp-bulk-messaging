@@ -1,23 +1,20 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Reveal } from '@/components/motion/reveal';
 import { FirstSteps } from '@/components/overview/first-steps';
 import { NumbersHealth } from '@/components/overview/numbers-health';
 import { OverviewCards } from '@/components/overview/overview-cards';
 import { PeriodSwitch } from '@/components/overview/period-switch';
+import { Trend } from '@/components/overview/trend';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader } from '@/components/ui/page-header';
-import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { errorMessage } from '@/lib/errors';
-import { greeting, useOverview, type OverviewRange } from '@/lib/overview';
+import { greeting, useFirstSteps, useOverview, type OverviewRange } from '@/lib/overview';
 import { usePermissions } from '@/lib/permissions';
 import { useMe } from '@/lib/session';
-
-// The chart library loads after the page, from its own chunk (FR-034); a box of its size holds the place.
-const TrendChart = dynamic(() => import('@/components/overview/trend-chart'), { ssr: false, loading: () => <Skeleton className="h-64 w-full rounded-lg" /> });
 
 const RANGE_WORDS: Record<OverviewRange, string> = { today: 'today', '7d': 'in the last 7 days', '30d': 'in the last 30 days' };
 
@@ -30,8 +27,16 @@ export default function HomePage() {
   const { can } = usePermissions();
   const [range, setRange] = useState<OverviewRange>('7d');
   const overview = useOverview(range);
+  // The setup guide arrives with the numbers, so nothing below it moves when it shows (CLS).
+  const guide = Boolean(me.data) && can('settings.manage');
+  const steps = useFirstSteps(guide);
+  const loading = overview.isLoading || !me.data || (guide && steps.isLoading);
   const firstName = me.data?.name.split(' ')[0] ?? '';
   const data = overview.data;
+
+  // The greeting, the guide and the numbers appear together: nothing moves once they are there (CLS), and
+  // the greeting is worked out in the browser, in the member's own time of day.
+  if (loading) return <PageSkeleton variant="home" label="Loading your numbers" />;
 
   return (
     <div className="grid gap-6">
@@ -41,14 +46,11 @@ export default function HomePage() {
         primary={<PeriodSwitch value={range} onChange={setRange} />}
       />
 
-      {me.data && can('settings.manage') ? <FirstSteps userId={me.data.id} /> : null}
-
-      {overview.isLoading ? (
-        <PageSkeleton variant="home" label="Loading your numbers" />
-      ) : overview.error || !data ? (
+      {overview.error || !data ? (
         <EmptyState variant="error" title="The numbers could not load" description={errorMessage(overview.error)} action={<Button onClick={() => void overview.refetch()}>Try again</Button>} />
       ) : (
         <>
+          {guide && me.data ? <FirstSteps userId={me.data.id} /> : null}
           <OverviewCards overview={data} />
           <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
             {data.messages ? (
@@ -63,7 +65,7 @@ export default function HomePage() {
                   {range === 'today' ? (
                     <p className="rounded-lg bg-muted px-4 py-6 text-center text-sm text-muted-foreground">Choose 7 days or 30 days to see the trend.</p>
                   ) : (
-                    <TrendChart days={data.messages.days.map((d) => ({ day: d.day, sent: d.sent, read: d.read }))} />
+                    <Trend days={data.messages.days.map((d) => ({ day: d.day, sent: d.sent, read: d.read }))} />
                   )}
                 </section>
               </Reveal>

@@ -1,30 +1,18 @@
-'use client';
+import type { HTMLAttributes, ReactNode } from 'react';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
+import { cn } from '@/lib/utils';
 
-import * as m from 'motion/react-m';
-import type { ComponentProps, ReactNode } from 'react';
-import { staggerDelay } from '@/lib/design/motion';
-import { MotionScope } from './motion-scope';
-
-// The timings live in lib/design/motion.ts, shared with the CSS staggers of lists (no library there).
+// The timings live in lib/design/motion.ts, shared with the CSS staggers of lists.
 export { STAGGER_MAX_ITEMS, STAGGER_STEP_S, staggerDelay } from '@/lib/design/motion';
 
-type StaggerItemProps = Omit<ComponentProps<typeof m.div>, 'initial' | 'animate' | 'transition'> & {
-  index: number;
-  children: ReactNode;
-};
-
-/** One card that rises in with its staggered delay, for screens that already use Motion (home, the guide). */
-export function StaggerItem({ index, children, ...props }: StaggerItemProps) {
+/**
+ * One card that rises in with its staggered delay (feature 012, FR-018): the same CSS entrance as list rows
+ * (`motion-safe`, so nothing moves with reduced motion), with no animation library to load (FR-034).
+ */
+export function StaggerItem({ index, children, className, style, ...props }: HTMLAttributes<HTMLDivElement> & { index: number; children: ReactNode }) {
   return (
-    <MotionScope>
-      <m.div
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, delay: staggerDelay(index), ease: [0.22, 1, 0.36, 1] }}
-        {...props}
-      >
-        {children}
-      </m.div>
-    </MotionScope>
+    <div className={cn(STAGGER_CLASS, className)} style={{ ...staggerStyle(index), ...style }} {...props}>
+      {children}
+    </div>
   );
 }

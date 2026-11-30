@@ -249,3 +249,9 @@ export function statusStyle(domain: StatusDomain, value: string): StatusStyle {
   const table = STATUS[domain] as Record<string, StatusStyle>;
   return table[value] ?? s('neutral', value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' '));
 }
+
+/** A flow's or an AI agent's status with the version customers meet: "Published · v3", "Draft", "Unpublished". */
+export function publishedLabel(item: { status: string; publishedVersion?: { number: number } | null }): string {
+  const word = item.status === 'PUBLISHED' ? 'Published' : item.status === 'UNPUBLISHED' ? 'Unpublished' : 'Draft';
+  return item.status === 'PUBLISHED' && item.publishedVersion ? `${word} · v${item.publishedVersion.number}` : word;
+}

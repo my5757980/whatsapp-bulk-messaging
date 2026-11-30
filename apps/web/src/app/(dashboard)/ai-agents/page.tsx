@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { AgentStatusBadge } from '@/components/ai/agent-status-badge';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
 import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { aiKeys, type AgentDetail, type AgentStarterSummary, type AgentSummary, type StarterAttributeOffer } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
@@ -93,7 +94,7 @@ function AgentsList() {
                       {agent.hasUnpublishedChanges && <div className="text-xs text-muted-foreground">Changes not published yet</div>}
                     </TableCell>
                     <TableCell>
-                      <AgentStatusBadge agent={agent} />
+                      <StatusBadge domain="agent" value={agent.status} label={publishedLabel(agent)} />
                     </TableCell>
                     <TableCell className="text-sm">
                       {agent.numbers.length ? agent.numbers.map((n) => n.displayPhone).join(', ') : <span className="text-muted-foreground">No number</span>}

@@ -39,3 +39,19 @@ export function greeting(now = new Date()): string {
   const hour = now.getHours();
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 }
+
+/** One day of the home page's trend (feature 012, T070). */
+export interface TrendDay {
+  day: string;
+  sent: number;
+  read: number;
+}
+
+/** The trend's two series and their chart tokens (lagoon and iris: every colour-vision pair passes). */
+export const TREND_SERIES = [
+  { key: 'sent', label: 'Sent', token: '--chart-1' },
+  { key: 'read', label: 'Read', token: '--chart-3' },
+] as const;
+
+/** "12 Nov" for a day key (YYYY-MM-DD), read as that calendar day. */
+export const dayLabel = (day: string) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
