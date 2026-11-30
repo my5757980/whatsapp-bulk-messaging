@@ -174,14 +174,16 @@ function ReplyComposer({
       <textarea
         ref={box}
         aria-label="Reply"
-        className="max-h-60 min-h-[72px] w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-base shadow-soft transition-shadow placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 md:text-sm"
+        className="max-h-60 min-h-[72px] w-full resize-y rounded-lg border border-input bg-card px-3 py-2 text-base shadow-press transition-[border-color,box-shadow] duration-(--dur-fast) placeholder:text-muted-foreground hover:border-foreground/45 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 md:text-sm"
         placeholder='Type a reply… ("/" for saved replies, Enter to send, Shift+Enter for a new line)'
         maxLength={MAX_REPLY_LENGTH}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
       />
-      <div className="flex flex-wrap items-center gap-1.5">
+      {/* Feature 013 (US6): the reply tools sit quietly in one row (no boxes until hovered); Send stays the
+          only filled button. */}
+      <div role="group" aria-label="Reply tools" className="flex flex-wrap items-center gap-0.5 [&_button:not(.composer-send)]:border-transparent [&_button:not(.composer-send)]:bg-transparent [&_button:not(.composer-send)]:text-muted-foreground [&_button:not(.composer-send)]:shadow-none [&_button:not(.composer-send):hover]:bg-mist [&_button:not(.composer-send):hover]:text-foreground">
         {/* Feature 010 (US3): inserts the current value of a global attribute. */}
         <InsertGlobalAttribute disabled={send.isPending} onInsert={(g) => setDraft((d) => insertAtCursor(box.current, d, g.value).slice(0, MAX_REPLY_LENGTH))} />
         <MediaPicker disabled={send.isPending} onSend={(item, caption) => send.mutate({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) })} />
@@ -189,7 +191,7 @@ function ReplyComposer({
         <ProductPicker chat={chat} />
         <FormSender chat={chat} />
         <TemplateSender chat={chat} variant="outline" />
-        <Button type="submit" size="sm" className="ml-auto px-4" disabled={!draft.trim() || picking || send.isPending}>
+        <Button type="submit" size="sm" className="composer-send ml-auto px-4" disabled={!draft.trim() || picking || send.isPending}>
           <SendHorizontal className="h-4 w-4" aria-hidden />
           {send.isPending ? 'Sending…' : 'Send'}
         </Button>

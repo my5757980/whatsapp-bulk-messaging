@@ -22,16 +22,22 @@ export const MOTION_OK = '(prefers-reduced-motion: no-preference)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 let loading: Promise<Gsap> | null = null;
+let loaded: Gsap | null = null;
 
 /** GSAP, imported once however many moments ask for it. A failed import can be tried again later. */
 export function loadGsap(): Promise<Gsap> {
   loading ??= import('gsap')
-    .then((module) => module.gsap)
+    .then((module) => (loaded = module.gsap))
     .catch((error: unknown) => {
       loading = null;
       throw error;
     });
   return loading;
+}
+
+/** GSAP if it has already arrived, for animations that must start in the same frame (FLIP). */
+export function loadedGsap(): Gsap | null {
+  return loaded;
 }
 
 /** True when the member asked the system for less motion (or the browser cannot tell). */
