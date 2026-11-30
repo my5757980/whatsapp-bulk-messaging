@@ -9,6 +9,9 @@ export default defineConfig({
   timeout: 120_000,
   fullyParallel: false,
   workers: 1,
+  // One retry in CI (feature 012): live updates and the service worker make a few long specs time-sensitive
+  // on shared runners; a spec that passes only on its retry is still reported as flaky.
+  retries: process.env.CI ? 1 : 0,
   // In CI the github reporter turns failures into annotations on the run (readable without the logs).
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
