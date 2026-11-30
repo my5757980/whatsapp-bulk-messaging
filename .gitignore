@@ -18,6 +18,7 @@ apps/api/src/generated/
 # Tests & reports
 coverage/
 playwright-report/
+playwright-report-screens/
 test-results/
 blob-report/
 

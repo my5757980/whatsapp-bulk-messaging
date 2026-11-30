@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -15,6 +15,9 @@ import { AXE_WIDTHS, PHONE_WIDTHS, SCREENS, SHOT_WIDTHS, TOUCH_WIDTHS, WIDTHS, t
 // - Shell: the menu and the top bar never overflow, on every screen (strict from the start).
 // - Screenshots at 390, 1280 and 1920 px go to apps/web/screens/ for the product owner.
 const SHOTS = path.join(process.cwd(), 'screens');
+// What the screens not yet marked ready still have, one JSON line each; e2e/screens-report.mjs turns it
+// into annotations on the CI run (T087).
+const PROBLEMS = path.join(SHOTS, 'problems.ndjson');
 // The admin's signed-in state stays out of the uploaded screenshots folder.
 const AUTH = path.join(os.tmpdir(), 'wbm-screens-auth.json');
 
@@ -180,6 +183,7 @@ for (const screen of SCREENS) {
       expect(problems).toEqual([]);
     } else if (problems.length > 0) {
       test.info().annotations.push({ type: 'not redesigned yet', description: `${problems.length} problems: ${problems.slice(0, 8).join(' | ')}` });
+      appendFileSync(PROBLEMS, `${JSON.stringify({ path: screen.path, area: screen.area, pattern: screen.pattern, problems })}\n`);
     }
     await context.close();
   });

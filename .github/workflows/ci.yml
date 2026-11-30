@@ -159,13 +159,29 @@ jobs:
         run: docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=wbm -e MINIO_ROOT_PASSWORD=wbm-secret-key cgr.dev/chainguard/minio:latest server /data
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: apps/web
-      - run: npm run test:e2e
-      - name: Keep the Playwright report
+      - name: The specs on a computer and on a phone
+        run: npx --no-install playwright test --project=chromium --project=phone
+        working-directory: apps/web
+      # Feature 012 (T087): the screen check runs even when a spec above failed (their data is already in
+      # place), so every run shows what is left on every screen.
+      - name: Every screen at every width
+        if: ${{ !cancelled() }}
+        run: npx --no-install playwright test --project=screens --no-deps
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-screens
+      - name: What the screen check found
+        if: ${{ !cancelled() }}
+        run: node e2e/screens-report.mjs
+        working-directory: apps/web
+      - name: Keep the Playwright reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: apps/web/playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/playwright-report-screens
           retention-days: 7
       # Feature 012 (T006): the screen check's screenshots (every screen at 390, 1280 and 1920 px) for review.
       - name: Keep the screen check's screenshots
