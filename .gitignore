@@ -41,3 +41,6 @@ Thumbs.db
 
 # AI agent eval runs (004 T112): results and review sheets stay local
 tools/eval/results/
+
+# Feature 012: the screen check's screenshots (uploaded by CI as the "screens" artifact)
+apps/web/screens/

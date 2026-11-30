@@ -167,6 +167,50 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+      # Feature 012 (T006): the screen check's screenshots (every screen at 390, 1280 and 1920 px) for review.
+      - name: Keep the screen check's screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/web/screens
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Feature 012 (T006, SC-005, FR-034): the redesign must not make pages heavier or slower. It builds main
+  # in a git worktree and this branch, compares first-load JS per route, then measures web vitals on the
+  # branch's production build against the sample-data API (no database).
+  web-perf:
+    runs-on: ubuntu-latest
+    needs: build-test
+    if: github.event_name == 'pull_request'
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @wbm/shared
+      - name: Build this branch's web app
+        run: npm run build -w @wbm/web
+      - name: Build main's web app in a worktree
+        run: |
+          git worktree add ../main-build origin/main
+          cd ../main-build
+          npm ci
+          npm run build -w @wbm/shared
+          npm run build -w @wbm/web
+      - name: First-load JS per route against main (25 KB gzip budget)
+        run: npm run perf:web-bundle -- --base ../main-build/apps/web --head apps/web
+      - run: npx --no-install playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Web vitals on a throttled phone (LCP, INP, CLS)
+        run: npm run perf:web-vitals
 
   secret-scan:
     runs-on: ubuntu-latest

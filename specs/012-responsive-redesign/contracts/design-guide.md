@@ -47,7 +47,7 @@ The admin screen `/settings/design` renders the same rules live.
 | PageHeader | Title (`font-display`), description, a primary action, other actions in a "More" menu below `sm`, optional sub-navigation chips. |
 | Panes | Declared panes with min widths. How many show depends on the container. On phones, one pane shows, chosen by the URL (`?pane=`), so the back button works. |
 | StickyActions | A form footer that stays in view on phones, above the keyboard (`interactive-widget=resizes-content`, 011). |
-| Dialog / Sheet / FullScreenDialog | Dialogs: centred from `sm`; below `sm`, a bottom sheet (011) or full screen for large forms. Focus trapped, and Esc and the back button close them. |
+| Dialog / Sheet / FullScreenDialog | Dialogs: centred from `sm`; below `sm`, a bottom sheet (011) or full screen for large forms. Focus trapped; Esc and the close button close them. |
 | Tooltip / Popover | Radix. Every tooltip's content is also reachable by keyboard focus. Tooltips are not the only place for important information. |
 | Skeleton / PageSkeleton | Shapes of the final content at the same size, marked `data-skeleton`. The shimmer stops with reduced motion. |
 | EmptyState | Illustration, title, one-sentence purpose, and an action shown only with permission. Variants: empty, nothing-found (with "Clear filters"), error, no-access, offline. |

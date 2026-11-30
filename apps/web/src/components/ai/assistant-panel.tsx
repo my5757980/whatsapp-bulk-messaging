@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -43,8 +44,9 @@ export function AssistantButton() {
   return (
     <Dialog open={open} onOpenChange={(next) => setOpenOn(next ? pathname : null)}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          Assistant
+        <Button variant="outline" size="sm" className="max-sm:w-11 max-sm:px-0">
+          <Sparkles className="h-4 w-4 text-ai" aria-hidden />
+          <span className="max-sm:sr-only">Assistant</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">

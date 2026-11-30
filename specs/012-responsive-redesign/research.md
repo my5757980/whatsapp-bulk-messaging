@@ -20,7 +20,7 @@ the token file is the source of truth.
 | Lagoon (primary) | `--primary` | 0.52 0.11 175 | #0c7a68 | main buttons, links, focus ring (white text ≥ 4.5:1) |
 | Lagoon light | `--primary-soft` | 0.96 0.03 172 | #e3f6f0 | selected rows, active nav, soft badges |
 | Lagoon bright | `--primary-bright` | 0.70 0.13 170 | #2fb89a | illustrations, chart series 1, highlights (non-text) |
-| Coral (accent) | `--accent` | 0.70 0.16 35 | #ef7d5b | illustrations, new and unread markers (with dark text), chart series 2 |
+| Coral | `--coral` (`--accent` stays the soft hover surface of the shadcn names) | 0.70 0.16 35 | #ef7d5b | illustrations, new and unread markers (with dark text), chart series 2 |
 | Iris (AI) | `--ai` | 0.56 0.17 285 | #6c5ad9 | AI agent, assistant and AI usage surfaces (white text ≥ 4.5:1) |
 | Background | `--background` | 0.985 0.004 255 | #f8f9fb | app background |
 | Surface | `--card` | 1 0 0 | #ffffff | cards, panels |

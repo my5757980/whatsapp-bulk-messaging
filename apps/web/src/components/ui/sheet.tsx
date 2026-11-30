@@ -7,26 +7,37 @@ import { cn } from '@/lib/utils';
 
 // Feature 011 (T028): a bottom sheet for the phone app, on the same dialog primitive. Unlike the
 // dialog's phone styling, it stays a sheet on any width, since the phone app is a narrow column.
+// Feature 012 adds `side`: the dashboard's menu drawer and step inspectors slide in from a side.
 
 export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetClose = DialogPrimitive.Close;
 
-export function SheetContent({ className, children, title, ...props }: ComponentProps<typeof DialogPrimitive.Content> & { title: string }) {
+const SIDE_CLASS = {
+  bottom:
+    'inset-x-0 bottom-0 mx-auto max-h-[90dvh] w-full max-w-md rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] data-[state=open]:animate-rise',
+  left: 'inset-y-0 left-0 h-dvh w-[min(20rem,85vw)] rounded-r-2xl data-[state=open]:animate-[rise_var(--dur-base)_var(--ease-soft)_both]',
+  right: 'inset-y-0 right-0 h-dvh w-[min(26rem,92vw)] rounded-l-2xl data-[state=open]:animate-[rise_var(--dur-base)_var(--ease-soft)_both]',
+} as const;
+
+export function SheetContent({
+  className,
+  children,
+  title,
+  side = 'bottom',
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Content> & { title: string; side?: keyof typeof SIDE_CLASS }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px]" />
       <DialogPrimitive.Content
-        className={cn(
-          'fixed inset-x-0 bottom-0 z-50 mx-auto grid max-h-[90dvh] w-full max-w-md gap-3 overflow-y-auto rounded-t-2xl border bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg',
-          className,
-        )}
+        className={cn('fixed z-50 grid content-start gap-3 overflow-y-auto border bg-card p-4 text-card-foreground shadow-overlay', SIDE_CLASS[side], className)}
         aria-describedby={undefined}
         {...props}
       >
         <div className="flex items-center justify-between gap-2">
-          <DialogPrimitive.Title className="text-base font-semibold">{title}</DialogPrimitive.Title>
-          <DialogPrimitive.Close aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-accent">
+          <DialogPrimitive.Title className="font-display text-base font-semibold">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Close aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground">
             <X className="h-4 w-4" />
           </DialogPrimitive.Close>
         </div>

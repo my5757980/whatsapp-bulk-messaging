@@ -1,8 +1,25 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { MotionProvider } from '@/components/motion/motion-provider';
 import { Toaster } from '@/components/ui/toaster';
+import { APP_THEME_COLOR } from '@/lib/app/brand';
 import { Providers } from './providers';
 import './globals.css';
+
+// Feature 012 (research R2): self-hosted variable fonts, so builds and pages need no network.
+const inter = localFont({
+  src: './fonts/inter-latin-wght-normal.woff2',
+  variable: '--font-inter',
+  weight: '100 900',
+  display: 'swap',
+});
+const jakarta = localFont({
+  src: './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
+  variable: '--font-jakarta',
+  weight: '200 800',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'WhatsApp Bulk Messaging',
@@ -15,7 +32,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#008b52',
+  themeColor: APP_THEME_COLOR,
   viewportFit: 'cover',
   // The keyboard shrinks the page, so the phone composer stays above it (FR-009).
   interactiveWidget: 'resizes-content',
@@ -23,9 +40,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen antialiased">
-        <Providers>{children}</Providers>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+      <body className="min-h-screen font-sans antialiased">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <Providers>
+          <MotionProvider>{children}</MotionProvider>
+        </Providers>
         <Toaster />
       </body>
     </html>

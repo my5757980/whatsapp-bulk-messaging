@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
+import { SubNav } from '@/components/ui/sub-nav';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -18,6 +19,14 @@ import type { Campaign, Paged } from '@/lib/types';
 
 const PAGE_SIZE = 20;
 const STATES: Array<'' | CampaignState> = ['', 'DRAFT', 'SCHEDULED', 'RUNNING', 'PAUSED', 'COMPLETED', 'CANCELLED'];
+
+/** The campaign area's own pages (feature 012, T029): a strip of chips that scrolls sideways on phones. */
+const CAMPAIGN_PAGES = [
+  { href: '/campaigns', label: 'All campaigns', exact: true },
+  { href: '/campaigns/retries', label: 'Retry rounds' },
+  { href: '/campaigns/api', label: 'API campaigns' },
+  { href: '/campaigns/chat-links', label: 'Chat links' },
+];
 
 /** Campaigns list (T113). */
 export default function CampaignsPage() {
@@ -37,7 +46,7 @@ export default function CampaignsPage() {
           <h1 className="text-2xl font-semibold">Campaigns</h1>
           <p className="text-sm text-muted-foreground">Broadcasts sent with approved templates to opted-in contacts.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <NativeSelect
             aria-label="Filter by state"
             className="w-40"
@@ -53,15 +62,6 @@ export default function CampaignsPage() {
               </option>
             ))}
           </NativeSelect>
-          <Button variant="outline" asChild>
-            <Link href="/campaigns/retries">Retry rounds</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/campaigns/api">API campaigns</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/campaigns/chat-links">Chat links</Link>
-          </Button>
           <Can permission="campaigns.manage">
             <Button asChild>
               <Link href="/campaigns/new">New campaign</Link>
@@ -69,6 +69,7 @@ export default function CampaignsPage() {
           </Can>
         </div>
       </div>
+      <SubNav label="Campaign pages" items={CAMPAIGN_PAGES} />
       <Card>
         <CardContent className="p-0">
           {campaigns.isLoading ? (

@@ -10,7 +10,7 @@ tables.
 
 | Group | Tokens | Rule |
 |---|---|---|
-| Color | `--ink`, `--ink-foreground`, `--primary`, `--primary-foreground`, `--primary-soft`, `--primary-bright`, `--accent`, `--ai`, `--ai-foreground`, `--background`, `--card`, `--muted`, `--muted-foreground`, `--border`, `--input`, `--ring`, `--success`, `--warning`, `--warning-text`, `--danger`, `--info`, `--chart-1…5` | OKLCH values from research R1. Every text/background pair used in components is listed in the contrast test with its minimum ratio (4.5 for text, 3 for large text and UI). |
+| Color | `--ink`, `--ink-foreground`, `--primary`, `--primary-foreground`, `--primary-soft`, `--primary-bright`, `--coral`, `--accent` (the soft hover surface), `--ai`, `--ai-foreground`, `--background`, `--card`, `--muted`, `--muted-foreground`, `--border`, `--input`, `--ring`, `--success`, `--warning`, `--warning-text`, `--danger`, `--info`, `--chart-1…5` | OKLCH values from research R1. Every text/background pair used in components is listed in the contrast test with its minimum ratio (4.5 for text, 3 for large text and UI). |
 | Type | `--font-sans` (Inter), `--font-display` (Plus Jakarta Sans), `--text-display`, `--text-h1`, `--text-h2`, `--text-h3`, `--text-body`, `--text-small` | The fluid sizes from R2. Inputs are at least 16 px on phones. |
 | Space | Tailwind's 4 px scale | Page gutters: 16 px on phones, 24 px on tablets, 32 px from `lg`. |
 | Radius | `--radius-sm` 6 px, `--radius-md` 10 px, `--radius-lg` 14 px, `--radius-xl` 20 px | Buttons and inputs md, cards lg, sheets and dialogs xl. |

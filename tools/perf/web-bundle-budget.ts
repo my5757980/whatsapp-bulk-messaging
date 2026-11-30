@@ -1,0 +1,119 @@
+/**
+ * First-load JS budget per route (feature 012, T004, research R12, FR-034).
+ *
+ * It compares two production builds of the web app (`next build` with Turbopack writes
+ * `.next/diagnostics/route-bundle-stats.json`): main, the base, and this branch, the head. It gzips
+ * each route's first-load chunks and fails when a route grew by more than 25 KB gzip.
+ * The home page has its own entry: on main "/" only sent members on to /campaigns, so the new home
+ * page is held to the old landing page's size (base "/campaigns") plus the same 25 KB.
+ *
+ *   npm run perf:web-bundle -- --base ../main/apps/web [--head apps/web] [--budget-kb 25]
+ *   npm run perf:web-bundle -- --baseline tools/perf/web-bundle-baseline.json
+ *   npm run perf:web-bundle -- --head apps/web --write-baseline tools/perf/web-bundle-baseline.json
+ */
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+interface RouteStat {
+  route: string;
+  firstLoadUncompressedJsBytes: number;
+  firstLoadChunkPaths: string[];
+}
+
+type Sizes = Record<string, number>;
+
+const HOME = '/';
+const OLD_LANDING = '/campaigns';
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+/** Gzipped first-load JS per route of one build (the app folder that holds `.next`). */
+function measure(appDir: string): Sizes {
+  const statsFile = path.join(appDir, '.next', 'diagnostics', 'route-bundle-stats.json');
+  if (!existsSync(statsFile)) {
+    throw new Error(`${statsFile} is missing: run "next build" (Turbopack) in ${appDir} first`);
+  }
+  const rows = JSON.parse(readFileSync(statsFile, 'utf8')) as RouteStat[];
+  const cache = new Map<string, number>();
+  const sizes: Sizes = {};
+  for (const row of rows) {
+    let total = 0;
+    for (const chunk of row.firstLoadChunkPaths) {
+      const file = path.join(appDir, chunk);
+      let size = cache.get(file);
+      if (size === undefined) {
+        size = existsSync(file) ? gzipSync(readFileSync(file), { level: 9 }).length : 0;
+        cache.set(file, size);
+      }
+      total += size;
+    }
+    sizes[row.route] = total;
+  }
+  return sizes;
+}
+
+const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const signedKb = (bytes: number) => `${bytes >= 0 ? '+' : '−'}${kb(Math.abs(bytes))}`;
+
+function main(): void {
+  const headDir = path.resolve(arg('head') ?? 'apps/web');
+  const budget = Number(arg('budget-kb') ?? 25) * 1024;
+  const head = measure(headDir);
+
+  const writeTo = arg('write-baseline');
+  if (writeTo) {
+    writeFileSync(writeTo, `${JSON.stringify(head, null, 2)}\n`);
+    console.log(`wrote ${Object.keys(head).length} routes to ${writeTo}`);
+    return;
+  }
+
+  const baseDir = arg('base');
+  const baselineFile = arg('baseline');
+  if (!baseDir && !baselineFile) throw new Error('pass --base <main app folder> or --baseline <json file>');
+  const base: Sizes = baseDir ? measure(path.resolve(baseDir)) : (JSON.parse(readFileSync(baselineFile!, 'utf8')) as Sizes);
+
+  const rows: Array<{ route: string; base: number | null; head: number; growth: number | null; over: boolean; note: string }> = [];
+  for (const [route, size] of Object.entries(head)) {
+    let compareWith = route;
+    let note = '';
+    if (route === HOME && base[OLD_LANDING] !== undefined) {
+      compareWith = OLD_LANDING;
+      note = `held to main's ${OLD_LANDING}`;
+    }
+    const before = base[compareWith];
+    if (before === undefined) {
+      rows.push({ route, base: null, head: size, growth: null, over: false, note: 'new route' });
+      continue;
+    }
+    const growth = size - before;
+    rows.push({ route, base: before, head: size, growth, over: growth > budget, note });
+  }
+  rows.sort((a, b) => (b.growth ?? -Infinity) - (a.growth ?? -Infinity));
+
+  console.log(`First-load JS (gzip) per route, budget ${signedKb(budget)} over main\n`);
+  console.log(['route'.padEnd(48), 'main'.padStart(10), 'branch'.padStart(10), 'growth'.padStart(10), ''].join(' '));
+  for (const r of rows) {
+    console.log(
+      [
+        r.route.padEnd(48),
+        (r.base === null ? '–' : kb(r.base)).padStart(10),
+        kb(r.head).padStart(10),
+        (r.growth === null ? '–' : signedKb(r.growth)).padStart(10),
+        `${r.over ? 'OVER BUDGET ' : ''}${r.note}`,
+      ].join(' '),
+    );
+  }
+  const over = rows.filter((r) => r.over);
+  if (over.length > 0) {
+    console.error(`\n${over.length} route(s) grew by more than ${kb(budget)}: ${over.map((r) => r.route).join(', ')}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nEvery route is within ${kb(budget)} of main.`);
+  }
+}
+
+main();

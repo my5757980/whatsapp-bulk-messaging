@@ -1,11 +1,9 @@
 'use client';
 
 import type { Permission } from '@wbm/shared';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { SubNav } from '@/components/ui/sub-nav';
 import { usePermissions } from '@/lib/permissions';
-import { cn } from '@/lib/utils';
 
 const TABS: Array<{ href: string; label: string; permission: Permission }> = [
   { href: '/settings/numbers', label: 'WhatsApp numbers', permission: 'numbers.view' },
@@ -26,24 +24,16 @@ const TABS: Array<{ href: string; label: string; permission: Permission }> = [
   { href: '/settings/audit', label: 'Audit log', permission: 'audit.view' },
 ];
 
-/** Settings sub-navigation (T130). */
+/**
+ * Settings sub-navigation (T130; feature 012, T029): a list down the side from 1024 px, a strip of chips
+ * that scrolls sideways inside itself on smaller screens.
+ */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const { can } = usePermissions();
   return (
-    <div className="grid gap-6">
-      <nav className="flex flex-wrap gap-1 border-b" aria-label="Settings">
-        {TABS.filter((t) => can(t.permission)).map((t) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={cn('-mb-px border-b-2 px-3 py-2 text-sm', pathname.startsWith(t.href) ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
-      {children}
+    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
+      <SubNav label="Settings" side items={TABS.filter((t) => can(t.permission))} className="lg:sticky lg:top-24" />
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

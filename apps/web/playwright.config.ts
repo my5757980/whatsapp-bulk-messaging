@@ -16,9 +16,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /app-us.*\.spec\.ts/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: [/app-us.*\.spec\.ts/, /screens.*\.spec\.ts/] },
     // Feature 011: the installable app on a phone. Service workers stay allowed for the offline shell.
     { name: 'phone', use: { ...devices['Pixel 7'], serviceWorkers: 'allow' }, testMatch: /app-us.*\.spec\.ts/ },
+    // Feature 012 (T007): every screen at every width, after the other projects, so their data fills the screens.
+    { name: 'screens', use: { ...devices['Desktop Chrome'] }, testMatch: /screens.*\.spec\.ts/, dependencies: ['chromium', 'phone'] },
   ],
   webServer: [
     {
