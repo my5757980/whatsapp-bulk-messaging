@@ -1,16 +1,12 @@
-import { z } from 'zod';
 import { dayInZone, reportRangeBounds } from './reports/ranges.js';
 
 // Feature 012 (US5, data-model §4-§5, contracts/overview-api.openapi.yaml): the home page's figures.
 // Days are local days in the company's time zone: `today` is today so far, `7d` and `30d` the last 7 or
-// 30 days including today. The api builds the figures; the web reads them.
+// 30 days including today. The api builds the figures; the web reads them. No zod here, so the home page
+// loads none (the query schema is in overview-query.ts).
 
 export const OVERVIEW_RANGES = ['today', '7d', '30d'] as const;
 export type OverviewRange = (typeof OVERVIEW_RANGES)[number];
-
-/** GET /overview's query (the last 7 days unless asked); anything else is a 422. */
-export const OverviewQuerySchema = z.object({ range: z.enum(OVERVIEW_RANGES).default('7d') }).strict();
-export type OverviewQuery = z.infer<typeof OverviewQuerySchema>;
 
 const RANGE_DAYS: Readonly<Record<OverviewRange, number>> = { today: 1, '7d': 7, '30d': 30 };
 const DAY_MS = 86_400_000;

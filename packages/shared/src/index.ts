@@ -72,3 +72,4 @@ export * from './mobile/app.js';
 export * from './mobile/vcard.js';
 // Feature 012 (responsive redesign): the home page's figures
 export * from './overview.js';
+export * from './overview-query.js';
