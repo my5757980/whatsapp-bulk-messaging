@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageSkeleton } from '@/components/ui/skeleton';
+import { PageTransition } from '@/components/motion/page-transition';
 import { patternFor } from '@/lib/design/patterns';
 import { api } from '@/lib/api-client';
 import { signOutOnThisPhone } from '@/lib/app/sign-out';
@@ -100,11 +101,13 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
           ) : null}
           {edge ? (
             <main id="main" data-pattern={pattern} className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {children}
+              <PageTransition>{children}</PageTransition>
             </main>
           ) : (
             <main id="main" data-pattern={pattern} className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-              <div className="mx-auto w-full min-w-0 max-w-[100rem]">{children}</div>
+              <div className="mx-auto w-full min-w-0 max-w-[100rem]">
+                <PageTransition>{children}</PageTransition>
+              </div>
             </main>
           )}
         </div>

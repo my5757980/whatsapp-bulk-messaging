@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { PageTransition } from '@/components/motion/page-transition';
 import { PhoneProviders } from '@/components/mobile/phone-providers';
 
 // Feature 011 (research R2): the phone app, next to the desktop pages. Its HTML holds no personal data,
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function PhoneLayout({ children }: { children: ReactNode }) {
-  return <PhoneProviders>{children}</PhoneProviders>;
+  // Feature 012 (T058): the same page change as the dashboard, off with reduced motion.
+  return (
+    <PhoneProviders>
+      <PageTransition>{children}</PageTransition>
+    </PhoneProviders>
+  );
 }

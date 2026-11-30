@@ -283,7 +283,19 @@
   background-size: 200% 100%;
 }
 
-/* Page changes with React's <ViewTransition> (FR-018, research R7): a fade out and a short rise in. */
+/* Page changes with React's <ViewTransition> (FR-018, research R7): a fade out and a short rise in.
+   Clicks pass through the transition to the live page (T057), and reduced motion swaps pages at once. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(.page) {
     animation: 140ms var(--ease-standard) both vt-fade-out;

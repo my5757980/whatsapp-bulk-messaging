@@ -4,18 +4,30 @@ import { ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useRef } from 'react';
-import { ChatView } from '@/components/inbox/chat-view';
 import { ConversationList } from '@/components/inbox/conversation-list';
-import { ProfilePanel } from '@/components/inbox/profile-panel';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
 import { Panes, type PaneDef } from '@/components/ui/panes';
-import { PageSkeleton } from '@/components/ui/skeleton';
+import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 import { ONE_PANE_BELOW_PX } from '@/lib/design/panes';
 import { useMe } from '@/lib/session';
 
-// The picture beside "Pick a chat" loads after the page (FR-034).
+// The picture beside "Pick a chat", the chat itself (composer and its dialogs) and the contact load after
+// the chat list, from their own chunks (FR-034): a phone opens on the list, and the chat follows a tap.
 const EmptyIllustration = dynamic(() => import('@/components/illustrations').then((m) => m.EmptyIllustration), { ssr: false });
+
+function PaneLoading({ label }: { label: string }) {
+  return (
+    <div role="status" aria-busy="true" className="grid content-start gap-3 p-4">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-10 w-2/3" />
+      <Skeleton className="h-24 w-full rounded-2xl" />
+      <Skeleton className="h-16 w-3/4 rounded-2xl" />
+    </div>
+  );
+}
+const ChatView = dynamic(() => import('@/components/inbox/chat-view').then((m) => m.ChatView), { ssr: false, loading: () => <PaneLoading label="Loading the chat" /> });
+const ProfilePanel = dynamic(() => import('@/components/inbox/profile-panel').then((m) => m.ProfilePanel), { ssr: false, loading: () => <PaneLoading label="Loading the contact" /> });
 
 type InboxPane = 'list' | 'chat' | 'profile';
 const PANES: readonly InboxPane[] = ['list', 'chat', 'profile'];

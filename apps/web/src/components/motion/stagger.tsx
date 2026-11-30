@@ -2,23 +2,18 @@
 
 import * as m from 'motion/react-m';
 import type { ComponentProps, ReactNode } from 'react';
+import { staggerDelay } from '@/lib/design/motion';
 import { MotionScope } from './motion-scope';
 
-/** Staggered entrances (feature 012, FR-018): 40 ms apart, only the first 8 items wait; the rest come at once. */
-export const STAGGER_STEP_S = 0.04;
-export const STAGGER_MAX_ITEMS = 8;
-
-/** The entrance delay, in seconds, of the item at `index`. */
-export function staggerDelay(index: number): number {
-  return Math.min(Math.max(index, 0), STAGGER_MAX_ITEMS) * STAGGER_STEP_S;
-}
+// The timings live in lib/design/motion.ts, shared with the CSS staggers of lists (no library there).
+export { STAGGER_MAX_ITEMS, STAGGER_STEP_S, staggerDelay } from '@/lib/design/motion';
 
 type StaggerItemProps = Omit<ComponentProps<typeof m.div>, 'initial' | 'animate' | 'transition'> & {
   index: number;
   children: ReactNode;
 };
 
-/** One list item or card that rises in with its staggered delay. */
+/** One card that rises in with its staggered delay, for screens that already use Motion (home, the guide). */
 export function StaggerItem({ index, children, ...props }: StaggerItemProps) {
   return (
     <MotionScope>
