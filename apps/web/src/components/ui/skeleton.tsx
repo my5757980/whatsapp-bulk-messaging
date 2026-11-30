@@ -111,3 +111,21 @@ export function PageSkeleton({ variant = 'list', label = 'Loading content' }: { 
     </div>
   );
 }
+
+/** A few rows of a list or table inside a card, while it loads (feature 012, FR-021). */
+export function RowsSkeleton({ rows = 4, label = 'Loading', className }: { rows?: number; label?: string; className?: string }) {
+  return (
+    <div role="status" aria-busy="true" className={cn('grid gap-3 p-4', className)}>
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+          <div className="grid flex-1 gap-2">
+            <Skeleton className="h-3.5 w-2/5" />
+            <Skeleton className="h-3 w-3/5" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

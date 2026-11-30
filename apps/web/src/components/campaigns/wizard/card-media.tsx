@@ -85,7 +85,7 @@ export function CardMediaCard({ campaignId, template, value, onChange }: { campa
                   ))}
               </NativeSelect>
               {result ? (
-                <p className={result.result === 'READY' ? 'text-xs text-emerald-700' : 'text-xs text-destructive'} data-testid={`card-media-result-${i}`}>
+                <p className={result.result === 'READY' ? 'text-xs text-success-soft-foreground' : 'text-xs text-destructive'} data-testid={`card-media-result-${i}`}>
                   {RESULT_TEXT[result.result]}
                   {result.detail ? ` — ${result.detail}` : ''}
                 </p>

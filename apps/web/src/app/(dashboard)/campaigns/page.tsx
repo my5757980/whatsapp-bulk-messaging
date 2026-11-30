@@ -2,18 +2,21 @@
 
 import type { CampaignState } from '@wbm/shared';
 import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { DataTable, type Column } from '@/components/ui/data-table';
+import { EmptyState } from '@/components/ui/empty-state';
 import { NativeSelect } from '@/components/ui/native-select';
+import { PageHeader } from '@/components/ui/page-header';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { SubNav } from '@/components/ui/sub-nav';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
-import { campaignStateVariant, formatDateTime, formatNumber, titleCase, totalRecipients } from '@/lib/format';
-import { Can } from '@/lib/permissions';
+import { formatDateTime, formatNumber, titleCase, totalRecipients } from '@/lib/format';
+import { Can, usePermissions } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import type { Campaign, Paged } from '@/lib/types';
 
@@ -28,8 +31,64 @@ const CAMPAIGN_PAGES = [
   { href: '/campaigns/chat-links', label: 'Chat links' },
 ];
 
-/** Campaigns list (T113). */
+/** Delivered (with read) out of everyone the campaign is for, as a thin bar under the number. */
+function DeliveryBar({ campaign }: { campaign: Campaign }) {
+  const total = totalRecipients(campaign.totals);
+  if (total === 0) return null;
+  const delivered = ((campaign.totals.delivered + campaign.totals.read) / total) * 100;
+  const failed = (campaign.totals.failed / total) * 100;
+  return (
+    <span aria-hidden className="mt-1 flex h-1.5 w-full min-w-16 overflow-hidden rounded-full bg-muted md:ml-auto md:w-24">
+      <span className="h-full bg-primary" style={{ width: `${delivered}%` }} />
+      <span className="h-full bg-destructive" style={{ width: `${failed}%` }} />
+    </span>
+  );
+}
+
+const COLUMNS: Column<Campaign>[] = [
+  {
+    id: 'name',
+    header: 'Name',
+    role: 'primary',
+    cell: (c) => (
+      <div className="min-w-0">
+        <Link href={c.state === 'DRAFT' ? `/campaigns/new?id=${c.id}&step=1` : `/campaigns/${c.id}`} className="font-medium hover:underline">
+          {c.name}
+        </Link>
+        <div className="truncate text-xs text-muted-foreground">
+          {c.templateName ?? 'No template'} · {c.numberLabel ?? 'No number'}
+        </div>
+        {c.startedInApp ? (
+          <Badge variant="outline" className="mt-1" data-testid="started-in-app">
+            Started in the app
+          </Badge>
+        ) : null}
+      </div>
+    ),
+    className: 'md:min-w-64',
+  },
+  { id: 'state', header: 'State', role: 'status', cell: (c) => <StatusBadge domain="campaign" value={c.state} label={titleCase(c.state)} /> },
+  { id: 'recipients', header: 'Recipients', align: 'right', cell: (c) => <span className="tabular-nums">{formatNumber(totalRecipients(c.totals))}</span> },
+  {
+    id: 'delivered',
+    header: 'Delivered',
+    align: 'right',
+    cell: (c) => (
+      <span className="grid justify-items-end tabular-nums">
+        {formatNumber(c.totals.delivered + c.totals.read)}
+        <DeliveryBar campaign={c} />
+      </span>
+    ),
+  },
+  { id: 'read', header: 'Read', align: 'right', cell: (c) => <span className="tabular-nums">{formatNumber(c.totals.read)}</span> },
+  { id: 'failed', header: 'Failed', align: 'right', cell: (c) => <span className="tabular-nums">{formatNumber(c.totals.failed)}</span> },
+  { id: 'createdBy', header: 'Created by', cell: (c) => c.createdByName ?? '—', className: 'max-md:hidden' },
+  { id: 'created', header: 'Created', cell: (c) => <span className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(c.createdAt)}</span> },
+];
+
+/** Campaigns list (T113; feature 012, T036): a table from 768 px, cards on phones. */
 export default function CampaignsPage() {
+  const { can } = usePermissions();
   const [page, setPage] = useState(1);
   const [state, setState] = useState<'' | CampaignState>('');
   const campaigns = useQuery({
@@ -38,18 +97,27 @@ export default function CampaignsPage() {
     refetchInterval: (q) => (q.state.data?.items.some((c) => c.state === 'RUNNING') ? 10_000 : false),
   });
   const pages = Math.max(1, Math.ceil((campaigns.data?.page.total ?? 0) / PAGE_SIZE));
+  const newCampaign = (
+    <Button asChild>
+      <Link href="/campaigns/new">
+        <Plus className="h-4 w-4" aria-hidden />
+        New campaign
+      </Link>
+    </Button>
+  );
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Campaigns</h1>
-          <p className="text-sm text-muted-foreground">Broadcasts sent with approved templates to opted-in contacts.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="grid gap-5" data-pattern="L">
+      <PageHeader
+        title="Campaigns"
+        description="Broadcasts sent with approved templates to opted-in contacts."
+        primary={<Can permission="campaigns.manage">{newCampaign}</Can>}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SubNav label="Campaign pages" items={CAMPAIGN_PAGES} />
           <NativeSelect
             aria-label="Filter by state"
-            className="w-40"
+            className="w-full sm:w-44"
             value={state}
             onChange={(e) => {
               setState(e.target.value as '' | CampaignState);
@@ -62,79 +130,57 @@ export default function CampaignsPage() {
               </option>
             ))}
           </NativeSelect>
-          <Can permission="campaigns.manage">
-            <Button asChild>
-              <Link href="/campaigns/new">New campaign</Link>
-            </Button>
-          </Can>
         </div>
-      </div>
-      <SubNav label="Campaign pages" items={CAMPAIGN_PAGES} />
-      <Card>
-        <CardContent className="p-0">
-          {campaigns.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
-          ) : campaigns.error ? (
-            <p className="p-6 text-sm text-destructive">{errorMessage(campaigns.error)}</p>
-          ) : !campaigns.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No campaigns yet.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>State</TableHead>
-                  <TableHead className="text-right">Recipients</TableHead>
-                  <TableHead className="text-right">Delivered</TableHead>
-                  <TableHead className="text-right">Read</TableHead>
-                  <TableHead className="text-right">Failed</TableHead>
-                  <TableHead>Created by</TableHead>
-                  <TableHead>Created</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {campaigns.data.items.map((c) => (
-                  <TableRow key={c.id}>
-                    <TableCell>
-                      <Link href={c.state === 'DRAFT' ? `/campaigns/new?id=${c.id}&step=1` : `/campaigns/${c.id}`} className="font-medium hover:underline">
-                        {c.name}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">
-                        {c.templateName ?? 'No template'} · {c.numberLabel ?? 'No number'}
-                      </div>
-                      {c.startedInApp ? (
-                        <Badge variant="outline" className="mt-1" data-testid="started-in-app">
-                          Started in the app
-                        </Badge>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={campaignStateVariant[c.state]}>{titleCase(c.state)}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">{formatNumber(totalRecipients(c.totals))}</TableCell>
-                    <TableCell className="text-right">{formatNumber(c.totals.delivered + c.totals.read)}</TableCell>
-                    <TableCell className="text-right">{formatNumber(c.totals.read)}</TableCell>
-                    <TableCell className="text-right">{formatNumber(c.totals.failed)}</TableCell>
-                    <TableCell>{c.createdByName ?? '—'}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{formatDateTime(c.createdAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-      <div className="flex items-center justify-end gap-2 text-sm">
-        <Button variant="outline" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>
-          Previous
-        </Button>
-        <span>
-          Page {page} of {pages}
-        </span>
-        <Button variant="outline" size="sm" onClick={() => setPage((p) => p + 1)} disabled={page >= pages}>
-          Next
-        </Button>
-      </div>
+      </PageHeader>
+      {campaigns.error ? (
+        <EmptyState variant="error" title="The campaigns could not load" description={errorMessage(campaigns.error)} action={<Button onClick={() => void campaigns.refetch()}>Try again</Button>} />
+      ) : (
+        <DataTable
+          caption="Campaigns"
+          columns={COLUMNS}
+          rows={campaigns.data?.items}
+          rowKey={(c) => c.id}
+          loading={campaigns.isLoading}
+          empty={
+            state ? (
+              <EmptyState
+                variant="nothing-found"
+                title={`No ${titleCase(state).toLowerCase()} campaigns`}
+                description="Try another state, or show them all."
+                onClearFilters={() => {
+                  setState('');
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <EmptyState
+                title="No campaigns yet."
+                description="A campaign sends one approved template to the contacts you choose, and shows who got it, read it and replied."
+                action={
+                  can('campaigns.manage') ? (
+                    <Button asChild>
+                      <Link href="/campaigns/new">Create your first campaign</Link>
+                    </Button>
+                  ) : undefined
+                }
+              />
+            )
+          }
+        />
+      )}
+      {pages > 1 || page > 1 ? (
+        <nav aria-label="Pages" className="flex items-center justify-end gap-2 text-sm">
+          <Button variant="outline" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>
+            Previous
+          </Button>
+          <span className="tabular-nums">
+            Page {page} of {pages}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setPage((p) => p + 1)} disabled={page >= pages}>
+            Next
+          </Button>
+        </nav>
+      ) : null}
     </div>
   );
 }

@@ -1,17 +1,20 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { TemplatePreview, componentsToDraft } from '@/components/templates/template-preview';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
-import { formatDateTime, templateStatusVariant, titleCase } from '@/lib/format';
+import { formatDateTime, titleCase } from '@/lib/format';
 import { Can } from '@/lib/permissions';
 import type { Template } from '@/lib/types';
 
@@ -29,22 +32,23 @@ export default function TemplateDetailPage() {
     refetchInterval: (q) => (q.state.data?.status === 'PENDING' ? POLL_MS : false),
   });
 
-  if (template.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (template.error || !template.data) return <p className="text-sm text-destructive">{errorMessage(template.error)}</p>;
+  if (template.isLoading) return <PageSkeleton variant="detail" />;
+  if (template.error || !template.data) {
+    return <EmptyState variant="error" title="The template could not load" description={errorMessage(template.error)} action={<Button onClick={() => void template.refetch()}>Try again</Button>} />;
+  }
   const t = template.data;
 
   return (
-    <div className="grid max-w-5xl gap-6">
+    <div className="grid max-w-6xl gap-6" data-pattern="D">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/templates" className="text-sm text-muted-foreground hover:underline">
-            ← Templates
+          <Link href="/templates" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Templates
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{t.name}</h1>
-            <Badge variant={templateStatusVariant[t.status]} data-testid="template-status">
-              {titleCase(t.status)}
-            </Badge>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="min-w-0 break-words font-display text-h1 font-semibold tracking-tight">{t.name}</h1>
+            <StatusBadge domain="template" value={t.status} label={titleCase(t.status)} data-testid="template-status" />
           </div>
           <p className="text-sm text-muted-foreground">
             {titleCase(t.category)} · {t.language} · last checked {formatDateTime(t.lastSyncedAt)}
@@ -52,7 +56,7 @@ export default function TemplateDetailPage() {
           </p>
         </div>
         <Can permission="templates.manage">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href={`/templates/new?from=${t.id}`}>Duplicate &amp; edit</Link>
             </Button>
@@ -90,7 +94,7 @@ export default function TemplateDetailPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Variables</CardTitle>

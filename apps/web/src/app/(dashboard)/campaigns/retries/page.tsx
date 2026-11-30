@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -34,7 +35,7 @@ function RetryRoundsList() {
   });
 
   return (
-    <div className="grid max-w-5xl gap-6">
+    <div data-pattern="L" className="grid max-w-5xl gap-6">
       <div>
         <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
           ← Campaigns
@@ -90,7 +91,7 @@ function RetryRoundsList() {
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{rounds.isLoading ? 'Loading…' : 'No rounds here.'}</p>
+            rounds.isLoading ? <RowsSkeleton label="Loading retry rounds" /> : <p className="p-6 text-sm text-muted-foreground">No rounds here.</p>
           )}
         </CardContent>
       </Card>

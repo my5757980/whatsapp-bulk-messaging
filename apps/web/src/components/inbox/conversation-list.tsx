@@ -11,9 +11,9 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { CHAT_LIST_TABS, chatListFilters, chatTime, useConversations, useInboxNumbers, type ChatListTab } from '@/lib/inbox-queries';
+import { initials } from '@/lib/initials';
 import { Can } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
-import { initials } from './chat-view';
 
 const EMPTY_TEXT: Record<ChatListTab, string> = {
   ACTIVE: 'Chats with customers who wrote in the last 24 hours show here.',

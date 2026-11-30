@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageSkeleton, RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { flowKeys, type FlowSummary } from '@/lib/flows';
@@ -28,7 +29,7 @@ const MESSAGE_MAX = 500;
 export default function ChatLinksPage() {
   return (
     <RequirePermission permission="campaigns.view">
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <ChatLinkList />
       </Suspense>
     </RequirePermission>
@@ -42,7 +43,7 @@ function ChatLinkList() {
   const prefill = params.get('new') ? { numberId: params.get('numberId') ?? '', message: params.get('message') ?? '' } : null;
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
@@ -61,7 +62,7 @@ function ChatLinkList() {
       <Card>
         <CardContent className="p-0">
           {links.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading chat links" />
           ) : links.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(links.error)}</p>
           ) : !links.data?.length ? (

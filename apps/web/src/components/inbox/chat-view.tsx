@@ -13,6 +13,7 @@ import { Can } from '@/lib/permissions';
 import { AdReferralCard } from '@/components/inbox/ad-referral-card';
 import { useChatDetail, useChatTimeline, useMarkRead } from '@/lib/inbox-queries';
 import { STATE_LABEL, type ConversationDetail, type ConversationSummary } from '@/lib/inbox-types';
+import { initials } from '@/lib/initials';
 import { queryKeys } from '@/lib/query';
 import { ChatItemView } from './chat-item-view';
 import { Composer } from './composer';
@@ -181,12 +182,4 @@ export function ChatView({
       <Composer chat={chat} meId={meId} />
     </section>
   );
-}
-
-/** "AK" for "Ayesha Khan"; the last digits for a number without a name. */
-export function initials(name: string): string {
-  const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return '?';
-  if (/^\d+$/.test(words.join(''))) return words.join('').slice(-2);
-  return (words[0]![0]! + (words.length > 1 ? words[words.length - 1]![0]! : '')).toUpperCase();
 }

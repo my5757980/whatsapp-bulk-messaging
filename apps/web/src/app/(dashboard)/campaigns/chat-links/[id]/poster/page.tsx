@@ -7,6 +7,7 @@ import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { integrationsKeys, type ChatLink } from '@/lib/integrations';
@@ -33,12 +34,12 @@ function Poster() {
   const link = useQuery({ queryKey: integrationsKeys.chatLink(id), queryFn: () => api<ChatLink>(`/chat-links/${id}`) });
   const [headline, setHeadline] = useState('Chat with us on WhatsApp');
   const [note, setNote] = useState('Scan the code with your phone camera');
-  if (link.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (link.isLoading) return <PageSkeleton variant="detail" />;
   if (link.error || !link.data) return <p className="text-sm text-destructive">{errorMessage(link.error)}</p>;
   const l = link.data;
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="X" className="grid gap-6">
       <style>{PRINT_CSS}</style>
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="grid gap-1.5">

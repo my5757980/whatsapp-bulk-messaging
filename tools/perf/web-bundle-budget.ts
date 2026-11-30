@@ -59,6 +59,28 @@ function measure(appDir: string): Sizes {
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 const signedKb = (bytes: number) => `${bytes >= 0 ? '+' : '−'}${kb(Math.abs(bytes))}`;
 
+/** Libraries whose names show up in their chunks: hints for "what is this chunk". */
+const LIBRARY_HINTS = ['motion', 'framer', 'radix', 'tooltip', 'popover', 'popper', 'floating', 'cmdk', 'lucide', 'recharts', 'zod', 'tanstack', 'cva', 'tailwind-merge', 'clsx'];
+
+/** The gzipped chunks a route loads in the head build but not in the base build, largest first, with hints. */
+function newChunks(baseDir: string, headDir: string, route: string): string[] {
+  const read = (dir: string) => (JSON.parse(readFileSync(path.join(dir, '.next', 'diagnostics', 'route-bundle-stats.json'), 'utf8')) as RouteStat[]).find((r) => r.route === route);
+  const base = read(baseDir);
+  const head = read(headDir);
+  if (!head) return [];
+  const baseNames = new Set((base?.firstLoadChunkPaths ?? []).map((p) => path.basename(p)));
+  return head.firstLoadChunkPaths
+    .filter((p) => !baseNames.has(path.basename(p)))
+    .map((p) => {
+      const file = path.join(headDir, p);
+      const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+      const hints = LIBRARY_HINTS.filter((h) => text.includes(h));
+      return { name: path.basename(p), size: gzipSync(text, { level: 9 }).length, hints };
+    })
+    .sort((a, b) => b.size - a.size)
+    .map((c) => `${c.name} ${kb(c.size)}${c.hints.length ? ` [${c.hints.join(', ')}]` : ''}`);
+}
+
 function main(): void {
   const headDir = path.resolve(arg('head') ?? 'apps/web');
   const budget = Number(arg('budget-kb') ?? 25) * 1024;
@@ -111,6 +133,15 @@ function main(): void {
   const line = (r: (typeof rows)[number]) =>
     `${r.route}: ${r.base === null ? 'new' : kb(r.base)} → ${kb(r.head)}${r.growth === null ? '' : ` (${signedKb(r.growth)})`}${r.note ? `, ${r.note}` : ''}`;
   // In GitHub Actions the numbers also go to the run's annotations, readable without the raw log.
+  // Which chunks are new on the routes that grew most (only with a base build to compare against).
+  // The two that grew most, plus a plain dashboard page and the sign-in page, when they grew.
+  const watched = new Set([...rows.slice(0, 2).map((r) => r.route), '/settings/audit', '/login']);
+  const explain = baseDir ? rows.filter((r) => watched.has(r.route) && (r.growth ?? 0) > 1024) : [];
+  for (const r of explain) {
+    const chunks = newChunks(path.resolve(baseDir!), headDir, r.route);
+    console.log(`\nNew or changed chunks on ${r.route}:\n  ${chunks.join('\n  ') || '(none)'}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::notice title=New or changed chunks on ${r.route}::${chunks.slice(0, 15).join('%0A') || '(none)'}`);
+  }
   if (process.env.GITHUB_ACTIONS) {
     console.log(`::notice title=First-load JS, largest growth::${rows.slice(0, 12).map(line).join('%0A')}`);
     for (const r of over.slice(0, 10)) console.log(`::error title=Over the ${kb(budget)} budget::${line(r)}`);

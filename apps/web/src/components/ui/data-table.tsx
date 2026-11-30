@@ -6,7 +6,8 @@ import { Skeleton } from './skeleton';
  * Lists of records (feature 012, FR-004, research R5, contracts/design-guide.md §3). One table, one DOM:
  * from 768 px it is a table that scrolls inside its own box with the first column kept in view; below
  * 768 px each row restyles into a card (title, status in the corner, labelled details, actions), so the
- * page never scrolls sideways and test ids are never doubled.
+ * page never scrolls sideways and test ids are never doubled. The table roles are explicit, because some
+ * browsers drop table semantics when the cells are restyled as a card.
  */
 export type ColumnRole = 'primary' | 'secondary' | 'meta' | 'status' | 'actions';
 
@@ -53,13 +54,14 @@ export function DataTable<T>({
   if (!loading && rows && rows.length === 0 && empty) return <>{empty}</>;
   return (
     <div className={cn('w-full max-w-full rounded-lg border bg-card shadow-soft max-md:border-0 max-md:bg-transparent max-md:shadow-none md:overflow-x-auto', className)}>
-      <table className="w-full caption-bottom text-sm max-md:block">
+      <table role="table" className="w-full caption-bottom text-sm max-md:block">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead className="bg-muted/60 max-md:sr-only">
-          <tr className="border-b">
+        <thead role="rowgroup" className="bg-muted/60 max-md:sr-only">
+          <tr role="row" className="border-b">
             {columns.map((column, i) => (
               <th
                 key={column.id}
+                role="columnheader"
                 scope="col"
                 className={cn(
                   'h-10 whitespace-nowrap px-3 text-left align-middle text-xs font-semibold text-muted-foreground',
@@ -72,12 +74,12 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="max-md:grid max-md:gap-3">
+        <tbody role="rowgroup" className="max-md:grid max-md:gap-3">
           {loading
             ? Array.from({ length: 5 }, (_, r) => (
-                <tr key={`skeleton-${r}`} className="border-b max-md:block max-md:rounded-lg max-md:border max-md:bg-card max-md:p-4">
+                <tr key={`skeleton-${r}`} role="row" className="border-b max-md:block max-md:rounded-lg max-md:border max-md:bg-card max-md:p-4">
                   {columns.map((column) => (
-                    <td key={column.id} className="p-3 max-md:block max-md:p-1">
+                    <td key={column.id} role="cell" className="p-3 max-md:block max-md:p-1">
                       <Skeleton className="h-4 w-full max-w-40" />
                     </td>
                   ))}
@@ -86,6 +88,7 @@ export function DataTable<T>({
             : (rows ?? []).map((row) => (
                 <tr
                   key={rowKey(row)}
+                  role="row"
                   {...rowProps?.(row)}
                   className={cn(
                     'border-b transition-colors duration-150 hover:bg-muted/50 last:border-0',
@@ -99,6 +102,7 @@ export function DataTable<T>({
                     return (
                       <td
                         key={column.id}
+                        role="cell"
                         data-label={role === 'meta' ? label : undefined}
                         className={cn(
                           'p-3 align-middle max-md:p-0',

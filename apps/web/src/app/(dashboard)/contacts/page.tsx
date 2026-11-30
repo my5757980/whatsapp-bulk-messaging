@@ -6,13 +6,16 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { PageHeader } from '@/components/ui/page-header';
+import { DataTable, type Column } from '@/components/ui/data-table';
+import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { consentLabel, formatDateTime } from '@/lib/format';
@@ -28,7 +31,7 @@ const PAGE_SIZE = 50;
 /** Contacts list with search, filters and bulk actions (T127). Phones arrive masked for agents. */
 export default function ContactsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <ContactsList />
     </Suspense>
   );
@@ -84,27 +87,31 @@ function ContactsList() {
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Contacts</h1>
-          <p className="text-sm text-muted-foreground">Everyone you can message, with tags, attributes and consent status.</p>
-        </div>
-        <Can permission="contacts.manage">
-          <div className="flex gap-2">
-            <Button variant="outline" asChild>
-              <Link href="/contacts/segments">Segments</Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/contacts/import">Import</Link>
-            </Button>
+    <div className="grid gap-6" data-pattern="L">
+      <PageHeader
+        title="Contacts"
+        description="Everyone you can message, with tags, attributes and consent status."
+        primary={
+          <Can permission="contacts.manage">
             <AddContactDialog onCreated={refresh} />
-          </div>
-        </Can>
-      </div>
+          </Can>
+        }
+        actions={
+          can('contacts.manage')
+            ? [
+                <Button key="segments" variant="outline" asChild>
+                  <Link href="/contacts/segments">Segments</Link>
+                </Button>,
+                <Button key="import" variant="outline" asChild>
+                  <Link href="/contacts/import">Import</Link>
+                </Button>,
+              ]
+            : []
+        }
+      />
 
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="grid gap-3 rounded-xl border bg-card p-4 shadow-soft sm:flex sm:flex-wrap sm:items-end"
         onSubmit={(e) => {
           e.preventDefault();
           setQ(search.trim());
@@ -113,13 +120,13 @@ function ContactsList() {
       >
         <div className="grid gap-1.5">
           <Label htmlFor="contact-search">Search</Label>
-          <Input id="contact-search" className="w-64" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or phone" />
+          <Input id="contact-search" className="w-full sm:w-64" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or phone" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="contact-tag">Tag</Label>
           <NativeSelect
             id="contact-tag"
-            className="w-44"
+            className="w-full sm:w-44"
             value={tag}
             onChange={(e) => {
               setTag(e.target.value);
@@ -138,7 +145,7 @@ function ContactsList() {
           <Label htmlFor="contact-consent">Consent</Label>
           <NativeSelect
             id="contact-consent"
-            className="w-40"
+            className="w-full sm:w-40"
             value={consent}
             onChange={(e) => {
               setConsent(e.target.value as '' | ConsentStatusValue);
@@ -155,7 +162,7 @@ function ContactsList() {
           <Label htmlFor="contact-lead-source">Lead source</Label>
           <NativeSelect
             id="contact-lead-source"
-            className="w-44"
+            className="w-full sm:w-44"
             value={leadSource}
             onChange={(e) => {
               setLeadSource(e.target.value as '' | LeadSourceKind);
@@ -174,7 +181,7 @@ function ContactsList() {
           <Label htmlFor="contact-segment">Segment</Label>
           <NativeSelect
             id="contact-segment"
-            className="w-48"
+            className="w-full sm:w-48"
             value={segmentId}
             onChange={(e) => {
               setSegmentId(e.target.value);
@@ -210,69 +217,30 @@ function ContactsList() {
 
       {selected.size && can('contacts.manage') ? <BulkBar ids={[...selected]} tags={tags.data ?? []} onDone={refresh} /> : null}
 
-      <Card>
-        <CardContent className="p-0">
-          {contacts.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
-          ) : contacts.error ? (
-            <p className="p-6 text-sm text-destructive">{errorMessage(contacts.error)}</p>
-          ) : !items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No contacts match.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all on this page"
-                      checked={allSelected}
-                      onChange={() => setSelected(allSelected ? new Set() : new Set(items.map((c) => c.id)))}
-                    />
-                  </TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Tags</TableHead>
-                  <TableHead>Consent</TableHead>
-                  <TableHead>Lead source</TableHead>
-                  <TableHead>Added</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((c) => (
-                  <TableRow key={c.id} data-testid="contact-row">
-                    <TableCell>
-                      <input type="checkbox" aria-label={`Select ${c.name ?? c.phone}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
-                    </TableCell>
-                    <TableCell>
-                      <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
-                        {c.name ?? 'Unnamed contact'}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">{c.phone}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-1">
-                        {c.tags.map((t) => (
-                          <Badge key={t} variant="secondary">
-                            {t}
-                          </Badge>
-                        ))}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={consentLabel[c.consentStatus].variant}>{consentLabel[c.consentStatus].label}</Badge>
-                    </TableCell>
-                    <TableCell className="text-xs" data-testid="lead-source">
-                      {c.leadSource ? leadSourceText(c.leadSource as LeadSourceKind, c.leadSourceLabel) : '—'}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{formatDateTime(c.createdAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-      <div className="flex items-center justify-between text-sm">
+      {contacts.error ? (
+        <EmptyState variant="error" title="The contacts could not load" description={errorMessage(contacts.error)} action={<Button onClick={() => void contacts.refetch()}>Try again</Button>} />
+      ) : (
+        <>
+          {items.length > 0 ? (
+            <div className="flex items-center justify-between gap-2 md:hidden">
+              <span className="text-sm text-muted-foreground">{selected.size ? `${selected.size} selected` : 'Tap a checkbox to select contacts'}</span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(allSelected ? new Set() : new Set(items.map((c) => c.id)))}>
+                {allSelected ? 'Clear the selection' : 'Select every contact shown'}
+              </Button>
+            </div>
+          ) : null}
+          <DataTable
+            caption="Contacts"
+            columns={contactColumns({ allSelected, selected, toggle, toggleAll: () => setSelected(allSelected ? new Set() : new Set(items.map((c) => c.id))) })}
+            rows={contacts.data ? items : undefined}
+            rowKey={(c) => c.id}
+            rowProps={() => ({ 'data-testid': 'contact-row' })}
+            loading={contacts.isLoading}
+            empty={<EmptyState variant="nothing-found" title="No contacts match." description="Change the search or the filters, or add a contact." />}
+          />
+        </>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted-foreground">{contacts.data ? `${contacts.data.page.total} contacts` : ''}</span>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>
@@ -290,6 +258,78 @@ function ContactsList() {
   );
 }
 
+/** The contacts' columns (feature 012, T039): a table from 768 px, a card per contact on phones with the checkbox in its corner. */
+function contactColumns({
+  allSelected,
+  selected,
+  toggle,
+  toggleAll,
+}: {
+  allSelected: boolean;
+  selected: Set<string>;
+  toggle: (id: string) => void;
+  toggleAll: () => void;
+}): Column<Contact>[] {
+  return [
+    {
+      id: 'select',
+      header: <input type="checkbox" className="h-4 w-4 accent-primary" aria-label="Select all on this page" checked={allSelected} onChange={toggleAll} />,
+      label: 'Select',
+      role: 'status',
+      className: 'md:w-10',
+      cell: (c) => (
+        <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center md:min-h-0 md:min-w-0 md:justify-start">
+          <input type="checkbox" className="h-5 w-5 accent-primary md:h-4 md:w-4" aria-label={`Select ${c.name ?? c.phone}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+        </label>
+      ),
+    },
+    {
+      id: 'contact',
+      header: 'Contact',
+      role: 'primary',
+      cell: (c) => (
+        <div className="min-w-0">
+          <Link href={`/contacts/${c.id}`} className="font-medium hover:underline">
+            {c.name ?? 'Unnamed contact'}
+          </Link>
+          <div className="text-xs text-muted-foreground">{c.phone}</div>
+        </div>
+      ),
+    },
+    {
+      id: 'tags',
+      header: 'Tags',
+      cell: (c) =>
+        c.tags.length ? (
+          <div className="flex flex-wrap justify-end gap-1 md:justify-start">
+            {c.tags.map((t) => (
+              <Badge key={t} variant="secondary">
+                {t}
+              </Badge>
+            ))}
+          </div>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    {
+      id: 'consent',
+      header: 'Consent',
+      cell: (c) => <StatusBadge domain="consent" value={c.consentStatus} label={consentLabel[c.consentStatus].label} />,
+    },
+    {
+      id: 'leadSource',
+      header: 'Lead source',
+      cell: (c) => (
+        <span className="text-xs" data-testid="lead-source">
+          {c.leadSource ? leadSourceText(c.leadSource as LeadSourceKind, c.leadSourceLabel) : '—'}
+        </span>
+      ),
+    },
+    { id: 'added', header: 'Added', cell: (c) => <span className="whitespace-nowrap text-xs text-muted-foreground">{formatDateTime(c.createdAt)}</span> },
+  ];
+}
+
 function BulkBar({ ids, tags, onDone }: { ids: string[]; tags: Tag[]; onDone: () => Promise<unknown> }) {
   const attributes = useQuery({ queryKey: queryKeys.attributes, queryFn: () => api<AttributeDefinition[]>('/attributes') });
   const [tag, setTag] = useState('');
@@ -305,10 +345,13 @@ function BulkBar({ ids, tags, onDone }: { ids: string[]; tags: Tag[]; onDone: ()
   });
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-md border bg-muted/40 p-3 text-sm" data-testid="bulk-bar">
+    <div
+      className="flex flex-wrap items-end gap-3 rounded-xl border border-primary/30 bg-primary-soft/60 p-3 text-sm shadow-soft max-sm:sticky max-sm:bottom-2 max-sm:z-20 max-sm:shadow-raised"
+      data-testid="bulk-bar"
+    >
       <span className="font-medium">{ids.length} selected</span>
-      <div className="flex items-end gap-2">
-        <Input aria-label="Tag name" list="known-tags" className="w-40" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="tag" />
+      <div className="flex flex-wrap items-end gap-2">
+        <Input aria-label="Tag name" list="known-tags" className="w-full sm:w-40" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="tag" />
         <datalist id="known-tags">
           {tags.map((t) => (
             <option key={t.id} value={t.name} />
@@ -321,8 +364,8 @@ function BulkBar({ ids, tags, onDone }: { ids: string[]; tags: Tag[]; onDone: ()
           Remove tag
         </Button>
       </div>
-      <div className="flex items-end gap-2">
-        <NativeSelect aria-label="Attribute" className="w-40" value={attributeKey} onChange={(e) => setAttributeKey(e.target.value)}>
+      <div className="flex flex-wrap items-end gap-2">
+        <NativeSelect aria-label="Attribute" className="w-full sm:w-40" value={attributeKey} onChange={(e) => setAttributeKey(e.target.value)}>
           <option value="">Attribute…</option>
           {(attributes.data ?? []).map((a) => (
             <option key={a.id} value={a.key}>

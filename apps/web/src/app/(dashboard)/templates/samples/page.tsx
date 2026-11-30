@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
@@ -95,7 +96,7 @@ function SamplesView() {
   const samples = useQuery({ queryKey: ['template-samples', query], queryFn: () => api<{ items: TemplateSample[] }>(`/template-samples${query ? `?${query}` : ''}`) });
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" data-pattern="L">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Sample templates</h1>
@@ -152,7 +153,7 @@ function SamplesView() {
           <Input id="sample-search" value={search} maxLength={100} placeholder="invoice, booking…" onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
-      {samples.isLoading ? <p className="text-sm text-muted-foreground">Loading samples…</p> : null}
+      {samples.isLoading ? <RowsSkeleton rows={3} label="Loading samples" className="p-0" /> : null}
       {samples.error ? <p className="text-sm text-destructive">{errorMessage(samples.error)}</p> : null}
       {samples.data && !samples.data.items.length ? <p className="text-sm text-muted-foreground">No sample matches these filters.</p> : null}
       <div className="grid gap-4 lg:grid-cols-2">

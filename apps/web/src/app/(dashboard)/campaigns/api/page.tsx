@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -41,7 +42,7 @@ function ApiCampaignList() {
   });
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
@@ -68,7 +69,7 @@ function ApiCampaignList() {
       <Card>
         <CardContent className="p-0">
           {campaigns.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading API campaigns" />
           ) : campaigns.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(campaigns.error)}</p>
           ) : !campaigns.data?.length ? (

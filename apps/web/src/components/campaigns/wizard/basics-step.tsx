@@ -6,14 +6,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
 import { queryKeys } from '@/lib/query';
 import type { Campaign, Template, WhatsAppNumber } from '@/lib/types';
 
-/** Step 1 (T109): name, sending number and an approved template from the same account. */
-export function BasicsStep({ campaign, onSaved }: { campaign: Campaign | undefined; onSaved: (c: Campaign) => void }) {
+/** Step 1 (T109): name, sending number and an approved template from the same account. The chosen template feeds the wizard's preview (012). */
+export function BasicsStep({
+  campaign,
+  onSaved,
+  onTemplateChange,
+}: {
+  campaign: Campaign | undefined;
+  onSaved: (c: Campaign) => void;
+  onTemplateChange?: (templateId: string) => void;
+}) {
   const numbers = useQuery({ queryKey: queryKeys.numbers, queryFn: () => api<WhatsAppNumber[]>('/numbers') });
   const templates = useQuery({
     queryKey: queryKeys.templates({ status: 'APPROVED' }),
@@ -63,6 +72,7 @@ export function BasicsStep({ campaign, onSaved }: { campaign: Campaign | undefin
           onChange={(e) => {
             setNumberId(e.target.value);
             setTemplateId('');
+            onTemplateChange?.('');
           }}
         >
           <option value="">Choose a connected number…</option>
@@ -76,7 +86,15 @@ export function BasicsStep({ campaign, onSaved }: { campaign: Campaign | undefin
       </div>
       <div className="grid gap-1.5">
         <Label htmlFor="campaign-template">Approved template</Label>
-        <NativeSelect id="campaign-template" value={templateId} onChange={(e) => setTemplateId(e.target.value)} disabled={!numberId}>
+        <NativeSelect
+          id="campaign-template"
+          value={templateId}
+          onChange={(e) => {
+            setTemplateId(e.target.value);
+            onTemplateChange?.(e.target.value);
+          }}
+          disabled={!numberId}
+        >
           <option value="">Choose a template…</option>
           {usable.map((t) => (
             <option key={t.id} value={t.id}>
@@ -93,11 +111,11 @@ export function BasicsStep({ campaign, onSaved }: { campaign: Campaign | undefin
           {error}
         </p>
       ) : null}
-      <div>
+      <StickyActions className="sm:justify-start">
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? 'Saving…' : 'Save and continue'}
         </Button>
-      </div>
+      </StickyActions>
     </form>
   );
 }

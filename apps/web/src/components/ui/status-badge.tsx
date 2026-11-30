@@ -30,10 +30,24 @@ export function toneClass(tone: Tone): string {
  * A status shown the same way everywhere (feature 012, FR-015): a soft pill with a dot and the label,
  * so the meaning never depends on colour alone (WCAG 1.4.1).
  */
-export function StatusBadge({ domain, value, className, label }: { domain: StatusDomain; value: string; className?: string; label?: string }) {
+export function StatusBadge({
+  domain,
+  value,
+  className,
+  label,
+  ...rest
+}: {
+  domain: StatusDomain;
+  value: string;
+  className?: string;
+  label?: string;
+  /** Test ids and other data attributes. */
+  [data: `data-${string}`]: string | undefined;
+}) {
   const style = statusStyle(domain, value);
   return (
     <span
+      {...rest}
       data-tone={style.tone}
       className={cn('inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap', TONE_CLASS[style.tone], className)}
     >

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { flowKeys, type FlowSummary } from '@/lib/flows';
@@ -38,11 +39,11 @@ export default function ChatLinkPage() {
 function ChatLinkView() {
   const { id } = useParams<{ id: string }>();
   const link = useQuery({ queryKey: integrationsKeys.chatLink(id), queryFn: () => api<ChatLink>(`/chat-links/${id}`) });
-  if (link.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (link.isLoading) return <PageSkeleton variant="detail" />;
   if (link.error || !link.data) return <p className="text-sm text-destructive">{errorMessage(link.error)}</p>;
   const l = link.data;
   return (
-    <div className="grid gap-6">
+    <div data-pattern="D" className="grid gap-6">
       <div>
         <Link href="/campaigns/chat-links" className="text-sm text-muted-foreground hover:underline">
           ← Chat links

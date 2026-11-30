@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
-import { MotionProvider } from '@/components/motion/motion-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { APP_THEME_COLOR } from '@/lib/app/brand';
 import { Providers } from './providers';
@@ -46,7 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <Providers>
-          <MotionProvider>{children}</MotionProvider>
+          {children}
         </Providers>
         <Toaster />
       </body>

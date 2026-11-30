@@ -68,7 +68,7 @@ export function MediaCheckCard({ campaignId }: { campaignId: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-emerald-700">Every address works.</p>
+            <p className="text-success-soft-foreground">Every address works.</p>
           )}
         </div>
       ) : null}

@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageSkeleton } from '@/components/ui/skeleton';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from '@/lib/api-client';
 import { signOutOnThisPhone } from '@/lib/app/sign-out';
 import { SETTINGS_ITEM, visibleGroups } from '@/lib/design/nav';
@@ -65,8 +64,7 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
   const edge = EDGE_TO_EDGE.some((route) => route.test(pathname));
 
   return (
-    // Tooltips close as soon as the pointer leaves, so they never sit over the next thing clicked.
-    <TooltipProvider delayDuration={300} disableHoverableContent>
+    <>
       <div className="flex min-h-dvh bg-background">
         <SideNav appName={appName} groups={groups} settings={settings} pathname={pathname} unread={unreadCount} />
         <div className={edge ? 'flex h-dvh min-w-0 flex-1 flex-col' : 'flex min-w-0 flex-1 flex-col'}>
@@ -108,6 +106,6 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
           )}
         </div>
       </div>
-    </TooltipProvider>
+    </>
   );
 }

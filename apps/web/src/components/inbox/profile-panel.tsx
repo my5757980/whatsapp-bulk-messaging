@@ -12,9 +12,9 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
 import { api, ApiError } from '@/lib/api-client';
 import type { ConversationDetail } from '@/lib/inbox-types';
+import { initials } from '@/lib/initials';
 import { Can } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
-import { initials } from './chat-view';
 import { ContactPayments } from './contact-payments';
 import { JourneyList } from './journey-list';
 
