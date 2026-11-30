@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { FORM_CATEGORY_LABEL, formsKeys, type FormDetail, type FormSummary } from '@/lib/forms';
@@ -33,15 +35,17 @@ function Forms() {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Forms</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Forms</h1>
           <p className="text-sm text-muted-foreground">WhatsApp Forms customers fill in without leaving the chat. Answers can fill contact attributes and add tags.</p>
         </div>
         <NewForm />
       </div>
-      {forms.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {forms.isSuccess && !forms.data.items.length ? <p className="text-sm text-muted-foreground">No forms yet.</p> : null}
+      {forms.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
+      {forms.isSuccess && !forms.data.items.length ? (
+        <EmptyState art="templates" title="No forms yet" description="A WhatsApp form asks customers a few questions inside the chat and keeps their answers." />
+      ) : null}
       {forms.data?.items.length ? (
-        <div className="overflow-x-auto rounded-md border">
+        <div tabIndex={0} className="overflow-x-auto rounded-md border [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full text-sm" data-testid="forms-table">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
@@ -56,7 +60,7 @@ function Forms() {
               {forms.data.items.map((f) => (
                 <tr key={f.id} className="border-t">
                   <td className="p-2">
-                    <Link href={`/forms/${f.id}`} className="font-medium hover:underline">
+                    <Link href={`/forms/${f.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                       {f.name}
                     </Link>
                   </td>
@@ -71,7 +75,7 @@ function Forms() {
                   </td>
                   <td className="p-2">{f.currentVersion ? `v${f.currentVersion}` : '—'}</td>
                   <td className="p-2 text-right">
-                    <Link href={`/forms/${f.id}/answers`} className="hover:underline">
+                    <Link href={`/forms/${f.id}/answers`} className="hover:underline inline-flex min-h-11 items-center lg:min-h-0 min-w-11 lg:min-w-0">
                       {f.answers}
                     </Link>
                   </td>

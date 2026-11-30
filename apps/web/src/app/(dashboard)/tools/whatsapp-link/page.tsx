@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
+import { PageHeader } from '@/components/ui/page-header';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 
@@ -44,12 +46,15 @@ function Generator() {
     make.mutate();
   }
   return (
-    <div className="grid max-w-3xl gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">WhatsApp link generator</h1>
-        <p className="text-sm text-muted-foreground">A wa.me link and a QR code for any number, with a message ready to send. Nothing is saved or counted; use a chat link to count scans.</p>
-      </div>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+    <div data-pattern="P" className="grid gap-6">
+      <PageHeader
+        title="WhatsApp link generator"
+        description="A wa.me link and a QR code for any number, with a message ready to send. Nothing is saved or counted; use a chat link to count scans."
+      />
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start xl:max-w-6xl">
+      <Card>
+        <CardContent className="grid gap-4 p-5">
+      <form onSubmit={submit} className="grid gap-4">
         <div className="grid gap-1.5">
           <Label htmlFor="gen-phone">Phone number</Label>
           <Input id="gen-phone" value={phone} maxLength={32} placeholder="+971 50 123 4567" onChange={(e) => setPhone(e.target.value)} />
@@ -58,7 +63,7 @@ function Generator() {
           <Label htmlFor="gen-message">Message (optional)</Label>
           <Input id="gen-message" value={message} maxLength={500} placeholder="Hi, I would like to know more" onChange={(e) => setMessage(e.target.value)} />
         </div>
-        <Button type="submit" disabled={!phone.trim() || make.isPending}>
+        <Button type="submit" className="w-full sm:w-fit" disabled={!phone.trim() || make.isPending}>
           {make.isPending ? 'Making…' : 'Make link'}
         </Button>
       </form>
@@ -67,12 +72,14 @@ function Generator() {
           {error}
         </p>
       ) : null}
+        </CardContent>
+      </Card>
       {result ? (
         <Card data-testid="generated-link">
           <CardHeader>
             <CardTitle className="text-base">Your link</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+          <CardContent className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="grid content-start gap-2">
               <code className="break-all rounded bg-muted p-2 text-xs" data-testid="generated-url">
                 {result.url}
@@ -101,10 +108,15 @@ function Generator() {
               </div>
               {result.connectedNumberId ? <p className="text-xs text-muted-foreground">This is one of your numbers: a chat link counts scans and chats, and can start a flow.</p> : null}
             </div>
-            <img src={result.qrPng} alt="QR code of the link" className="h-48 w-48 rounded border" data-testid="generated-qr" />
+            <img src={result.qrPng} alt="QR code of the link" className="h-48 w-48 rounded-lg border bg-card p-1" data-testid="generated-qr" />
           </CardContent>
         </Card>
-      ) : null}
+      ) : (
+        <div className="hidden rounded-xl border border-dashed bg-card/60 lg:block">
+          <EmptyState art="chats" title="Your link shows here" description="Enter a number, and optionally a message, to get a wa.me link and its QR code." />
+        </div>
+      )}
+      </div>
     </div>
   );
 }

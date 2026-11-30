@@ -18,7 +18,7 @@ interface Member {
 }
 
 /** Hands a taken chat to another member (T055, FR-022). The server checks the target may see it. */
-export function TransferDialog({ chatId, ownerId }: { chatId: string; ownerId: string | null }) {
+export function TransferDialog({ chatId, ownerId, onDone }: { chatId: string; ownerId: string | null; onDone?: () => void }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState('');
@@ -30,6 +30,7 @@ export function TransferDialog({ chatId, ownerId }: { chatId: string; ownerId: s
       toast.success(`Chat transferred to ${summary.intervenedBy?.name ?? 'the member'}`);
       setOpen(false);
       setUserId('');
+      onDone?.();
       void queryClient.invalidateQueries({ queryKey: queryKeys.inboxConversation(chatId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.inboxLists });
     },
@@ -51,7 +52,7 @@ export function TransferDialog({ chatId, ownerId }: { chatId: string; ownerId: s
         <div className="grid gap-1">
           <Label htmlFor="transfer-member">Member</Label>
           <NativeSelect id="transfer-member" value={userId} onChange={(e) => setUserId(e.target.value)}>
-            <option value="">{members.isLoading ? 'Loading…' : 'Choose a member'}</option>
+            <option value="">{members.isLoading ? 'Loading members…' : 'Choose a member'}</option>
             {members.data
               ?.filter((m) => m.id !== ownerId)
               .map((m) => (

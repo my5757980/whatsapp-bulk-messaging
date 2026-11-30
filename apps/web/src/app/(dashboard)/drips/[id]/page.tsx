@@ -10,14 +10,14 @@ import { DripSettingsForm } from '@/components/drips/drip-settings-form';
 import { DripStepsEditor } from '@/components/drips/drip-steps-editor';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { RequirePermission } from '@/components/require-permission';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toaster';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { ApiError, api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import { DRIP_STATUS_LABEL, DRIP_STATUS_VARIANT, growthKeys, type DripDetail, type DripProblem } from '@/lib/growth';
+import { DRIP_STATUS_LABEL, growthKeys, type DripDetail, type DripProblem } from '@/lib/growth';
 import { Can, usePermissions } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import type { WhatsAppNumber } from '@/lib/types';
@@ -70,19 +70,17 @@ function DripEditor() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/drips" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/drips" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Drips
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{d.name}</h1>
-            <Badge variant={DRIP_STATUS_VARIANT[d.status]} data-testid="drip-status">
-              {DRIP_STATUS_LABEL[d.status]}
-            </Badge>
+            <h1 className="font-display text-h1 font-semibold tracking-tight">{d.name}</h1>
+            <StatusBadge domain="drip" value={d.status} label={DRIP_STATUS_LABEL[d.status]} data-testid="drip-status" />
           </div>
           <p className="text-sm text-muted-foreground">
             From {d.number.label} · {formatNumber(d.active)} in it now · {formatNumber(d.finished)} finished · {formatNumber(d.left)} left
           </p>
-          {d.status === 'PAUSED' && d.pausedReason ? <p className="mt-1 text-sm text-amber-700">{PAUSED_REASON[d.pausedReason] ?? d.pausedReason}</p> : null}
+          {d.status === 'PAUSED' && d.pausedReason ? <p className="mt-1 text-sm text-warning-text">{PAUSED_REASON[d.pausedReason] ?? d.pausedReason}</p> : null}
         </div>
         <Can permission="campaigns.launch">
           <div className="flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T063: quickstart US6 row - add a first-message rule with a tag in the trigger panel; a first
 // message from a new number gets the flow's welcome and the contact gets the first-message tag.
@@ -27,7 +28,7 @@ test('US6: a first-message rule tags a new contact and starts its flow', async (
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Flows US6 ${suffix}`, wabaId: `MOCK_WABA_F6${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

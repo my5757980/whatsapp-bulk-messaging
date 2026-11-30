@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { AgentStatusBadge } from '@/components/ai/agent-status-badge';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,11 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { aiKeys, type AgentDetail, type AgentStarterSummary, type AgentSummary, type StarterAttributeOffer } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -54,7 +58,7 @@ function AgentsList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">AI agents</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">AI agents</h1>
           <p className="text-sm text-muted-foreground">
             Assistants that answer customers from your instructions and knowledge, and hand chats to your team when needed.
           </p>
@@ -64,11 +68,11 @@ function AgentsList() {
       <Card>
         <CardContent className="p-0">
           {agents.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : agents.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(agents.error)}</p>
           ) : !agents.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No agents yet. Create one to answer customers automatically.</p>
+            <EmptyState art="ai" title="No agents yet" description="Create one to answer customers automatically." />
           ) : (
             <Table>
               <TableHeader>
@@ -81,16 +85,16 @@ function AgentsList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {agents.data.map((agent) => (
-                  <TableRow key={agent.id} data-testid="agent-row">
+                {agents.data.map((agent, index) => (
+                  <TableRow key={agent.id} data-testid="agent-row" className={STAGGER_CLASS} style={staggerStyle(index)}>
                     <TableCell>
-                      <Link href={`/ai-agents/${agent.id}`} className="font-medium hover:underline">
+                      <Link href={`/ai-agents/${agent.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {agent.name}
                       </Link>
                       {agent.hasUnpublishedChanges && <div className="text-xs text-muted-foreground">Changes not published yet</div>}
                     </TableCell>
                     <TableCell>
-                      <AgentStatusBadge agent={agent} />
+                      <StatusBadge domain="agent" value={agent.status} label={publishedLabel(agent)} />
                     </TableCell>
                     <TableCell className="text-sm">
                       {agent.numbers.length ? agent.numbers.map((n) => n.displayPhone).join(', ') : <span className="text-muted-foreground">No number</span>}

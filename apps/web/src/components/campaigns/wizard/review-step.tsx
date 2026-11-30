@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { RetryPlanForm } from '@/components/campaigns/retry-plan-form';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -191,7 +192,7 @@ export function ReviewStep({ campaign, onBack, onLaunched }: { campaign: Campaig
           ) : null}
         </CardContent>
       </Card>
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
@@ -208,7 +209,7 @@ export function ReviewStep({ campaign, onBack, onLaunched }: { campaign: Campaig
             onConfirm={() => launch.mutateAsync().catch(() => undefined)}
           />
         </Can>
-      </div>
+      </StickyActions>
     </div>
   );
 }

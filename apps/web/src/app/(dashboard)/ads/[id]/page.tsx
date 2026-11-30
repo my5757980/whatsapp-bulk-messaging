@@ -17,7 +17,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
-import { AD_GOAL_LABEL, AD_STATUS_LABEL, AD_STATUS_VARIANT, CALL_TO_ACTION_LABEL, adsKeys, money, type AdCampaign, type AdVersion, type CallToAction } from '@/lib/ads';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { AD_GOAL_LABEL, AD_STATUS_LABEL, CALL_TO_ACTION_LABEL, adsKeys, money, type AdCampaign, type AdVersion, type CallToAction } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -65,7 +67,7 @@ function Campaign() {
   });
 
   const c = campaign.data;
-  if (campaign.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (campaign.isLoading) return <PageSkeleton />;
   if (!c) return <p className="text-sm text-muted-foreground">Campaign not found.</p>;
   const draft = (c.status === 'DRAFT' || c.status === 'ERROR') && !c.versions.some((v) => v.metaAdId);
   const edited = c.versions.some((v) => v.edited);
@@ -73,14 +75,12 @@ function Campaign() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Ads
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{c.name}</h1>
-          <Badge data-testid="ad-status" variant={AD_STATUS_VARIANT[c.status]}>
-            {AD_STATUS_LABEL[c.status]}
-          </Badge>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">{c.name}</h1>
+          <StatusBadge domain="adCampaign" value={c.status} label={AD_STATUS_LABEL[c.status]} data-testid="ad-status" />
         </div>
         <p className="text-sm text-muted-foreground">
           {AD_GOAL_LABEL[c.goal]} · {money(c.dailyBudgetMinor, c.currency)} a day · from {formatDateTime(c.startAt)}
@@ -255,7 +255,7 @@ function VersionRow({ campaign, version, onSaved }: { campaign: AdCampaign; vers
               </option>
             ))}
           </NativeSelect>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
               Save version
             </Button>

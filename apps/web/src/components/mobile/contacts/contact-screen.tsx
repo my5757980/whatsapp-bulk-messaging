@@ -5,6 +5,7 @@ import { LEAD_SOURCE_LABELS, type LeadSourceKind } from '@wbm/shared';
 import { Phone } from 'lucide-react';
 import { MessageOnWhatsApp } from '@/components/inbox/message-on-whatsapp';
 import { Badge } from '@/components/ui/badge';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { appPath, useAppNavigate } from '@/lib/app/navigate';
 import { OFFLINE_REASON, useOnline } from '@/lib/app/online';
@@ -47,7 +48,7 @@ export function ContactScreen({ id }: { id: string }) {
     enabled: can('inbox.view'),
   });
 
-  if (contact.isLoading) return <div className="p-4 text-sm text-muted-foreground">Loading…</div>;
+  if (contact.isLoading) return <RowsSkeleton rows={5} label="Loading the contact" />;
   const missing = contact.error instanceof ApiError && contact.error.status === 404;
   if (!contact.data || missing) {
     return (

@@ -346,7 +346,7 @@ function SkillTest({ agentId, skill }: { agentId: string; skill: ApiSkill }) {
       </div>
       {result && (
         <div className="grid gap-1 text-xs" data-testid="skill-test-result">
-          <span className={result.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-destructive'}>
+          <span className={result.ok ? 'text-success-soft-foreground' : 'text-destructive'}>
             {result.ok ? 'Worked' : `Failed: ${result.error ?? 'unknown'}`}
             {result.status !== null ? ` · status ${result.status}` : ''} · {result.durationMs} ms
           </span>

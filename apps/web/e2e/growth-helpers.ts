@@ -21,12 +21,17 @@ export async function csrfHeaders(page: Page): Promise<Record<string, string>> {
   return { 'x-csrf-token': decodeURIComponent(csrf?.value ?? '') };
 }
 
+/** After signing in or accepting an invitation on a computer: the home page (feature 012, T071). */
+export async function expectLanded(page: Page): Promise<void> {
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+}
+
 export async function signInAsAdmin(page: Page): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 }
 
 /** A connected mock number; mock-meta accepts the token "mock-token". */

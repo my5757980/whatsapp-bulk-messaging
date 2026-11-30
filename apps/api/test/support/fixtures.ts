@@ -73,6 +73,14 @@ export async function seedContact(ctx: TestContext, phoneE164: string, overrides
 const UAE_MOBILE_PREFIXES = ['50', '52', '54', '55', '56', '58'];
 const usedPhones = new Set<string>();
 
+/**
+ * Numbers already in the database: every spec file runs in its own process but shares the database, so
+ * uaePhone() also avoids the contacts earlier files left there (createTestContext calls this).
+ */
+export function reservePhones(phones: Iterable<string>): void {
+  for (const phone of phones) usedPhones.add(phone);
+}
+
 /** A UAE mobile number that libphonenumber accepts, never repeated in a file and spread over the mobile prefixes. */
 export function uaePhone(): string {
   for (;;) {

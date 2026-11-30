@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T069: quickstart US5 row - the chat profile shows the source and counts, edits land in the
 // journey, and blocking hides the chat from live lists until it is unblocked.
@@ -28,7 +29,7 @@ test('US5: profile, journey and blocking', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Profile ${suffix}`, wabaId: `MOCK_WABA_P${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

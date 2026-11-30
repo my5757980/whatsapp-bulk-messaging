@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Lock, SendHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { InsertGlobalAttribute, insertAtCursor } from '@/components/settings/insert-global-attribute';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { api, ApiError } from '@/lib/api-client';
 import type { ChatItem, ConversationDetail } from '@/lib/inbox-types';
 import { queryKeys } from '@/lib/query';
 import { cn } from '@/lib/utils';
+import { COMPOSER_CONTAINER } from './composer-tool';
 import { MediaPicker } from './media-picker';
 import { NoteComposer } from './note-composer';
 import { SavedReplyPicker } from './saved-reply-picker';
@@ -38,11 +40,13 @@ function useTimeLeft(windowEndsAt: string | null): string | null {
 /**
  * The box under a chat: a reply to the customer, or an internal note for the team (T095). Notes
  * work even when replies are locked (closed window, or a chat another member took).
+ * Feature 012 (T034): it is its own container, so its toolbar wraps and turns to icons by its own width
+ * (the chat pane's), never by the screen's.
  */
 export function Composer(props: { chat: ConversationDetail; meId: string; onSent?: (item: ChatItem) => void }) {
   const [mode, setMode] = useState<'reply' | 'note'>('reply');
   return (
-    <div className="border-t">
+    <div className={cn(COMPOSER_CONTAINER, 'border-t bg-card')}>
       <Can permission="inbox.reply">
         <div className="flex gap-1 px-3 pt-2" role="tablist" aria-label="Write">
           {(['reply', 'note'] as const).map((m) => (
@@ -52,7 +56,10 @@ export function Composer(props: { chat: ConversationDetail; meId: string; onSent
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={cn('rounded-md px-2 py-1 text-xs hover:bg-accent', mode === m && 'bg-accent font-medium')}
+              className={cn(
+                'rounded-full px-3 py-1 text-xs font-medium transition-colors max-lg:min-h-11 max-lg:px-4',
+                mode === m ? 'bg-primary-soft text-primary-soft-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+              )}
             >
               {m === 'reply' ? 'Reply' : 'Note'}
             </button>
@@ -122,15 +129,16 @@ function ReplyComposer({
   if (chat.inHistory) {
     return (
       <div
-        className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 p-4 text-sm text-muted-foreground"
+        className="flex flex-wrap items-center justify-between gap-3 bg-muted/60 p-4 text-sm text-muted-foreground"
         data-testid="window-closed"
       >
-        <span>
-          🔒 The 24-hour reply window has closed. Free replies are locked until the customer writes
-          again; a template can restart the conversation.
+        <span className="flex min-w-0 flex-1 basis-64 gap-2">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>The 24-hour reply window has closed. Free replies are locked until the customer writes
+          again; a template can restart the conversation.</span>
         </span>
         {mayAct && (
-          <span className="flex gap-2">
+          <span className="flex flex-wrap gap-2">
             <PaymentRequestDialog chat={chat} />
             <TemplateSender chat={chat} />
           </span>
@@ -140,7 +148,7 @@ function ReplyComposer({
   }
   if (!chat.canReply) {
     return (
-      <div className="bg-muted/40 p-4 text-sm text-muted-foreground">
+      <div className="bg-muted/60 p-4 text-sm text-muted-foreground">
         {chat.state === 'INTERVENED' && chat.intervenedBy
           ? `${chat.intervenedBy.name} has taken this chat.`
           : 'You cannot reply in this chat right now.'}
@@ -166,29 +174,30 @@ function ReplyComposer({
       <textarea
         ref={box}
         aria-label="Reply"
-        className="min-h-[72px] w-full resize-y rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        className="max-h-60 min-h-[72px] w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-base shadow-soft transition-shadow placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 md:text-sm"
         placeholder='Type a reply… ("/" for saved replies, Enter to send, Shift+Enter for a new line)'
         maxLength={MAX_REPLY_LENGTH}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
       />
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {/* Feature 010 (US3): inserts the current value of a global attribute. */}
+        <InsertGlobalAttribute disabled={send.isPending} onInsert={(g) => setDraft((d) => insertAtCursor(box.current, d, g.value).slice(0, MAX_REPLY_LENGTH))} />
+        <MediaPicker disabled={send.isPending} onSend={(item, caption) => send.mutate({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) })} />
+        <PaymentRequestDialog chat={chat} />
+        <ProductPicker chat={chat} />
+        <FormSender chat={chat} />
+        <TemplateSender chat={chat} variant="outline" />
+        <Button type="submit" size="sm" className="ml-auto px-4" disabled={!draft.trim() || picking || send.isPending}>
+          <SendHorizontal className="h-4 w-4" aria-hidden />
+          {send.isPending ? 'Sending…' : 'Send'}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span>{timeLeft ? `Reply window closes in ${timeLeft}` : 'Reply window closing'}</span>
-        <span className="flex items-center gap-3">
-          <span>
-            {draft.length}/{MAX_REPLY_LENGTH}
-          </span>
-          {/* Feature 010 (US3): inserts the current value of a global attribute. */}
-          <InsertGlobalAttribute disabled={send.isPending} onInsert={(g) => setDraft((d) => insertAtCursor(box.current, d, g.value).slice(0, MAX_REPLY_LENGTH))} />
-          <MediaPicker disabled={send.isPending} onSend={(item, caption) => send.mutate({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) })} />
-          <PaymentRequestDialog chat={chat} />
-          <ProductPicker chat={chat} />
-          <FormSender chat={chat} />
-          <TemplateSender chat={chat} variant="outline" />
-          <Button type="submit" size="sm" disabled={!draft.trim() || picking || send.isPending}>
-            {send.isPending ? 'Sending…' : 'Send'}
-          </Button>
+        <span className="tabular-nums">
+          {draft.length}/{MAX_REPLY_LENGTH}
         </span>
       </div>
     </form>

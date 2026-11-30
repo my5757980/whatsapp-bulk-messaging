@@ -159,14 +159,78 @@ jobs:
         run: docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=wbm -e MINIO_ROOT_PASSWORD=wbm-secret-key cgr.dev/chainguard/minio:latest server /data
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: apps/web
-      - run: npm run test:e2e
-      - name: Keep the Playwright report
+      - name: The specs on a computer and on a phone
+        run: npx --no-install playwright test --project=chromium --project=phone
+        working-directory: apps/web
+      # Feature 012 (T087): the screen check runs even when a spec above failed (their data is already in
+      # place), so every run shows what is left on every screen.
+      - name: Every screen at every width
+        if: ${{ !cancelled() }}
+        run: npx --no-install playwright test --project=screens --no-deps
+        working-directory: apps/web
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-screens
+      - name: What the screen check found
+        if: ${{ !cancelled() }}
+        run: node e2e/screens-report.mjs
+        working-directory: apps/web
+      - name: Keep the Playwright reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: apps/web/playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/playwright-report-screens
           retention-days: 7
+      # Feature 012 (T006): the screen check's screenshots (every screen at 390, 1280 and 1920 px) for review.
+      - name: Keep the screen check's screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/web/screens
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Feature 012 (T006, SC-005, FR-034): the redesign must not make pages heavier or slower. It builds main
+  # in a git worktree and this branch, compares first-load JS per route, then measures web vitals on the
+  # branch's production build against the sample-data API (no database).
+  web-perf:
+    runs-on: ubuntu-latest
+    needs: build-test
+    if: github.event_name == 'pull_request'
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @wbm/shared
+      - name: Build this branch's web app
+        run: npm run build -w @wbm/web
+      - name: Build main's web app in a worktree
+        run: |
+          git worktree add ../main-build origin/main
+          cd ../main-build
+          npm ci
+          npm run build -w @wbm/shared
+          npm run build -w @wbm/web
+      - name: First-load JS per route against main (25 KB gzip budget)
+        id: bundle
+        run: npm run perf:web-bundle -- --base ../main-build/apps/web --head apps/web
+      # The vitals still run when the bundle check fails, so one run reports both.
+      - run: npx --no-install playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+      - name: Web vitals on a throttled phone (LCP, INP, CLS)
+        if: ${{ !cancelled() }}
+        run: npm run perf:web-vitals
 
   secret-scan:
     runs-on: ubuntu-latest

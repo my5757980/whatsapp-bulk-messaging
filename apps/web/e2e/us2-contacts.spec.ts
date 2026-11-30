@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T119: quickstart US2 row - import samples/contacts-100.csv, check the error report, send STOP
 // through mock-meta and confirm the audience count excludes the contact.
@@ -20,7 +21,7 @@ test('US2: import contacts, honour STOP and exclude the contact from audiences',
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   // Attribute definitions used by the sample file (409 when they already exist is fine).
   const headers = await csrfHeaders(page);

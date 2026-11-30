@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { destinationProblem, parseCardKey } from '@wbm/shared';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -231,7 +232,7 @@ export function MappingStep({ campaign, onBack, onDone }: { campaign: CampaignDe
                   {link.destination.trim() && !destinationOk(link.destination) ? (
                     <p className="text-xs text-destructive">Enter a full address starting with https://</p>
                   ) : link.destination.trim().startsWith('http://') ? (
-                    <p className="text-xs text-amber-700">Not a secure address (http).</p>
+                    <p className="text-xs text-warning-text">Not a secure address (http).</p>
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2 self-end pb-2">
@@ -320,7 +321,7 @@ export function MappingStep({ campaign, onBack, onDone }: { campaign: CampaignDe
           {error}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
@@ -330,7 +331,7 @@ export function MappingStep({ campaign, onBack, onDone }: { campaign: CampaignDe
         <Button onClick={() => save.mutate('continue')} disabled={!ready || save.isPending}>
           Save and continue
         </Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime, titleCase } from '@/lib/format';
@@ -72,7 +73,7 @@ function Team() {
       <Card>
         <CardContent className="p-0">
           {users.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : users.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(users.error)}</p>
           ) : (
@@ -101,7 +102,7 @@ function Team() {
                     <TableCell>
                       <NativeSelect
                         aria-label={`Role of ${u.email}`}
-                        className="w-32"
+                        className="w-full sm:w-32"
                         value={u.role}
                         disabled={u.status === 'DEACTIVATED'}
                         onChange={(e) => void update(u.id, { role: e.target.value as Role })}
@@ -202,7 +203,7 @@ function InviteDialog({ onInvited, resend }: { onInvited: () => void; resend?: {
         {result ? (
           <div className="grid gap-3">
             <Label htmlFor="invite-url">Invitation link</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input id="invite-url" readOnly value={result.inviteUrl} onFocus={(e) => e.currentTarget.select()} />
               <Button
                 type="button"

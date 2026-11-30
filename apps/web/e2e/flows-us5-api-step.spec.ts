@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T056: quickstart US5 row - an API step with a secret header: the secret is shown masked after
 // saving (also after reloading the editor), and a test request to a private address (10.0.0.5) is
@@ -16,7 +17,7 @@ test('US5: a secret header stays masked and a private address is blocked in the 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   await page.goto('/flows');
   await page.getByRole('button', { name: 'New flow', exact: true }).click();

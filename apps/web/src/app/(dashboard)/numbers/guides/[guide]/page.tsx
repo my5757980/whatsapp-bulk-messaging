@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { RequirePermission } from '@/components/require-permission';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Reveal } from '@/components/motion/reveal';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 
 // Feature 010 (US8, FR-034): moving a number to this platform and back to the WhatsApp Business app, from the
 // shared guide data (checked against Meta's pages on `checkedAt`).
@@ -23,11 +25,11 @@ function Guide() {
   if (!data) return <p className="text-sm text-destructive">This guide does not exist.</p>;
   return (
     <div className="grid max-w-3xl gap-6">
-      <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
+      <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
         ← WhatsApp numbers
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">{data.title}</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">{data.title}</h1>
         <p className="text-sm text-muted-foreground">{data.intro}</p>
       </div>
       <Card>
@@ -38,7 +40,7 @@ function Guide() {
         <CardContent>
           <ol className="grid gap-4">
             {data.steps.map((step, i) => (
-              <li key={step.title} className="grid gap-1 text-sm" data-testid="guide-step">
+              <li key={step.title} className={`grid gap-1 text-sm ${STAGGER_CLASS}`} style={staggerStyle(i)} data-testid="guide-step">
                 <span className="font-medium">
                   {i + 1}. {step.title}
                 </span>
@@ -63,18 +65,20 @@ function Guide() {
           </ol>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Meta&apos;s pages</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-2 text-sm">
-          {data.links.map((l) => (
-            <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="underline">
-              {l.label}
-            </a>
-          ))}
-        </CardContent>
-      </Card>
+      <Reveal>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Meta&apos;s pages</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-2 text-sm">
+            {data.links.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline lg:min-h-0">
+                {l.label}
+              </a>
+            ))}
+          </CardContent>
+        </Card>
+      </Reveal>
     </div>
   );
 }

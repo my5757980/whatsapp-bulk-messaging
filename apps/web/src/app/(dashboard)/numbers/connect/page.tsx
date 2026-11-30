@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { markMoment } from '@/lib/moments';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { type WizardCheck, type WizardChecks, type WizardSession } from '@/lib/integrations';
@@ -92,6 +93,7 @@ function Wizard() {
     mutationFn: (withoutTest: boolean) => api<{ id: string }>(`/number-wizard/sessions/${session!.id}/connect`, { method: 'POST', json: { ...ref, label: label.trim(), withoutTest } }),
     onSuccess: async () => {
       toast.success('Number connected');
+      markMoment({ kind: 'number-connected', label: label.trim() });
       // The numbers list may be cached from before the wizard.
       await queryClient.invalidateQueries({ queryKey: queryKeys.numbers });
       router.push('/settings/numbers');
@@ -114,10 +116,10 @@ function Wizard() {
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← WhatsApp numbers
         </Link>
-        <h1 className="text-2xl font-semibold">Connect a number with checks</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Connect a number with checks</h1>
         <p className="text-sm text-muted-foreground">Paste the access token once. We check it, list the numbers it reaches and check the one you pick, with a fix for anything missing.</p>
       </div>
 
@@ -240,7 +242,7 @@ function Wizard() {
             <div className="flex flex-wrap items-end gap-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="wiz-to">Your WhatsApp number</Label>
-                <Input id="wiz-to" value={to} placeholder="+971 50 123 4567" onChange={(e) => setTo(e.target.value)} className="w-56" />
+                <Input id="wiz-to" value={to} placeholder="+971 50 123 4567" onChange={(e) => setTo(e.target.value)} className="w-full sm:w-56" />
               </div>
               <Button variant="outline" disabled={!to.trim() || sendTest.isPending} onClick={() => sendTest.mutate()}>
                 {sendTest.isPending ? 'Waiting for the delivered status…' : 'Send test message'}
@@ -269,7 +271,7 @@ function Wizard() {
           <CardContent className="grid gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="wiz-label">Name in the dashboard</Label>
-              <Input id="wiz-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} className="w-72" />
+              <Input id="wiz-label" value={label} maxLength={60} onChange={(e) => setLabel(e.target.value)} className="w-full sm:w-72" />
             </div>
             <div className="flex flex-wrap gap-2">
               <Button disabled={!label.trim() || !test?.sent || !arrived || connect.isPending} onClick={() => connect.mutate(false)}>

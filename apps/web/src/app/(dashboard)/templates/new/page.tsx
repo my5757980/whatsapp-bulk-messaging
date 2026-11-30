@@ -2,6 +2,7 @@
 
 import { bodyPlaceholders, validateTemplate, type TemplateButtonDraft, type TemplateDraft, type TemplateHeaderFormat, type TemplateKind } from '@wbm/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -15,6 +16,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { PageHeader } from '@/components/ui/page-header';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { ApiError, api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { growthKeys, type TrackedLinkConfig } from '@/lib/growth';
@@ -40,7 +44,7 @@ const EMPTY: TemplateDraft = {
 export default function NewTemplatePage() {
   return (
     <RequirePermission permission="templates.manage">
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton variant="panes" />}>
         <Editor />
       </Suspense>
     </RequirePermission>
@@ -183,15 +187,18 @@ function Editor() {
   }
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <Link href="/templates" className="text-sm text-muted-foreground hover:underline">
-          ← Templates
+    <div className="grid gap-6" data-pattern="P">
+      <div className="grid gap-2">
+        <Link href="/templates" className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Templates
         </Link>
-        <h1 className="text-2xl font-semibold">{fromId ? (params.get('draft') ? 'Review template draft' : 'Duplicate template') : 'New template'}</h1>
-        <p className="text-sm text-muted-foreground">Meta reviews every template, usually within minutes. Variables need sample values.</p>
+        <PageHeader
+          title={fromId ? (params.get('draft') ? 'Review template draft' : 'Duplicate template') : 'New template'}
+          description="Meta reviews every template, usually within minutes. Variables need sample values."
+        />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid gap-6">
           <Card>
             <CardHeader>
@@ -463,13 +470,19 @@ function Editor() {
               {formError}
             </p>
           ) : null}
-          <div>
+          <StickyActions className="sm:justify-start">
+            <Button variant="outline" asChild className="lg:hidden">
+              <a href="#template-preview">
+                <Eye className="h-4 w-4" aria-hidden />
+                Preview
+              </a>
+            </Button>
             <Button onClick={onSubmit} disabled={submit.isPending}>
               {submit.isPending ? 'Submitting…' : 'Submit for review'}
             </Button>
-          </div>
+          </StickyActions>
         </div>
-        <div className="grid gap-4 lg:sticky lg:top-6 lg:self-start">
+        <div id="template-preview" className="grid scroll-mt-20 gap-4 lg:sticky lg:top-24 lg:self-start">
           <TemplatePreview draft={draft} />
           <GuidelinesPanel kind={kind} hasMedia={Boolean(draft.header && draft.header.format !== 'TEXT')} />
         </div>

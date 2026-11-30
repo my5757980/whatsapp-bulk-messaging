@@ -79,7 +79,7 @@ function Alerts() {
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <h1 className="text-2xl font-semibold">Alerts</h1>
+      <h1 className="font-display text-h1 font-semibold tracking-tight">Alerts</h1>
       <Card>
         <CardHeader>
           <CardTitle>Sound</CardTitle>
@@ -132,7 +132,7 @@ function Alerts() {
                     {device.lastSuccessAt ? `last alert ${new Date(device.lastSuccessAt).toLocaleString()}` : 'no alerts yet'}
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" disabled={pause.isPending} onClick={() => pause.mutate({ id: device.id, paused: !device.paused })}>
                     {device.paused ? 'Resume' : 'Pause'}
                   </Button>

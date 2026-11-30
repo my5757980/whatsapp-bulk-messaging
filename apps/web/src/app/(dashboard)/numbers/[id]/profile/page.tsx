@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -54,7 +55,6 @@ const NAME_STATUS: Record<string, { label: string; variant: 'success' | 'warning
   EXPIRED: { label: 'Expired', variant: 'destructive' },
   NONE: { label: 'Not set', variant: 'secondary' },
 };
-const QUALITY_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'secondary'> = { GREEN: 'success', YELLOW: 'warning', RED: 'destructive' };
 const TEXTAREA = 'min-h-[72px] w-full rounded-md border bg-background px-3 py-2 text-sm';
 
 export default function NumberProfilePage() {
@@ -70,10 +70,10 @@ function NumberProfile() {
   const profile = useQuery({ queryKey: ['numbers', id, 'business-profile'], queryFn: () => api<BusinessProfile>(`/numbers/${id}/business-profile`), retry: false });
   return (
     <div className="grid max-w-4xl gap-6">
-      <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
+      <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
         ← WhatsApp numbers
       </Link>
-      <h1 className="text-2xl font-semibold">Business profile</h1>
+      <h1 className="font-display text-h1 font-semibold tracking-tight">Business profile</h1>
       {profile.isLoading ? <p className="text-sm text-muted-foreground">Loading from Meta…</p> : null}
       {profile.error ? <p className="text-sm text-destructive">{errorMessage(profile.error)}</p> : null}
       {profile.data ? (
@@ -99,7 +99,7 @@ function NameStatus({ profile }: { profile: BusinessProfile }) {
           <Badge variant={status.variant} data-testid="name-status">
             {status.label}
           </Badge>
-          <Badge variant={QUALITY_VARIANT[profile.qualityRating ?? ''] ?? 'secondary'}>Quality: {(profile.qualityRating ?? 'unknown').toLowerCase()}</Badge>
+          <StatusBadge domain="quality" value={profile.qualityRating ?? 'UNKNOWN'} label={`Quality: ${(profile.qualityRating ?? 'unknown').toLowerCase()}`} />
           {profile.messagingLimit ? <Badge variant="outline">Limit: {profile.messagingLimit.replace('TIER_', '')} a day</Badge> : null}
         </CardTitle>
         <CardDescription>Read from Meta {formatDateTime(profile.readAt)}. The messaging limit is shared by every number of the business portfolio.</CardDescription>
@@ -347,7 +347,7 @@ function Checklist() {
               {s.links.length ? (
                 <span className="flex flex-wrap gap-3">
                   {s.links.map((l) => (
-                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="text-xs underline">
+                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-xs underline lg:min-h-0">
                       {l.label}
                     </a>
                   ))}

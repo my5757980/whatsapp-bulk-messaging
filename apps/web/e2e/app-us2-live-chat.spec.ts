@@ -119,7 +119,10 @@ test('US2: live chat on a 360-pixel phone screen', async ({ page, browser }) => 
   await page.getByLabel('Member').selectOption({ label: `${mateName} (agent)` });
   await page.getByRole('dialog', { name: 'Transfer this chat' }).getByRole('button', { name: 'Transfer', exact: true }).click();
   await expect(page.getByText(new RegExp(`Taken · ${mateName}`))).toBeVisible();
-  await page.keyboard.press('Escape');
+  // The live event can show the new owner before the transfer answer arrives; the dialog and the actions
+  // sheet then close on their own (an Escape pressed earlier would only close the dialog, and the open
+  // sheet would hide the header's buttons).
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // Another agent may not see a chat taken by someone else.
   const viewer = await newPhonePage(browser);

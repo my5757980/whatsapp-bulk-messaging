@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api-client';
+import { isStandalone } from '@/lib/app/display';
+import { landingPath } from '@/lib/app/install';
 import { errorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 
@@ -29,7 +31,8 @@ export default function AcceptInvitationPage() {
     mutationFn: () => api(`/auth/invitations/${token}/accept`, { method: 'POST', json: { name: name.trim(), password } }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      router.replace('/campaigns');
+      // Feature 012 (T071): the same landing as signing in - the home page, or the phone app on phones.
+      router.replace(landingPath({ standalone: isStandalone(), width: window.innerWidth }));
     },
     onError: (e) => setError(errorMessage(e)),
   });
@@ -44,7 +47,7 @@ export default function AcceptInvitationPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted p-4">
+    <div data-pattern="A" className="flex w-full justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Join the team</CardTitle>
@@ -85,6 +88,6 @@ export default function AcceptInvitationPage() {
           ) : null}
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

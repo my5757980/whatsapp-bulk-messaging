@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T059: quickstart US3 row - the preview answers with the draft and sends nothing; a test number
 // meets the draft while another phone meets the published version; restoring version 1 brings its
@@ -41,7 +42,7 @@ test('AI US3: preview the draft, meet it from a test number, and restore version
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   const number = await page.request.post('/api/numbers', { headers, data: { label: `AI US3 ${suffix}`, wabaId: `MOCK_WABA_AI3${suffix}`, phoneNumberId, accessToken: 'mock-token' } });
   expect(number.status()).toBe(201);

@@ -73,7 +73,7 @@ export function NoteComposer({ chat }: { chat: ConversationDetail }) {
 
   return (
     <form
-      className="grid gap-2 bg-amber-50/60 p-3 dark:bg-amber-950/30"
+      className="grid gap-2 bg-warning-soft/60 p-3"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -92,7 +92,7 @@ export function NoteComposer({ chat }: { chat: ConversationDetail }) {
       )}
       <textarea
         aria-label="Note"
-        className="min-h-[72px] w-full resize-y rounded-md border border-dashed border-amber-400 bg-amber-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 dark:bg-amber-950"
+        className="max-h-60 min-h-[72px] w-full resize-y rounded-lg border border-dashed border-warning bg-warning-soft px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning md:text-sm"
         placeholder="Internal note: only your team sees it. Type @ to mention a teammate."
         maxLength={MAX_NOTE_LENGTH}
         value={text}

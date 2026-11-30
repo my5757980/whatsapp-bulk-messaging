@@ -9,12 +9,16 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { motionMs } from '@/lib/design/motion';
+import { publishedLabel } from '@/lib/design/status';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { api, ApiError } from '@/lib/api-client';
 import { toastError } from '@/lib/errors';
 import { addStep, flowKeys, PALETTE, pasteStep, removeStep, STEP_LABELS, type FlowDetail } from '@/lib/flows';
 import { AnalyticsBar, useFlowAnalytics, type AnalyticsPeriod } from './analytics-overlay';
 import { FlowCanvas } from './flow-canvas';
-import { FlowStatusBadge } from './flow-status-badge';
 import { ProblemsPanel } from './problems-panel';
 import { SecretsPanel, type FlowSecret } from './secrets-panel';
 import { TestPanel } from './test-panel';
@@ -79,6 +83,9 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
   });
 
   const selected = graph.steps.find((s) => s.id === selectedId) ?? null;
+  // Feature 012 (T040): the inspector beside the canvas from 1024 px, in a sheet below; a look-only canvas on phones.
+  const isLg = useMediaQuery('(min-width: 1024px)', true);
+  const isPhone = useMediaQuery('(max-width: 767.98px)');
   const unpublishedChanges = meta.status === 'PUBLISHED' && graph !== publishedGraph;
   const refreshList = () => void queryClient.invalidateQueries({ queryKey: flowKeys.list });
 
@@ -104,7 +111,7 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
     const topLeft = viewport.screenToFlowPosition({ x: box.left, y: box.top });
     const bottomRight = viewport.screenToFlowPosition({ x: box.right, y: box.bottom });
     const visible = at.x >= topLeft.x && at.x + 240 <= bottomRight.x && at.y >= topLeft.y && at.y + 120 <= bottomRight.y;
-    if (!visible) void viewport.setCenter(at.x + 120, at.y + 60, { zoom: viewport.getZoom(), duration: 200 });
+    if (!visible) void viewport.setCenter(at.x + 120, at.y + 60, { zoom: viewport.getZoom(), duration: motionMs(200) });
   }
 
   function add(type: StepType) {
@@ -136,7 +143,7 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
 
   function focusStep(id: string) {
     setSelectedId(id);
-    void viewport.fitView({ nodes: [{ id }], duration: 300, maxZoom: 1.2 });
+    void viewport.fitView({ nodes: [{ id }], duration: motionMs(300), maxZoom: 1.2 });
   }
 
   useEffect(() => {
@@ -216,25 +223,54 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
     else rename.mutate(next);
   }
 
+  // The selected step's settings: a panel beside the canvas from 1024 px, a sheet below (feature 012, T040).
+  // Only one of the two is rendered, so its fields are never doubled.
+  const inspector = (
+    <>
+      {analyticsOn && selected && (
+        <a className="mb-3 block text-sm text-primary underline" href={`/api/flows/${initial.id}/analytics/steps/${selected.id}/dropped?period=${period}`} download>
+          Download the contacts who dropped at this step (CSV)
+        </a>
+      )}
+      {selected ? (
+        <StepForm
+          key={selected.id}
+          step={selected}
+          graph={graph}
+          isStart={graph.start === selected.id}
+          problems={problems.filter((p) => p.stepId === selected.id)}
+          onChange={change}
+          onSetStart={() => change((g) => ({ ...g, start: selected.id }))}
+          onDuplicate={() => paste(selected)}
+          onDelete={() => deleteStep(selected.id)}
+          flowId={initial.id}
+          secrets={secrets}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">Select a step on the canvas to edit it, or add one from the left.</p>
+      )}
+    </>
+  );
+
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4" data-pattern="C">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <Link href="/flows" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/flows" className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
             ← Flows
           </Link>
           <Input
             aria-label="Flow name"
             value={name}
             maxLength={80}
-            className="h-8 w-64 font-semibold"
+            className="h-8 w-full font-semibold sm:w-64"
             onChange={(e) => setName(e.target.value)}
             onBlur={commitName}
             onKeyDown={(e) => {
               if (e.key === 'Enter') e.currentTarget.blur();
             }}
           />
-          <FlowStatusBadge flow={meta} />
+          <StatusBadge domain="flow" value={meta.status} label={publishedLabel(meta)} />
           {unpublishedChanges && <span className="text-xs text-muted-foreground">Changes not published yet</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -277,8 +313,9 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
         </div>
       </div>
       {analyticsOn && <AnalyticsBar period={period} onPeriod={setPeriod} data={analytics.data} loading={analytics.isLoading} />}
-      <div className="grid gap-4 xl:grid-cols-[15rem_minmax(0,1fr)_22rem]">
-        <aside className="grid content-start gap-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[15rem_minmax(0,1fr)_22rem]">
+        {/* Under the canvas below 1280 px (two columns from 1024 px), on its left from 1280 px. */}
+        <aside className="order-last grid content-start gap-4 lg:col-span-2 lg:grid-cols-2 xl:order-none xl:col-span-1 xl:grid-cols-1">
           <section aria-labelledby="palette-title" className="grid gap-2 rounded-lg border bg-card p-3">
             <h2 id="palette-title" className="text-sm font-semibold">
               Add a step
@@ -298,34 +335,27 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
           <SecretsPanel flowId={initial.id} secrets={secrets} onChange={setSecrets} />
           <ProblemsPanel problems={problems} onFocusStep={focusStep} />
         </aside>
-        <div ref={canvasBox} className="h-[70vh] min-h-[28rem] overflow-hidden rounded-lg border bg-muted/30">
-          <FlowCanvas graph={graph} problems={problems} selectedId={selectedId} onSelect={setSelectedId} onChange={change} stats={analyticsOn ? analytics.stats : undefined} />
+        <div ref={canvasBox} className="h-[60dvh] min-h-[22rem] overflow-hidden rounded-lg border bg-muted/30 lg:h-[70vh] lg:min-h-[28rem]">
+          <FlowCanvas
+            graph={graph}
+            problems={problems}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onChange={change}
+            stats={analyticsOn ? analytics.stats : undefined}
+            readOnly={isPhone}
+          />
         </div>
-        <aside className="content-start rounded-lg border bg-card p-3">
-          {analyticsOn && selected && (
-            <a className="mb-3 block text-sm text-primary underline" href={`/api/flows/${initial.id}/analytics/steps/${selected.id}/dropped?period=${period}`} download>
-              Download the contacts who dropped at this step (CSV)
-            </a>
-          )}
-          {selected ? (
-            <StepForm
-              key={selected.id}
-              step={selected}
-              graph={graph}
-              isStart={graph.start === selected.id}
-              problems={problems.filter((p) => p.stepId === selected.id)}
-              onChange={change}
-              onSetStart={() => change((g) => ({ ...g, start: selected.id }))}
-              onDuplicate={() => paste(selected)}
-              onDelete={() => deleteStep(selected.id)}
-              flowId={initial.id}
-              secrets={secrets}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">Select a step on the canvas to edit it, or add one from the left.</p>
-          )}
-        </aside>
+        {isLg ? <aside className="content-start rounded-lg border bg-card p-3">{inspector}</aside> : null}
       </div>
+      {isPhone ? <p className="text-xs text-muted-foreground">On a phone the canvas is for looking: pinch to zoom, and tap a step to open its settings.</p> : null}
+      {!isLg ? (
+        <Sheet open={Boolean(selected)} onOpenChange={(open) => (open ? undefined : setSelectedId(null))}>
+          <SheetContent side={isPhone ? 'bottom' : 'right'} title={selected ? `${STEP_LABELS[selected.type]} step` : 'Step'} className="max-sm:max-w-none">
+            {inspector}
+          </SheetContent>
+        </Sheet>
+      ) : null}
     </div>
   );
 }

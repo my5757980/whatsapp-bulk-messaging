@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { usePermissions } from '@/lib/permissions';
@@ -35,7 +36,7 @@ export default function KeywordsPage() {
     onError: (e) => setError(errorMessage(e)),
   });
 
-  if (settings.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (settings.isLoading) return <PageSkeleton />;
   if (!settings.data) return <p className="text-sm text-destructive">{errorMessage(settings.error)}</p>;
   const s = settings.data;
   const editable = can('settings.manage');

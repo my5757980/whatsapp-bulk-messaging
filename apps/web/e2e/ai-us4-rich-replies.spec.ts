@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T066: quickstart US4 row - in the Skills tab a manager shares a price list and lets the agent
 // remember "city"; the customer asks for the file (it arrives with a caption) and states a city, which
@@ -36,7 +37,7 @@ test('AI US4: the agent sends a shared file and remembers the customer city', as
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   const number = await page.request.post('/api/numbers', { headers, data: { label: `AI US4 ${suffix}`, wabaId: `MOCK_WABA_AI4${suffix}`, phoneNumberId, accessToken: 'mock-token' } });
   expect(number.status()).toBe(201);

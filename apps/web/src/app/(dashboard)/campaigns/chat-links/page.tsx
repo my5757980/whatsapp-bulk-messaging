@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageSkeleton, RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { flowKeys, type FlowSummary } from '@/lib/flows';
@@ -28,7 +30,7 @@ const MESSAGE_MAX = 500;
 export default function ChatLinksPage() {
   return (
     <RequirePermission permission="campaigns.view">
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <ChatLinkList />
       </Suspense>
     </RequirePermission>
@@ -42,10 +44,10 @@ function ChatLinkList() {
   const prefill = params.get('new') ? { numberId: params.get('numberId') ?? '', message: params.get('message') ?? '' } : null;
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Campaigns
           </Link>
           <h2 className="text-lg font-semibold">Chat links</h2>
@@ -61,11 +63,11 @@ function ChatLinkList() {
       <Card>
         <CardContent className="p-0">
           {links.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading chat links" />
           ) : links.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(links.error)}</p>
           ) : !links.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No chat links yet.</p>
+            <EmptyState art="chats" title="No chat links yet" description="A chat link or QR code opens WhatsApp with your number and a first message ready." />
           ) : (
             <Table>
               <TableHeader>
@@ -82,7 +84,7 @@ function ChatLinkList() {
                 {links.data.map((l) => (
                   <TableRow key={l.id} data-testid="chat-link-row">
                     <TableCell>
-                      <Link href={`/campaigns/chat-links/${l.id}`} className="font-medium hover:underline">
+                      <Link href={`/campaigns/chat-links/${l.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {l.name}
                       </Link>
                     </TableCell>

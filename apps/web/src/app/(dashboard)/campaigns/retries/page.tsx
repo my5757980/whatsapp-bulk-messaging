@@ -9,6 +9,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -34,9 +36,9 @@ function RetryRoundsList() {
   });
 
   return (
-    <div className="grid max-w-5xl gap-6">
+    <div data-pattern="L" className="grid max-w-5xl gap-6">
       <div>
-        <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Campaigns
         </Link>
         <h1 className="text-2xl font-semibold">Retry rounds</h1>
@@ -90,7 +92,13 @@ function RetryRoundsList() {
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{rounds.isLoading ? 'Loading…' : 'No rounds here.'}</p>
+            rounds.isLoading ? (
+              <RowsSkeleton label="Loading retry rounds" />
+            ) : status ? (
+              <EmptyState variant="nothing-found" title="No retry rounds with this status" onClearFilters={() => setStatus('')} />
+            ) : (
+              <EmptyState art="campaigns" title="No retry rounds yet" description="A retry round sends a campaign again, within 24 hours, to the people it could not reach." />
+            )
           )}
         </CardContent>
       </Card>

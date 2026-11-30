@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -69,7 +70,7 @@ export function SavedReplyPicker({ query, onSend, onClose }: { query: string; on
 
   return (
     <div className="rounded-md border bg-card shadow-sm" role="listbox" aria-label="Saved replies">
-      {replies.isLoading && <p className="p-3 text-sm text-muted-foreground">Loading…</p>}
+      {replies.isLoading && <RowsSkeleton rows={2} className="p-3" label="Loading saved replies" />}
       {!replies.isLoading && matches.length === 0 && <p className="p-3 text-sm text-muted-foreground">No saved reply matches.</p>}
       {matches.map((reply) => (
         <div key={reply.id} className="flex items-center gap-2 border-b px-3 py-2 last:border-b-0 hover:bg-accent">
@@ -80,7 +81,7 @@ export function SavedReplyPicker({ query, onSend, onClose }: { query: string; on
           <button
             type="button"
             aria-label={reply.favorite ? `Remove ${reply.name} from favourites` : `Add ${reply.name} to favourites`}
-            className={cn('text-lg leading-none', reply.favorite ? 'text-amber-500' : 'text-muted-foreground')}
+            className={cn('text-lg leading-none', reply.favorite ? 'text-warning' : 'text-muted-foreground')}
             onClick={() => star.mutate(reply)}
           >
             {reply.favorite ? '★' : '☆'}

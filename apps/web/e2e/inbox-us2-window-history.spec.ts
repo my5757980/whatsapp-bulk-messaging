@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T039: quickstart US2 row - a chat older than 24 hours is under Past chats with free replies
 // locked; a template restarts it and is delivered; the customer's answer makes it live again.
@@ -27,7 +28,7 @@ test('US2: a past chat is locked, a template restarts it, and the reply makes it
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   const headers = await csrfHeaders(page);
   const connect = await page.request.post('/api/numbers', {

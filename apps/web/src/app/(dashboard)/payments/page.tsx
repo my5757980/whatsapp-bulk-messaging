@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { DataTable, type Column } from '@/components/ui/data-table';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { PAYMENT_DISPLAY_LABEL, PAYMENT_DISPLAY_TONE, PAYMENT_SOURCE_LABEL, paymentMoney, paymentsKeys, type PaymentRequest } from '@/lib/payments';
 import { Can } from '@/lib/permissions';
@@ -17,6 +19,35 @@ import { Can } from '@/lib/permissions';
 const TONE_VARIANT = { neutral: 'secondary', good: 'success', warn: 'warning', bad: 'destructive' } as const;
 const STATUSES: PaymentStatus[] = ['WAITING', 'PAID', 'EXPIRED', 'CANCELLED', 'REFUNDED'];
 const SOURCES: PaymentSource[] = ['INBOX', 'FLOW', 'CAMPAIGN', 'API', 'STORE_ORDER', 'CHAT_ORDER'];
+
+/** The payment requests' columns (feature 012): a table from 768 px, a card per request on phones. */
+const PAYMENT_COLUMNS: Column<PaymentRequest>[] = [
+  { id: 'customer', header: 'Customer', cell: (r) => r.contactName ?? r.phone ?? '—' },
+  {
+    id: 'what',
+    header: 'What for',
+    role: 'primary',
+    cell: (r) => (
+      <Link href={`/payments/${r.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
+        {r.description}
+      </Link>
+    ),
+  },
+  { id: 'amount', header: 'Amount', cell: (r) => <span className="tabular-nums">{paymentMoney(r.amountMinor, r.currency)}</span> },
+  {
+    id: 'status',
+    header: 'Status',
+    role: 'status',
+    cell: (r) => (
+      <span className="flex flex-wrap items-center justify-end gap-1 md:justify-start">
+        <Badge variant={TONE_VARIANT[PAYMENT_DISPLAY_TONE[r.display as PaymentDisplay] ?? 'neutral']}>{PAYMENT_DISPLAY_LABEL[r.display as PaymentDisplay] ?? r.display}</Badge>
+        {r.isTest ? <Badge variant="outline">Test</Badge> : null}
+      </span>
+    ),
+  },
+  { id: 'source', header: 'Source', cell: (r) => PAYMENT_SOURCE_LABEL[r.source] },
+  { id: 'made', header: 'Made', cell: (r) => <span className="whitespace-nowrap text-xs text-muted-foreground">{new Date(r.createdAt).toLocaleString()}</span> },
+];
 
 /** Payments (feature 008): totals for a period, every payment request with filters, and the export (US4). */
 export default function PaymentsPage() {
@@ -45,13 +76,13 @@ function Payments() {
   const items = query.data?.items ?? [];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" data-pattern="L">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Payments</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Payments</h1>
           <p className="text-sm text-muted-foreground">Payment requests from live chat, flows, campaigns, the API and orders.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Can permission="payments.view">
             <Button asChild variant="outline" size="sm">
               <Link href="/payments/settings">Settings</Link>
@@ -90,45 +121,17 @@ function Payments() {
         <PaymentsExportButton from={period.from} to={period.to} status={status || undefined} source={source || undefined} />
       </div>
       <PaymentsSummaryPanel from={period.from} to={period.to} source={source || undefined} />
-      {query.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {query.isSuccess && items.length === 0 ? <p className="text-sm text-muted-foreground">No payment requests yet.</p> : null}
-      {items.length ? (
-        <div className="overflow-x-auto rounded-md border">
-          <table className="w-full text-sm" data-testid="payments-table">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="p-2">Customer</th>
-                <th className="p-2">What for</th>
-                <th className="p-2">Amount</th>
-                <th className="p-2">Status</th>
-                <th className="p-2">Source</th>
-                <th className="p-2">Made</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="p-2">{r.contactName ?? r.phone ?? '—'}</td>
-                  <td className="p-2">
-                    <Link href={`/payments/${r.id}`} className="hover:underline">
-                      {r.description}
-                    </Link>
-                  </td>
-                  <td className="p-2">{paymentMoney(r.amountMinor, r.currency)}</td>
-                  <td className="p-2">
-                    <Badge variant={TONE_VARIANT[PAYMENT_DISPLAY_TONE[r.display as PaymentDisplay] ?? 'neutral']}>{PAYMENT_DISPLAY_LABEL[r.display as PaymentDisplay] ?? r.display}</Badge>
-                    {r.isTest ? <Badge variant="outline" className="ml-1">Test</Badge> : null}
-                  </td>
-                  <td className="p-2">{PAYMENT_SOURCE_LABEL[r.source]}</td>
-                  <td className="p-2">{new Date(r.createdAt).toLocaleString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : null}
+      <DataTable
+        caption="Payment requests"
+        testId="payments-table"
+        columns={PAYMENT_COLUMNS}
+        rows={query.data ? items : undefined}
+        rowKey={(r) => r.id}
+        loading={query.isLoading}
+        empty={<EmptyState art="payments" title="No payment requests yet." description="Requests sent from live chat, flows, campaigns, the API and orders show here with their status." />}
+      />
       {query.data && query.data.total > 50 ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>

@@ -75,7 +75,7 @@ export function DripSettingsForm({ drip, editable }: { drip: DripDetail; editabl
         </CardHeader>
         <CardContent className="grid gap-3 text-sm">
           {triggers.map((t, i) => (
-            <div key={i} className="grid items-end gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]" data-testid={`trigger-${i + 1}`}>
+            <div key={i} className="grid items-end gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" data-testid={`trigger-${i + 1}`}>
               <div className="grid gap-1.5">
                 <Label htmlFor={`trigger-${i}-kind`}>Starts when</Label>
                 <NativeSelect id={`trigger-${i}-kind`} value={t.kind} disabled={!editable} onChange={(e) => setTrigger(i, { kind: e.target.value as DripTriggerKind, tagId: null, campaignId: null })}>
@@ -140,7 +140,7 @@ export function DripSettingsForm({ drip, editable }: { drip: DripDetail; editabl
             <input type="checkbox" checked={quietOn} disabled={!editable} onChange={(e) => setQuietOn(e.target.checked)} /> Use quiet hours
           </label>
           {quietOn ? (
-            <div className="grid gap-3 sm:grid-cols-[8rem_8rem_1fr]">
+            <div className="grid gap-3 sm:grid-cols-[8rem_8rem_minmax(0,1fr)]">
               <div className="grid gap-1.5">
                 <Label htmlFor="quiet-from">From</Label>
                 <Input id="quiet-from" type="time" value={quiet.from} disabled={!editable} onChange={(e) => setQuiet({ ...quiet, from: e.target.value })} />

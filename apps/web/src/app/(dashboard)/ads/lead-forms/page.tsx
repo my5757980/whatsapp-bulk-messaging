@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { adsKeys, type AdLeadForm } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -42,10 +43,10 @@ function LeadForms() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Ads
         </Link>
-        <h1 className="text-2xl font-semibold">Lead forms</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Lead forms</h1>
         <p className="text-sm text-muted-foreground">
           Forms shown inside lead ads. Each lead becomes a contact with the form&apos;s tag; only people who tick the WhatsApp box are opted in and get the welcome message.
         </p>
@@ -66,7 +67,7 @@ function LeadForms() {
             {forms.data.map((f) => (
               <TableRow key={f.id}>
                 <TableCell>
-                  <Link href={`/ads/lead-forms/${f.id}`} className="font-medium hover:underline">
+                  <Link href={`/ads/lead-forms/${f.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                     {f.name}
                   </Link>
                 </TableCell>
@@ -77,7 +78,7 @@ function LeadForms() {
           </TableBody>
         </Table>
       ) : forms.isSuccess ? (
-        <p className="text-sm text-muted-foreground">No lead forms yet.</p>
+        <EmptyState art="ads" title="No lead forms yet" description="A lead form collects details inside an ad, and each lead can start a chat here." />
       ) : null}
     </div>
   );

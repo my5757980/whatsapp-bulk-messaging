@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, messageStatusBadge } from '@/lib/format';
@@ -60,13 +62,13 @@ export default function ApiMessagesPage() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">API messages</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">API messages</h1>
           <p className="text-sm text-muted-foreground">Template messages requested by your other systems with an API key.</p>
         </div>
         {keys.data?.length ? (
           <NativeSelect
             aria-label="Filter by API key"
-            className="w-56"
+            className="w-full sm:w-56"
             value={apiKeyId}
             onChange={(e) => {
               setApiKeyId(e.target.value);
@@ -85,11 +87,22 @@ export default function ApiMessagesPage() {
       <Card>
         <CardContent className="p-0">
           {messages.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : messages.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(messages.error)}</p>
           ) : !messages.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No API messages yet.</p>
+            apiKeyId ? (
+              <EmptyState
+                variant="nothing-found"
+                title="No messages from this key"
+                onClearFilters={() => {
+                  setApiKeyId('');
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <EmptyState art="reports" title="No API messages yet" description="Messages your systems send through the API show here with their status." />
+            )
           ) : (
             <Table>
               <TableHeader>

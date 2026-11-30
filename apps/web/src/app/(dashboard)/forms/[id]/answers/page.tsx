@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { formsKeys, type FormAnswer, type FormDetail } from '@/lib/forms';
 import { Can } from '@/lib/permissions';
@@ -29,10 +30,10 @@ function Answers() {
     <div className="grid max-w-6xl gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={`/forms/${id}`} className="text-sm text-muted-foreground hover:underline">
+          <Link href={`/forms/${id}`} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← {form.data?.name ?? 'Form'}
           </Link>
-          <h1 className="text-2xl font-semibold">Answers</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Answers</h1>
           <p className="text-sm text-muted-foreground">{answers.data ? `${answers.data.total} answers` : ' '}</p>
         </div>
         <Can permission="data.export">
@@ -43,7 +44,7 @@ function Answers() {
           </Button>
         </Can>
       </div>
-      <div className="overflow-x-auto rounded-md border">
+      <div tabIndex={0} className="overflow-x-auto rounded-md border [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full text-sm" data-testid="form-answers">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
@@ -78,8 +79,11 @@ function Answers() {
           </tbody>
         </table>
       </div>
+      {answers.isSuccess && !answers.data.items.length ? (
+        <EmptyState art="templates" title="No answers yet" description="Answers show here as customers send the form." className="py-6" />
+      ) : null}
       {answers.data && answers.data.total > 50 ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>

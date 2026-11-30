@@ -16,3 +16,7 @@ Dockerfile*
 history/
 specs/
 docs/
+
+# Feature 012: development and CI only, never in images
+tools/demo-api/
+apps/web/screens/

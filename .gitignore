@@ -18,6 +18,7 @@ apps/api/src/generated/
 # Tests & reports
 coverage/
 playwright-report/
+playwright-report-screens/
 test-results/
 blob-report/
 
@@ -28,6 +29,10 @@ npm-debug.log*
 *.swp
 # Feature 011: written by apps/web/scripts/build-sw.mjs from apps/web/sw/sw.js
 apps/web/public/sw.js
+# Written by next dev and next build (Next.js 16)
+apps/web/next-env.d.ts
+# Screenshots, snapshots and logs of the Playwright MCP browser
+.playwright-mcp/
 
 # OS / editors
 .DS_Store
@@ -37,3 +42,6 @@ Thumbs.db
 
 # AI agent eval runs (004 T112): results and review sheets stay local
 tools/eval/results/
+
+# Feature 012: the screen check's screenshots (uploaded by CI as the "screens" artifact)
+apps/web/screens/

@@ -18,7 +18,7 @@ import { SettingsService } from '../../settings/settings.service.js';
 
 const LookSchema = z
   .object({
-    colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'use a colour like #25D366'),
+    colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'use a colour like #007d65'),
     buttonText: z.string().trim().max(30),
     corner: z.enum(['BOTTOM_LEFT', 'BOTTOM_RIGHT']),
     offsetX: z.number().int().min(0).max(200),

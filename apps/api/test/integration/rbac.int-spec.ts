@@ -23,6 +23,7 @@ const CONTRACTS = [
   path.join(SPECS, '009-templates-growth/contracts/templates-growth-api.openapi.yaml'),
   path.join(SPECS, '010-contacts-settings-security/contracts/contacts-settings-api.openapi.yaml'),
   path.join(SPECS, '011-mobile-app/contracts/app-api.openapi.yaml'),
+  path.join(SPECS, '012-responsive-redesign/contracts/overview-api.openapi.yaml'),
 ];
 /**
  * The live event stream never ends, so a plain request would hang (inbox-realtime.int-spec.ts covers
@@ -131,6 +132,9 @@ describe('Role permissions on every endpoint', () => {
     // And the mobile app: quick views and phone contact imports (011 T063).
     expect(operations.some((op) => op.route === '/app/summary' && op.method === 'get' && op.permission === 'campaigns.view')).toBe(true);
     expect(operations.some((op) => op.route === '/contacts/phone-import' && op.method === 'post' && op.permission === 'contacts.manage')).toBe(true);
+    // And the home page: the setup guide is for admins; the figures themselves follow each role (012 T064).
+    expect(operations.some((op) => op.route === '/overview/first-steps' && op.method === 'get' && op.permission === 'settings.manage')).toBe(true);
+    expect(operations.some((op) => op.route === '/overview')).toBe(false);
   });
 
   it.each(ROLES)('%s gets 403 exactly where the role table says so', async (role) => {

@@ -244,6 +244,19 @@ export class ConversationsService {
     };
   }
 
+  /** The live list counts the member sees, as on the chat list's tabs (feature 012 home page). */
+  async liveCounts(viewer: Viewer): Promise<{ ACTIVE: number; REQUESTING: number; INTERVENED: number }> {
+    const rules = seesAll(viewer) ? [] : await this.rules.forUser(viewer.id);
+    const [counts] = await this.prisma.$queryRaw<Array<{ active: number; requesting: number; intervened: number }>>`
+      SELECT count(*) FILTER (WHERE ${LIVE_SQL} AND c.state = 'ACTIVE')::int AS active,
+             count(*) FILTER (WHERE ${LIVE_SQL} AND c.state = 'REQUESTING')::int AS requesting,
+             count(*) FILTER (WHERE ${LIVE_SQL} AND c.state = 'INTERVENED')::int AS intervened
+        FROM conversations c
+        LEFT JOIN contacts k ON k.id = c.contact_id
+       WHERE ${visibleSql(viewer, rules, { conversation: 'c', contact: 'k' })}`;
+    return { ACTIVE: counts?.active ?? 0, REQUESTING: counts?.requesting ?? 0, INTERVENED: counts?.intervened ?? 0 };
+  }
+
   /** Active members a chat can be transferred to (agents cannot list the team in settings). */
   /** Active members who can reply; with a chat, only those who may see it now (mentions, US8). */
   async members(viewer: Viewer, conversationId?: string) {

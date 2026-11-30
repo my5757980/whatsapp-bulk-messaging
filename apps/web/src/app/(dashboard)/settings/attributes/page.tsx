@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
@@ -57,7 +58,7 @@ function AttributesCard() {
   }
 
   return (
-    <Card>
+    <Card data-pattern="L">
       <CardHeader>
         <CardTitle className="text-base">Custom attributes</CardTitle>
         <CardDescription>Typed fields on every contact, usable in filters and template variables. The key and type cannot change later.</CardDescription>
@@ -103,20 +104,22 @@ function AttributesCard() {
             ))}
           </TableBody>
         </Table>
-        {attributes.isSuccess && !attributes.data.length ? <p className="text-sm text-muted-foreground">No custom attributes yet.</p> : null}
+        {attributes.isSuccess && !attributes.data.length ? (
+          <EmptyState art="contacts" title="No custom attributes yet" description="Attributes hold extra facts about each contact, like a city or a plan, for personal messages." className="py-6" />
+        ) : null}
         <Can permission="attributes.manage">
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <div className="grid gap-1.5">
               <Label htmlFor="attr-key">Key</Label>
-              <Input id="attr-key" name="key" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="last_order_date" className="w-48" />
+              <Input id="attr-key" name="key" required pattern="[a-z][a-z0-9_]{0,39}" placeholder="last_order_date" className="w-full sm:w-48" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="attr-label">Label</Label>
-              <Input id="attr-label" name="label" required maxLength={60} placeholder="Last order date" className="w-48" />
+              <Input id="attr-label" name="label" required maxLength={60} placeholder="Last order date" className="w-full sm:w-48" />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="attr-type">Type</Label>
-              <NativeSelect id="attr-type" className="w-36" value={type} onChange={(e) => setType(e.target.value as AttributeType)}>
+              <NativeSelect id="attr-type" className="w-full sm:w-36" value={type} onChange={(e) => setType(e.target.value as AttributeType)}>
                 <option value="TEXT">Text</option>
                 <option value="NUMBER">Number</option>
                 <option value="DATE">Date</option>
@@ -166,7 +169,7 @@ function TagsCard() {
               <Can permission="contacts.manage">
                 <ConfirmDialog
                   trigger={
-                    <button type="button" className="ml-1 text-muted-foreground hover:text-destructive" aria-label={`Delete tag ${t.name}`}>
+                    <button type="button" className="-my-2 -mr-2 ml-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive lg:my-0 lg:mr-0 lg:h-6 lg:w-6" aria-label={`Delete tag ${t.name}`}>
                       ×
                     </button>
                   }
@@ -183,7 +186,7 @@ function TagsCard() {
         </div>
         <Can permission="contacts.manage">
           <form
-            className="flex items-end gap-2"
+            className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (name.trim()) create.mutate();
@@ -191,7 +194,7 @@ function TagsCard() {
           >
             <div className="grid gap-1.5">
               <Label htmlFor="tag-name">New tag</Label>
-              <Input id="tag-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} className="w-48" />
+              <Input id="tag-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={50} className="w-full sm:w-48" />
             </div>
             <Button type="submit" variant="secondary" disabled={create.isPending}>
               Add tag

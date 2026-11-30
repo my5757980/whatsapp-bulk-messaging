@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -41,10 +43,10 @@ function ApiCampaignList() {
   });
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Campaigns
           </Link>
           <h2 className="text-lg font-semibold">API campaigns</h2>
@@ -68,11 +70,11 @@ function ApiCampaignList() {
       <Card>
         <CardContent className="p-0">
           {campaigns.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading API campaigns" />
           ) : campaigns.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(campaigns.error)}</p>
           ) : !campaigns.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No API campaigns yet.</p>
+            <EmptyState art="campaigns" title="No API campaigns yet" description="An API campaign groups the messages your systems send through the API, with its own report." />
           ) : (
             <Table>
               <TableHeader>

@@ -1,13 +1,16 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ClipboardList } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { TOOL_BUTTON, TOOL_ICON, TOOL_LABEL } from '@/components/inbox/composer-tool';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { Tooltip } from '@/components/ui/tooltip';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formsKeys, type FormSummary } from '@/lib/forms';
@@ -40,11 +43,14 @@ export function FormSender({ chat }: { chat: ConversationDetail }) {
   const published = (forms.data?.items ?? []).filter((f) => f.status === 'PUBLISHED');
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline">
-          Send form
-        </Button>
-      </DialogTrigger>
+      <Tooltip content="Send a WhatsApp form">
+        <DialogTrigger asChild>
+          <Button type="button" size="sm" variant="outline" className={TOOL_BUTTON}>
+            <ClipboardList className={TOOL_ICON} aria-hidden />
+            <span className={TOOL_LABEL}>Send form</span>
+          </Button>
+        </DialogTrigger>
+      </Tooltip>
       <DialogContent>
         <form onSubmit={submit} className="grid gap-3">
           <DialogHeader>

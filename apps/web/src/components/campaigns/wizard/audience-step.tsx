@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useDeferredValue, useEffect, useState, type FormEvent } from 'react';
 import { AudienceRuleBuilder, isCompleteRule } from '@/components/campaigns/audience-rule-builder';
 import { Button } from '@/components/ui/button';
+import { StickyActions } from '@/components/ui/sticky-actions';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -192,14 +193,14 @@ function UploadAudience({ campaign, onBack, onDone }: { campaign: CampaignDetail
         </div>
       </form>
       {job.data ? <UploadSummary job={job.data} everyRow={everyRow} /> : null}
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
         <Button onClick={onDone} disabled={!finished || !(job.data && job.data.createdCount + job.data.updatedCount + job.data.skippedCount > 0)}>
           Continue
         </Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -229,15 +230,15 @@ function RetargetAudience({ campaign, onBack, onDone }: { campaign: CampaignDeta
         Recipients of the original campaign {RETARGET_LABEL[campaign.retargetStatus ?? ''] ?? 'in the chosen group'}. They are selected when this
         campaign starts; contacts who opted out are left out automatically.
         {campaign.retargetStatus === 'HELD_BACK' ? (
-          <p className="mt-2 text-amber-700">Meta asks to wait at least 24 hours before sending these people another marketing message. Schedule this campaign for tomorrow.</p>
+          <p className="mt-2 text-warning-text">Meta asks to wait at least 24 hours before sending these people another marketing message. Schedule this campaign for tomorrow.</p>
         ) : null}
       </div>
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
         <Button onClick={onDone}>Continue</Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -304,14 +305,14 @@ function FilterAudience({ campaign, onBack, onDone }: { campaign: CampaignDetail
           {error}
         </p>
       ) : null}
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
         <Button onClick={() => save.mutate()} disabled={!complete || save.isPending}>
           Save and continue
         </Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -326,14 +327,14 @@ function AllOptedInAudience({ onBack, onDone }: { onBack: () => void; onDone: ()
     <div className="grid max-w-3xl gap-5">
       <CountsBox counts={counts.data ? { ...counts.data, excluded: { ...counts.data.excluded, noOptIn: 0 } } : undefined} loading={counts.isLoading} />
       <p className="text-xs text-muted-foreground">Contacts whose consent is unknown or opted out are not included.</p>
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
         <Button onClick={onDone} disabled={!counts.data?.eligible}>
           Continue
         </Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }
@@ -378,14 +379,14 @@ function SegmentAudience({ campaign, onBack, onDone }: { campaign: CampaignDetai
           {count.data.broken.length ? <p className="mt-1 text-destructive">The segment needs a fix before launch.</p> : null}
         </div>
       ) : null}
-      <div className="flex gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={onBack}>
           Back
         </Button>
         <Button onClick={onDone} disabled={!segmentId || choose.isPending || !count.data?.count || Boolean(count.data?.broken.length)}>
           Continue
         </Button>
-      </div>
+      </StickyActions>
     </div>
   );
 }

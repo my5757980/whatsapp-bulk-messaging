@@ -21,7 +21,7 @@ describe('landing', () => {
   it('opens the phone app for the installed app and phone-sized screens', () => {
     expect(landingPath({ standalone: true, width: 1280 })).toBe('/m');
     expect(landingPath({ standalone: false, width: 412 })).toBe('/m');
-    expect(landingPath({ standalone: false, width: 1280 })).toBe('/campaigns');
+    expect(landingPath({ standalone: false, width: 1280 })).toBe('/');
   });
 
   it('starts on live chat, else the first screen the role allows', () => {

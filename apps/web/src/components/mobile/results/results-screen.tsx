@@ -4,9 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api, ApiError } from '@/lib/api-client';
 import { appApi, type SummaryCounts, type SummaryRange } from '@/lib/app/api';
 import { useAppNavigate } from '@/lib/app/navigate';
@@ -157,7 +158,7 @@ export function ResultsScreen() {
       </div>
 
       <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-3">
-        {summary.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {summary.isLoading && <RowsSkeleton rows={3} className="p-0" label="Loading results" />}
         {summary.isError && !data && <p className="text-sm text-muted-foreground">The results could not be loaded.</p>}
 
         {data?.campaigns && (
@@ -169,10 +170,10 @@ export function ResultsScreen() {
             {data.campaigns.items.map((c) => (
               <Card key={c.id} testId="campaign-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/campaigns/${c.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/campaigns/${c.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {c.name}
                   </a>
-                  <Badge variant="secondary">{c.state.toLowerCase()}</Badge>
+                  <StatusBadge domain="campaign" value={c.state} />
                 </div>
                 <Numbers items={countItems(c.counts)} />
                 {c.canPause && toggleButton({ noun: 'campaign', name: c.name, paused: c.state === 'PAUSED', pausePath: `/campaigns/${c.id}/pause`, resumePath: `/campaigns/${c.id}/resume` })}
@@ -187,10 +188,10 @@ export function ResultsScreen() {
             {data.drips.items.map((d) => (
               <Card key={d.id} testId="drip-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/drips/${d.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/drips/${d.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {d.name}
                   </a>
-                  <Badge variant="secondary">{d.status.toLowerCase()}</Badge>
+                  <StatusBadge domain="drip" value={d.status} />
                 </div>
                 <Numbers
                   items={[
@@ -217,10 +218,10 @@ export function ResultsScreen() {
             {data.ads.items.map((a) => (
               <Card key={a.id} testId="ad-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/ads/${a.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/ads/${a.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {a.name}
                   </a>
-                  <Badge variant="secondary">{a.status.toLowerCase().replace('_', ' ')}</Badge>
+                  <StatusBadge domain="adCampaign" value={a.status} />
                 </div>
                 <Numbers
                   items={[
@@ -240,10 +241,10 @@ export function ResultsScreen() {
             {data.aiAgents.items.map((agent) => (
               <Card key={agent.id} testId="agent-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/ai-agents/${agent.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/ai-agents/${agent.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {agent.name}
                   </a>
-                  <Badge variant="secondary">{agent.status === 'PUBLISHED' ? 'on' : 'off'}</Badge>
+                  <StatusBadge domain="agent" value={agent.status} />
                 </div>
                 <Numbers
                   items={[

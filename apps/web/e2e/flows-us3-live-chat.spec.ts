@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T039: quickstart US3 row - a flow hands over: the chat waits for an agent with the answer and the
 // flow's note in the timeline. A member starts a flow from an Open chat; the banner shows it, and
@@ -36,7 +37,7 @@ test('US3: hand-over waits for an agent; a member starts a flow and a reply stop
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Flows US3 ${suffix}`, wabaId: `MOCK_WABA_F3${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

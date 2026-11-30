@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T060: quickstart US4 row - "/" inserts a saved reply with its variables and a parameter; a PDF
 // is sent from the computer through the media library; a 20 MB video is refused before sending.
@@ -26,7 +27,7 @@ test('US4: send a saved reply and a file, and refuse a video over the limit', as
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   const headers = await csrfHeaders(page);
   expect(

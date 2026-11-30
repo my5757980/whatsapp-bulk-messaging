@@ -9,6 +9,7 @@ import { errorMessage, toastError } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { WhatsAppNumber } from '@/lib/types';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 
 interface NumbersPanelProps {
   agent: Pick<AgentDetail, 'id' | 'numbers' | 'status'>;
@@ -47,7 +48,7 @@ export function NumbersPanel({ agent, onChanged }: NumbersPanelProps) {
         Answers on
       </h2>
       {numbers.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <RowsSkeleton rows={2} className="p-0" label="Loading numbers" />
       ) : numbers.error ? (
         <p className="text-sm text-destructive">{errorMessage(numbers.error)}</p>
       ) : !numbers.data?.length ? (

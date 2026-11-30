@@ -4,12 +4,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
 import { api, ApiError } from '@/lib/api-client';
 import type { ConversationDetail } from '@/lib/inbox-types';
+import { initials } from '@/lib/initials';
 import { Can } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import { ContactPayments } from './contact-payments';
@@ -17,11 +20,19 @@ import { JourneyList } from './journey-list';
 
 const CONSENT = { OPTED_IN: 'Opted in', OPTED_OUT: 'Opted out', UNKNOWN: 'Unknown' } as const;
 
+const PANEL_CLASS = {
+  // Feature 012 (T034): the live chat page's third pane.
+  pane: 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 text-sm',
+  panel: 'hidden min-h-0 overflow-y-auto border-l p-4 text-sm lg:block',
+  // The phone app's sheet (011).
+  sheet: 'min-h-0 text-sm',
+} as const;
+
 /**
  * Chat profile (T074, FR-033, FR-034): counters, source, first-message tag, recent campaigns,
  * attributes and tags (editable with contacts.manage), the journey, and block / unblock.
  */
-export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: 'panel' | 'sheet' }) {
+export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: keyof typeof PANEL_CLASS }) {
   const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: queryKeys.inboxConversation(id), queryFn: () => api<ConversationDetail>(`/inbox/conversations/${id}`) });
   const tags = useQuery({ queryKey: ['tags'], queryFn: () => api<Array<{ id: string; name: string }>>('/tags') });
@@ -44,14 +55,38 @@ export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: 
   });
 
   const chat = detail.data;
-  if (!chat) return null;
+  if (!chat) {
+    return detail.isLoading ? (
+      <div className={PANEL_CLASS[variant]} role="status" aria-busy="true">
+        <span className="sr-only">Loading the contact</span>
+        <div className="grid justify-items-center gap-2 pb-4">
+          <Skeleton className="h-14 w-14 rounded-full" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="grid gap-3">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="grid gap-1.5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-3.5 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : null;
+  }
   const p = chat.profile;
   const tagIds = new Set(p.tags.map((t) => t.id));
 
   return (
-    <aside className={variant === 'sheet' ? 'min-h-0 text-sm' : 'hidden min-h-0 overflow-y-auto border-l p-4 text-sm lg:block'} aria-label="Contact">
-      <div className="mb-3 flex items-start justify-between gap-2">
-        <h3 className="font-semibold">{p.name ?? 'Contact'}</h3>
+    <aside className={PANEL_CLASS[variant]} aria-label="Contact">
+      <div className="mb-4 flex items-center gap-3">
+        <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary-soft font-display text-base font-semibold text-primary-soft-foreground">
+          {initials(p.name ?? p.phone ?? '?')}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-display text-base font-semibold">{p.name ?? 'Contact'}</h3>
+          <StatusBadge domain="consent" value={p.consentStatus} className="mt-1" />
+        </div>
         {p.blocked && <Badge variant="destructive">Blocked</Badge>}
       </div>
       <dl className="grid gap-2">
@@ -112,7 +147,7 @@ export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: 
           </ul>
           <Can permission="contacts.manage">
             <form
-              className="mt-1 flex gap-1"
+              className="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!attrKey.trim()) return;
@@ -173,9 +208,9 @@ export function ProfilePanel({ id, variant = 'panel' }: { id: string; variant?: 
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
+    <div className="grid gap-0.5 border-b border-border/60 pb-2 last:border-0">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
     </div>
   );
 }

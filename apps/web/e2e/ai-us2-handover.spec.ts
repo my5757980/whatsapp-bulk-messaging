@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T050: quickstart US2 row - while the agent answers, live chat shows it and the sources it used.
 // A customer asks for a person: one closing reply, the chat waits for an agent with the summary note,
@@ -43,7 +44,7 @@ test('AI US2: the agent hands over to a person, answers again after the chat is 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   const number = await page.request.post('/api/numbers', { headers, data: { label: `AI US2 ${suffix}`, wabaId: `MOCK_WABA_AI2${suffix}`, phoneNumberId, accessToken: 'mock-token' } });
   expect(number.status()).toBe(201);

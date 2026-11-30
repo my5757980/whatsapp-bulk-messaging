@@ -1,11 +1,10 @@
 'use client';
 
 import type { Permission } from '@wbm/shared';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { SubNav } from '@/components/ui/sub-nav';
+import { PageHeader } from '@/components/ui/page-header';
 import { usePermissions } from '@/lib/permissions';
-import { cn } from '@/lib/utils';
 
 const TABS: Array<{ href: string; label: string; permission: Permission }> = [
   { href: '/settings/numbers', label: 'WhatsApp numbers', permission: 'numbers.view' },
@@ -24,26 +23,23 @@ const TABS: Array<{ href: string; label: string; permission: Permission }> = [
   { href: '/settings/one-time-codes', label: 'One-time codes', permission: 'settings.view' },
   { href: '/settings/webhooks', label: 'Webhooks', permission: 'integrations.manage' },
   { href: '/settings/audit', label: 'Audit log', permission: 'audit.view' },
+  // Feature 012 (T054): the identity as the app draws it.
+  { href: '/settings/design', label: 'Design guide', permission: 'settings.manage' },
 ];
 
-/** Settings sub-navigation (T130). */
+/**
+ * Settings sub-navigation (T130; feature 012, T029): a list down the side from 1024 px, a strip of chips
+ * that scrolls sideways inside itself on smaller screens.
+ */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
   const { can } = usePermissions();
   return (
-    <div className="grid gap-6">
-      <nav className="flex flex-wrap gap-1 border-b" aria-label="Settings">
-        {TABS.filter((t) => can(t.permission)).map((t) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={cn('-mb-px border-b-2 px-3 py-2 text-sm', pathname.startsWith(t.href) ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
-      {children}
+    <div className="grid gap-5">
+      <PageHeader title="Settings" description="Numbers, people, security, live chat, messages and connections, in one place." />
+      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
+        <SubNav label="Settings" side items={TABS.filter((t) => can(t.permission))} className="lg:sticky lg:top-24" />
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

@@ -86,7 +86,7 @@ export function StartFlowButton({ chatId, disabled = false }: { chatId: string; 
         <div className="grid gap-1">
           <Label htmlFor="start-flow">Flow</Label>
           <NativeSelect id="start-flow" value={flowId} onChange={(e) => setFlowId(e.target.value)}>
-            <option value="">{flows.isLoading ? 'Loading…' : flows.data?.length ? 'Choose a flow' : 'No published flow serves this number'}</option>
+            <option value="">{flows.isLoading ? 'Loading flows…' : flows.data?.length ? 'Choose a flow' : 'No published flow serves this number'}</option>
             {flows.data?.map((flow) => (
               <option key={flow.id} value={flow.id}>
                 {flow.name}

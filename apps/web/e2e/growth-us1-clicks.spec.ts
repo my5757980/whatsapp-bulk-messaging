@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T018 (feature 005, quickstart US1 row): a template with a tracked link button, a campaign that
 // tracks it, clicks as a phone (one contact twice) and as WhatsApp's link preview, and the Clicked
@@ -36,7 +37,7 @@ test('US1: track a button link and see who clicked', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   const connect = await page.request.post('/api/numbers', {
     data: { label, wabaId, phoneNumberId, accessToken: 'mock-token' },

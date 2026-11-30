@@ -6,7 +6,7 @@ import { formatNumber } from '@/lib/format';
  */
 export function FrequencyCapNote({ heldBack }: { heldBack?: number }) {
   return (
-    <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100" data-testid="frequency-cap-note">
+    <div role="note" className="rounded-lg border border-warning/40 bg-warning-soft p-3 text-sm text-warning-text" data-testid="frequency-cap-note">
       Meta limits how many marketing messages each person receives from all businesses, so some people may not get this message.
       {heldBack !== undefined ? (
         <>

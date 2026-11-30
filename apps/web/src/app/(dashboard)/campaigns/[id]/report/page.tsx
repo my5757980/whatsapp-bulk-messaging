@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, Download } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -8,6 +9,9 @@ import { ClickResults } from '@/components/campaigns/click-results';
 import { RetargetDialog } from '@/components/campaigns/retarget-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { PageHeader } from '@/components/ui/page-header';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -45,8 +49,10 @@ export default function CampaignReportPage() {
   const report = useQuery({ queryKey: ['campaign', id, 'report'], queryFn: () => api<CampaignReport>(`/campaigns/${id}/report`) });
   const [retargetOpen, setRetargetOpen] = useState(false);
 
-  if (report.isLoading || campaign.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (report.error || !report.data) return <p className="text-sm text-destructive">{errorMessage(report.error)}</p>;
+  if (report.isLoading || campaign.isLoading) return <PageSkeleton variant="detail" label="Loading the report" />;
+  if (report.error || !report.data) {
+    return <EmptyState variant="error" title="The report could not load" description={errorMessage(report.error)} action={<Button onClick={() => void report.refetch()}>Try again</Button>} />;
+  }
   const r = report.data;
   const t = r.totals;
   const cards: Array<[string, number, string]> = [
@@ -59,29 +65,34 @@ export default function CampaignReportPage() {
   ];
 
   return (
-    <div className="grid max-w-5xl gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href={`/campaigns/${id}`} className="text-sm text-muted-foreground hover:underline">
-            ← {campaign.data?.name ?? 'Campaign'}
-          </Link>
-          <h1 className="text-2xl font-semibold">Report</h1>
-        </div>
-        <Can permission="data.export">
-          <Button variant="outline" asChild>
-            <a href={`/api/campaigns/${id}/export`} download>
-              Export recipients (CSV)
-            </a>
-          </Button>
-        </Can>
+    <div className="grid max-w-6xl gap-6" data-pattern="D">
+      <div className="grid gap-2">
+        <Link href={`/campaigns/${id}`} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground lg:min-h-0">
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {campaign.data?.name ?? 'Campaign'}
+        </Link>
+        <PageHeader
+          title="Report"
+          description="How the campaign did: deliveries, reads, replies, clicks and why some messages failed."
+          primary={
+            <Can permission="data.export">
+              <Button variant="outline" asChild>
+                <a href={`/api/campaigns/${id}/export`} download>
+                  <Download className="h-4 w-4" aria-hidden />
+                  Export recipients (CSV)
+                </a>
+              </Button>
+            </Can>
+          }
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {cards.map(([label, value, key]) => (
           <Card key={key}>
             <CardContent className="p-4">
-              <div className="text-xs text-muted-foreground">{label}</div>
-              <div className="text-2xl font-semibold" data-testid={`report-${key}`}>
+              <div className="text-xs font-medium text-muted-foreground">{label}</div>
+              <div className="font-display text-2xl font-semibold tabular-nums" data-testid={`report-${key}`}>
                 {formatNumber(value)}
               </div>
             </CardContent>
