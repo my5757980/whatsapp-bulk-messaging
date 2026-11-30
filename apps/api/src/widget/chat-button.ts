@@ -38,7 +38,7 @@ const ICON =
 
 const esc = (value: string) => value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 /** The platform's lagoon (feature 012) when a stored colour is unusable; a company's own colour always wins. */
-export const DEFAULT_COLOUR = '#007d65';
+export const DEFAULT_COLOUR = '#0e6b66';
 const safeColour = (value: string) => (/^#[0-9A-Fa-f]{6}$/.test(value) ? value : DEFAULT_COLOUR);
 const clamp = (value: number, max: number) => (Number.isFinite(value) ? Math.min(Math.max(Math.round(value), 0), max) : 0);
 

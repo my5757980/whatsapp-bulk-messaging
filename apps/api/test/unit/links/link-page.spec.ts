@@ -21,7 +21,7 @@ describe('the link page', () => {
       expect(html).toMatch(/^<!doctype html><html lang="en">/);
       expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
       expect(html).toContain('<meta name="robots" content="noindex">');
-      expect(html).toMatch(/<style>[^<]*#007d65[^<]*<\/style>/);
+      expect(html).toMatch(/<style>[^<]*#0e6b66[^<]*<\/style>/);
       const mark = html.match(/<svg [^>]*>/)?.[0] ?? '';
       expect(mark).toContain('data-logo-mark=""');
       expect(mark).toContain('aria-hidden="true"');

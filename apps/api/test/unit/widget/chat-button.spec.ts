@@ -50,7 +50,7 @@ describe('the chat button', () => {
 
   // Feature 012 (T086): the defaults follow the new palette; a company's colour and corners still win.
   it('falls back to the lagoon for an unusable colour, and keeps the colour a company chose', () => {
-    expect(DEFAULT_COLOUR).toBe('#007d65');
+    expect(DEFAULT_COLOUR).toBe('#0e6b66');
     const chosen = render(window, config(), 'AbCdEfGhIjKl')!.querySelector('style')!.textContent!;
     expect(chosen).toContain('background: #0A7B55');
     expect(chosen).not.toContain(`background: ${DEFAULT_COLOUR}`);

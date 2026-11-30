@@ -1,0 +1,39 @@
+# Release checklist: Premium Look and Feel — Relay (feature 013, T036)
+
+**Purpose**: what must be true before Relay is merged to `main`. Automated gates first; the people checks
+follow and are signed by name and date.
+
+## 1. Automated gates (CI on pull request #16)
+
+- [ ] `build-test` green: lint, type-check, unit tests (contrast pairs, GSAP loader, journey, FLIP), API
+  unit tests for the public pages.
+- [ ] `e2e-smoke` green, with the strict screen check on all 88 screens at 11 widths (overflow, 44 px touch
+  targets, axe, layout pattern) and motion-us3 (reduced motion, page change ≤ 400 ms, CLS < 0.1).
+- [ ] `web-perf` green: first-load JavaScript within +25 KB of `main` on every route (GSAP stays out of
+  first loads); LCP ≤ 2.5 s, INP ≤ 200 ms, CLS < 0.1 on the throttled phone.
+- [ ] Secret scan and Docker images green.
+
+**CI rounds**
+
+| Round | Commit | build-test | e2e-smoke | screens | web-perf | Notes |
+|---|---|---|---|---|---|---|
+| 1 | d96158f | fail (audit) | skipped | skipped | skipped | new critical advisory for cross-spawn on every branch |
+| 2 | 99b9cbd | fail (types) | skipped | skipped | skipped | image imports had no types in CI (next-env.d.ts is generated) |
+| 3 | (next) | | | | | image types committed; public pages in Relay colours; table rows |
+
+## 2. Owner's review (on the running app)
+
+- [ ] Sign-in, home, live chat, campaigns, contacts and settings at 390 px, a tablet and a laptop look
+  finished, and the identity reads as our own (not a template, not WhatsApp's brand).
+- [ ] The two generated pictures (sign-in, campaign sent) are approved for use.
+- [ ] Reduced motion turned on in the operating system: nothing moves.
+
+## 3. Real devices
+
+- [ ] A 360 px Android phone, an iPhone, an iPad and a 1366 px laptop at 100% and 200% zoom.
+
+## 4. Sign-off
+
+- [ ] Originality: the screens are compared with the public competitor notes in `docs/research/aisensy/`;
+  nothing is copied (constitution II).
+- [ ] Merge only on the owner's yes.

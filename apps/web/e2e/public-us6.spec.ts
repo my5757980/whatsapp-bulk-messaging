@@ -72,7 +72,7 @@ test('the QR poster prints without the app frame', async ({ page }) => {
 test('the website button starts in the new palette, and a chosen colour still wins', async ({ page }) => {
   await signInAsAdmin(page);
   await page.goto('/website-button/new');
-  await expect(page.getByLabel('Button colour')).toHaveValue('#007d65');
+  await expect(page.getByLabel('Button colour')).toHaveValue('#0e6b66');
   const button = page.frameLocator('[data-testid="widget-preview"]').locator('.open');
   await expect.poll(() => button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(LAGOON);
 
