@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -47,7 +48,7 @@ function Webhooks() {
           ) : endpoints.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(endpoints.error)}</p>
           ) : !endpoints.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No endpoints yet.</p>
+            <EmptyState art="flows" title="No endpoints yet" description="An endpoint receives a signed message from us whenever something happens, like a new reply." />
           ) : (
             <Table>
               <TableHeader>

@@ -12,11 +12,13 @@ export class FirstStepsService {
 
   async firstSteps(): Promise<FirstSteps> {
     const exists = (row: unknown) => row !== null;
-    const [number, template, contact, campaign, users, invitation, reply] = await Promise.all([
+    const [number, template, contact, campaign, apiMessage, users, invitation, reply] = await Promise.all([
       this.prisma.whatsAppNumber.findFirst({ where: { connectionStatus: 'CONNECTED' }, select: { id: true } }),
       this.prisma.template.findFirst({ where: { status: 'APPROVED' }, select: { id: true } }),
       this.prisma.contact.findFirst({ select: { id: true } }),
       this.prisma.campaign.findFirst({ where: { launchedAt: { not: null } }, select: { id: true } }),
+      // ...or a message sent through the API (data-model §5).
+      this.prisma.message.findFirst({ where: { origin: 'API' }, select: { id: true } }),
       this.prisma.user.count(),
       this.prisma.invitation.findFirst({ select: { id: true } }),
       // A member's own reply in live chat (not a campaign, a flow or the AI agent).
@@ -26,7 +28,7 @@ export class FirstStepsService {
       numberConnected: exists(number),
       templateApproved: exists(template),
       contactsAdded: exists(contact),
-      campaignSent: exists(campaign),
+      campaignSent: exists(campaign) || exists(apiMessage),
       teamInvited: users > 1 || exists(invitation),
       chatReplied: exists(reply),
     };

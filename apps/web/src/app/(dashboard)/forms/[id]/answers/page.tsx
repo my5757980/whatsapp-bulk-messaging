@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { formsKeys, type FormAnswer, type FormDetail } from '@/lib/forms';
 import { Can } from '@/lib/permissions';
@@ -78,6 +79,9 @@ function Answers() {
           </tbody>
         </table>
       </div>
+      {answers.isSuccess && !answers.data.items.length ? (
+        <EmptyState art="templates" title="No answers yet" description="Answers show here as customers send the form." className="py-6" />
+      ) : null}
       {answers.data && answers.data.total > 50 ? (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>

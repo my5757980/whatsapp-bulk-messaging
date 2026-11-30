@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api, ApiError } from '@/lib/api-client';
 import { Can } from '@/lib/permissions';
 import { InsertGlobalAttribute, insertAtCursor } from '@/components/settings/insert-global-attribute';
@@ -64,7 +65,11 @@ function SavedReplies() {
       </CardHeader>
       <CardContent>
         <ul className="grid gap-2" data-testid="saved-replies">
-          {replies.data?.length === 0 && <li className="text-sm text-muted-foreground">No saved replies yet.</li>}
+          {replies.data?.length === 0 && (
+            <li>
+              <EmptyState art="chats" title="No saved replies yet" description="Saved replies are ready answers your team can send from any chat in two taps." className="py-6" />
+            </li>
+          )}
           {replies.data?.map((reply) => (
             <li key={reply.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div className="min-w-0">

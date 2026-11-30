@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -91,7 +92,13 @@ function RetryRoundsList() {
               </TableBody>
             </Table>
           ) : (
-            rounds.isLoading ? <RowsSkeleton label="Loading retry rounds" /> : <p className="p-6 text-sm text-muted-foreground">No rounds here.</p>
+            rounds.isLoading ? (
+              <RowsSkeleton label="Loading retry rounds" />
+            ) : status ? (
+              <EmptyState variant="nothing-found" title="No retry rounds with this status" onClearFilters={() => setStatus('')} />
+            ) : (
+              <EmptyState art="campaigns" title="No retry rounds yet" description="A retry round sends a campaign again, within 24 hours, to the people it could not reach." />
+            )
           )}
         </CardContent>
       </Card>

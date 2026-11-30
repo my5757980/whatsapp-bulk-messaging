@@ -18,6 +18,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
+import { KeyMoment } from '@/components/ui/key-moment';
 import { LiveHighlight } from '@/components/motion/live-highlight';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -88,6 +89,7 @@ export default function CampaignDetailPage() {
       <div className="grid gap-5" data-pattern="D">
         <PageHeader title={c.name} />
         <EmptyState
+          art="campaigns"
           title="This campaign is still a draft."
           description="Finish the steps to choose who gets it and when it goes out."
           action={
@@ -139,6 +141,9 @@ export default function CampaignDetailPage() {
         </div>
       </PageHeader>
 
+      <KeyMoment kind="campaign-sent" matches={(moment) => moment.id === c.id} art="campaign-sent" title="Your campaign is on its way">
+        {c.state === 'SCHEDULED' ? 'It goes out at the time you chose; this page follows it from there.' : 'Messages are going out now; the numbers below follow them as customers receive, read and reply.'}
+      </KeyMoment>
       <PausedBanner campaign={c} />
       {c.state === 'SCHEDULED' && c.scheduledAt ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 p-4 text-sm" data-testid="scheduled-banner">

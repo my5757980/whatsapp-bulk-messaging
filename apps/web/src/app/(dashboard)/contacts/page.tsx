@@ -236,7 +236,37 @@ function ContactsList() {
             rowKey={(c) => c.id}
             rowProps={() => ({ 'data-testid': 'contact-row' })}
             loading={contacts.isLoading}
-            empty={<EmptyState variant="nothing-found" title="No contacts match." description="Change the search or the filters, or add a contact." />}
+            empty={
+              q || tag || consent || segmentId || leadSource ? (
+                <EmptyState
+                  variant="nothing-found"
+                  title="No contacts match."
+                  description="Change the search or the filters, or add a contact."
+                  onClearFilters={() => {
+                    setSearch('');
+                    setQ('');
+                    setTag('');
+                    setConsent('');
+                    setSegmentId('');
+                    setLeadSource('');
+                    setPage(1);
+                  }}
+                />
+              ) : (
+                <EmptyState
+                  art="contacts"
+                  title="No contacts yet."
+                  description="Contacts are the people you message. Import a file, add them one by one, or let chats add them."
+                  action={
+                    can('contacts.manage') ? (
+                      <Button asChild>
+                        <Link href="/contacts/import">Import your first contacts</Link>
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )
+            }
           />
         </>
       )}

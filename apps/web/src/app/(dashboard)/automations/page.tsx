@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { AUTOMATION_STATUS_LABEL, AUTOMATION_STATUS_VARIANT, automationKeys, offsetText, type DateAutomation } from '@/lib/automations';
 import { errorMessage } from '@/lib/errors';
@@ -84,7 +85,7 @@ function AutomationList() {
             automations.isLoading ? (
               <RowsSkeleton label="Loading automations" />
             ) : (
-              <p className="p-6 text-sm text-muted-foreground">No automations yet. Create one to greet contacts on their birthday.</p>
+              <EmptyState art="flows" title="No automations yet" description="Create one to greet contacts on their birthday." />
             )
           )}
         </CardContent>

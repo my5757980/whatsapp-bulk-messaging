@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <Logo name={appName} tone="light" className="text-lg" />
         <div className="grid gap-8">
           <p className="max-w-md font-display text-display font-semibold leading-tight tracking-tight">Every customer conversation, in one calm place.</p>
-          <SignInIllustration className="max-w-sm" />
+          <SignInIllustration decorative className="max-w-sm" />
           <ul className="grid max-w-md gap-3 text-sm text-ink-muted">
             {POINTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-3">

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { ApiError, api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { usePermissions } from '@/lib/permissions';
@@ -105,7 +106,9 @@ export default function RateCardPage() {
             ))}
           </TableBody>
         </Table>
-        {rates.isSuccess && !rows.length ? <p className="text-sm text-muted-foreground">No rates yet; cost estimates show $0 until you add some.</p> : null}
+        {rates.isSuccess && !rows.length ? (
+          <EmptyState art="reports" title="No rates yet" description="Cost estimates show $0 until you add some." className="py-6" />
+        ) : null}
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}

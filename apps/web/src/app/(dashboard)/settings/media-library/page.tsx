@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api, ApiError } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/format';
 import { Can } from '@/lib/permissions';
@@ -77,7 +78,11 @@ function Library() {
         </Can>
         {items.isLoading ? <RowsSkeleton rows={3} label="Loading the library" className="p-0" /> : null}
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="media-library">
-          {items.data?.items.length === 0 && <li className="text-sm text-muted-foreground sm:col-span-2 xl:col-span-3">The library is empty.</li>}
+          {items.data?.items.length === 0 && (
+            <li className="sm:col-span-2 xl:col-span-3">
+              <EmptyState art="chats" title="The library is empty" description="Pictures, videos and files you upload here can be sent in chats and campaigns." className="py-6" />
+            </li>
+          )}
           {items.data?.items.map((item) => (
             <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-card p-3 text-sm shadow-soft">
               <span className="grid min-w-0 gap-0.5">

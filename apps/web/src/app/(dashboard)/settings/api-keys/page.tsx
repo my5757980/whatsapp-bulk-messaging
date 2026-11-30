@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -60,7 +61,7 @@ function ApiKeys() {
           ) : keys.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(keys.error)}</p>
           ) : !keys.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No API keys yet.</p>
+            <EmptyState art="flows" title="No API keys yet" description="An API key lets your other systems send messages and manage contacts through our API." />
           ) : (
             <Table>
               <TableHeader>

@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { contacts010Keys, type AutoTagRule } from '@/lib/contacts-010';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -124,7 +125,9 @@ function AutomaticTags() {
       </Can>
       <Card>
         <CardContent className="grid gap-2 p-4 text-sm">
-          {!rules.data?.items.length ? <p className="text-muted-foreground">No rules yet.</p> : null}
+          {rules.isSuccess && !rules.data.items.length ? (
+            <EmptyState art="contacts" title="No rules yet" description="A rule tags contacts by itself when they match, so lists and segments stay up to date." className="py-6" />
+          ) : null}
           {(rules.data?.items ?? []).map((rule) => (
             <div key={rule.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2" data-testid="auto-tag-rule">
               <span>

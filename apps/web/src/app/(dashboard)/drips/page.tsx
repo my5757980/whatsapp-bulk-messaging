@@ -14,6 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -103,7 +104,11 @@ function DripList() {
             drips.isLoading ? (
               <RowsSkeleton label="Loading drips" />
             ) : (
-              <p className="p-6 text-sm text-muted-foreground">No drips yet. Create one to send a welcome series or reminders automatically.</p>
+              status ? (
+                <EmptyState variant="nothing-found" title="No drips with this status" onClearFilters={() => setStatus('')} />
+              ) : (
+                <EmptyState art="campaigns" title="No drips yet" description="Create one to send a welcome series or reminders automatically." />
+              )
             )
           )}
         </CardContent>

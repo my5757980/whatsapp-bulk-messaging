@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { FORM_CATEGORY_LABEL, formsKeys, type FormDetail, type FormSummary } from '@/lib/forms';
@@ -40,7 +41,9 @@ function Forms() {
         <NewForm />
       </div>
       {forms.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
-      {forms.isSuccess && !forms.data.items.length ? <p className="text-sm text-muted-foreground">No forms yet.</p> : null}
+      {forms.isSuccess && !forms.data.items.length ? (
+        <EmptyState art="templates" title="No forms yet" description="A WhatsApp form asks customers a few questions inside the chat and keeps their answers." />
+      ) : null}
       {forms.data?.items.length ? (
         <div className="overflow-x-auto rounded-md border [contain:inline-size]">
           <table className="w-full text-sm" data-testid="forms-table">

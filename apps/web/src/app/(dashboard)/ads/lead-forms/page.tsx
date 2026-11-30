@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { adsKeys, type AdLeadForm } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -77,7 +78,7 @@ function LeadForms() {
           </TableBody>
         </Table>
       ) : forms.isSuccess ? (
-        <p className="text-sm text-muted-foreground">No lead forms yet.</p>
+        <EmptyState art="ads" title="No lead forms yet" description="A lead form collects details inside an ad, and each lead can start a chat here." />
       ) : null}
     </div>
   );

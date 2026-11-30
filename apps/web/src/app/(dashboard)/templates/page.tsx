@@ -108,6 +108,7 @@ export default function TemplatesPage() {
         <EmptyState variant="error" title="The templates could not load" description={errorMessage(templates.error)} action={<Button onClick={() => void templates.refetch()}>Try again</Button>} />
       ) : !templates.data?.length ? (
         <EmptyState
+          art="templates"
           title="No templates yet."
           description="Connect a number, then sync from Meta with the button above, or start from a sample."
           action={

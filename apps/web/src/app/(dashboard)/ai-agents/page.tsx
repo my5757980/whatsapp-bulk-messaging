@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { aiKeys, type AgentDetail, type AgentStarterSummary, type AgentSummary, type StarterAttributeOffer } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
@@ -70,7 +71,7 @@ function AgentsList() {
           ) : agents.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(agents.error)}</p>
           ) : !agents.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No agents yet. Create one to answer customers automatically.</p>
+            <EmptyState art="ai" title="No agents yet" description="Create one to answer customers automatically." />
           ) : (
             <Table>
               <TableHeader>

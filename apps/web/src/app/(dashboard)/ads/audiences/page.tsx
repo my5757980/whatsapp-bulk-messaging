@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { adsKeys, type AdAudience } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -81,7 +82,7 @@ function Audiences() {
           </TableBody>
         </Table>
       ) : audiences.isSuccess ? (
-        <p className="text-sm text-muted-foreground">No audiences yet.</p>
+        <EmptyState art="ads" title="No audiences yet" description="An audience sends a group of your contacts to Meta, so ads reach them or people like them." />
       ) : null}
     </div>
   );

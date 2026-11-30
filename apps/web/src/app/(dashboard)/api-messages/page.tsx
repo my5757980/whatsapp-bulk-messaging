@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, messageStatusBadge } from '@/lib/format';
@@ -90,7 +91,18 @@ export default function ApiMessagesPage() {
           ) : messages.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(messages.error)}</p>
           ) : !messages.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No API messages yet.</p>
+            apiKeyId ? (
+              <EmptyState
+                variant="nothing-found"
+                title="No messages from this key"
+                onClearFilters={() => {
+                  setApiKeyId('');
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <EmptyState art="reports" title="No API messages yet" description="Messages your systems send through the API show here with their status." />
+            )
           ) : (
             <Table>
               <TableHeader>

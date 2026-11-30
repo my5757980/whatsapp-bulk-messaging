@@ -16,6 +16,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { EmptyState } from '@/components/ui/empty-state';
+import { KeyMoment } from '@/components/ui/key-moment';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -68,6 +70,9 @@ export default function NumbersPage() {
         </Can>
       </div>
 
+      <KeyMoment kind="number-connected" art="number-connected" title={(moment) => `${moment.label} is connected`}>
+        You can send campaigns and answer chats from it now.
+      </KeyMoment>
       <Card>
         <CardContent className="p-0">
           {numbers.isLoading ? (
@@ -75,7 +80,7 @@ export default function NumbersPage() {
           ) : numbers.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(numbers.error)}</p>
           ) : !numbers.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No numbers yet. Connect one to start sending.</p>
+            <EmptyState art="chats" title="No numbers yet" description="Connect one to start sending." />
           ) : (
             <Table>
               <TableHeader>

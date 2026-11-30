@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PageSkeleton, RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { flowKeys, type FlowSummary } from '@/lib/flows';
@@ -66,7 +67,7 @@ function ChatLinkList() {
           ) : links.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(links.error)}</p>
           ) : !links.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No chat links yet.</p>
+            <EmptyState art="chats" title="No chat links yet" description="A chat link or QR code opens WhatsApp with your number and a first message ready." />
           ) : (
             <Table>
               <TableHeader>

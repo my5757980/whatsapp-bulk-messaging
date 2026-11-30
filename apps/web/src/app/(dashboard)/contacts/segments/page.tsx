@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { contacts010Keys, type Segment, type SegmentCount } from '@/lib/contacts-010';
 import { errorMessage } from '@/lib/errors';
@@ -60,7 +61,7 @@ function SegmentList() {
           ) : segments.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(segments.error)}</p>
           ) : !segments.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No segments yet.</p>
+            <EmptyState art="contacts" title="No segments yet" description="A segment is a saved group of contacts, kept up to date by its rules, for campaigns and drips." />
           ) : (
             <Table>
               <TableHeader>

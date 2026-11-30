@@ -113,7 +113,7 @@ function Generator() {
         </Card>
       ) : (
         <div className="hidden rounded-xl border border-dashed bg-card/60 lg:block">
-          <EmptyState title="Your link shows here" description="Enter a number, and optionally a message, to get a wa.me link and its QR code." />
+          <EmptyState art="chats" title="Your link shows here" description="Enter a number, and optionally a message, to get a wa.me link and its QR code." />
         </div>
       )}
       </div>

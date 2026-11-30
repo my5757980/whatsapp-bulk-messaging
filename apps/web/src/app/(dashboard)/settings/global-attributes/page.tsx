@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { GLOBAL_USAGE_LABELS, globalAttributesKey, globalPlaceholder, useGlobalAttributes, type GlobalAttribute, type GlobalUsageKind } from '@/lib/global-attributes';
@@ -57,7 +58,9 @@ function GlobalAttributes() {
       <Card>
         <CardContent className="grid gap-2 p-4 text-sm">
           {globals.isLoading ? <RowsSkeleton rows={3} label="Loading global attributes" className="p-0" /> : null}
-          {!globals.isLoading && !items.length ? <p className="text-muted-foreground">No global attributes yet.</p> : null}
+          {!globals.isLoading && !items.length ? (
+            <EmptyState art="contacts" title="No global attributes yet" description="A global attribute is one value, like your office hours, that every message can use." className="py-6" />
+          ) : null}
           {items.map((g) => (
             <GlobalAttributeRow key={g.id} attribute={g} />
           ))}

@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { markMoment } from '@/lib/moments';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { type WizardCheck, type WizardChecks, type WizardSession } from '@/lib/integrations';
@@ -92,6 +93,7 @@ function Wizard() {
     mutationFn: (withoutTest: boolean) => api<{ id: string }>(`/number-wizard/sessions/${session!.id}/connect`, { method: 'POST', json: { ...ref, label: label.trim(), withoutTest } }),
     onSuccess: async () => {
       toast.success('Number connected');
+      markMoment({ kind: 'number-connected', label: label.trim() });
       // The numbers list may be cached from before the wizard.
       await queryClient.invalidateQueries({ queryKey: queryKeys.numbers });
       router.push('/settings/numbers');

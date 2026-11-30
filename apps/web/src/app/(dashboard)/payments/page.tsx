@@ -128,7 +128,7 @@ function Payments() {
         rows={query.data ? items : undefined}
         rowKey={(r) => r.id}
         loading={query.isLoading}
-        empty={<EmptyState title="No payment requests yet." description="Requests sent from live chat, flows, campaigns, the API and orders show here with their status." />}
+        empty={<EmptyState art="payments" title="No payment requests yet." description="Requests sent from live chat, flows, campaigns, the API and orders show here with their status." />}
       />
       {query.data && query.data.total > 50 ? (
         <div className="flex flex-wrap gap-2">

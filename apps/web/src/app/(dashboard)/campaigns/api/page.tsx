@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -73,7 +74,7 @@ function ApiCampaignList() {
           ) : campaigns.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(campaigns.error)}</p>
           ) : !campaigns.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No API campaigns yet.</p>
+            <EmptyState art="campaigns" title="No API campaigns yet" description="An API campaign groups the messages your systems send through the API, with its own report." />
           ) : (
             <Table>
               <TableHeader>

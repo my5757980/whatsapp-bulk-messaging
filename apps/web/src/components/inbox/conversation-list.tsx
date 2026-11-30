@@ -133,6 +133,7 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
         {!list.isLoading && chats.length === 0 && (
           <li>
             <EmptyState
+              art="chats"
               variant={filtered ? 'nothing-found' : 'empty'}
               title="No chats here."
               description={filtered ? 'No chat matches these filters.' : EMPTY_TEXT[tab]}

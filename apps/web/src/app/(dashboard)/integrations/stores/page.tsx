@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -55,7 +56,7 @@ function StoreList() {
           ) : stores.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(stores.error)}</p>
           ) : !stores.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No stores yet.</p>
+            <EmptyState art="payments" title="No stores yet" description="Connect Shopify or WooCommerce to send order updates, cash-on-delivery checks and cart reminders." />
           ) : (
             <Table>
               <TableHeader>

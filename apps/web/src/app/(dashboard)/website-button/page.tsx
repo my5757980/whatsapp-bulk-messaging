@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -45,7 +46,7 @@ function WebsiteButtons() {
           ) : list.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(list.error)}</p>
           ) : !list.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No buttons yet.</p>
+            <EmptyState art="chats" title="No buttons yet" description="A chat button on your website opens WhatsApp with your number in one tap." />
           ) : (
             <Table>
               <TableHeader>

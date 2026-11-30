@@ -17,6 +17,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { flowKeys, type FlowDetail, type FlowSummary } from '@/lib/flows';
@@ -72,7 +73,7 @@ function FlowsList() {
           ) : flows.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(flows.error)}</p>
           ) : !flows.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No flows yet. Create one to answer customers automatically.</p>
+            <EmptyState art="flows" title="No flows yet" description="Create one to answer customers automatically." />
           ) : (
             <Table>
               <TableHeader>

@@ -12,6 +12,7 @@ import { RequirePermission } from '@/components/require-permission';
 import { componentsToDraft, TemplatePreview } from '@/components/templates/template-preview';
 import { PageHeader } from '@/components/ui/page-header';
 import { PageSkeleton } from '@/components/ui/skeleton';
+import { markMoment } from '@/lib/moments';
 import { api } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query';
 import type { CampaignDetail, Template } from '@/lib/types';
@@ -151,6 +152,7 @@ function Wizard() {
                 // (no refetch for 10 s and no polling for drafts) instead of the running or scheduled campaign.
                 queryClient.removeQueries({ queryKey: queryKeys.campaign(c.id), exact: true });
                 void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
+                markMoment({ kind: 'campaign-sent', id: c.id });
                 router.push(`/campaigns/${c.id}`);
               }}
             />

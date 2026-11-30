@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
@@ -103,7 +104,9 @@ function AttributesCard() {
             ))}
           </TableBody>
         </Table>
-        {attributes.isSuccess && !attributes.data.length ? <p className="text-sm text-muted-foreground">No custom attributes yet.</p> : null}
+        {attributes.isSuccess && !attributes.data.length ? (
+          <EmptyState art="contacts" title="No custom attributes yet" description="Attributes hold extra facts about each contact, like a city or a plan, for personal messages." className="py-6" />
+        ) : null}
         <Can permission="attributes.manage">
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <div className="grid gap-1.5">

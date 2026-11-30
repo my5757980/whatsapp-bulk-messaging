@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import { AD_GOAL_LABEL, AD_STATUS_LABEL, adsKeys, money, type AdCampaignSummary, type AdsConnection } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/format';
@@ -56,11 +57,19 @@ function Ads() {
 
       {connection.isSuccess && !current ? (
         <Card>
-          <CardContent className="grid gap-2 pt-6 text-sm">
-            <p>No ad account is connected yet.</p>
-            <Link href="/ads/connect" className="font-medium underline">
-              Connect the ad account and page
-            </Link>
+          <CardContent className="p-0">
+            <EmptyState
+              art="ads"
+              title="No ad account is connected yet"
+              description="Connect your Meta ad account and Facebook page to run ads that open a chat with you."
+              action={
+                <Can permission="campaigns.manage">
+                  <Button asChild>
+                    <Link href="/ads/connect">Connect the ad account and page</Link>
+                  </Button>
+                </Can>
+              }
+            />
           </CardContent>
         </Card>
       ) : null}
@@ -104,7 +113,7 @@ function Ads() {
           </TableBody>
         </Table>
       ) : campaigns.isSuccess ? (
-        <p className="text-sm text-muted-foreground">No ad campaigns yet.</p>
+        <EmptyState art="ads" title="No ad campaigns yet" description="Ads on Facebook and Instagram that open a chat with you, with their results counted here." />
       ) : null}
 
       <OtherAdChats />

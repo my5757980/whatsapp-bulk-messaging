@@ -154,6 +154,7 @@ export default function CampaignsPage() {
               />
             ) : (
               <EmptyState
+                art="campaigns"
                 title="No campaigns yet."
                 description="A campaign sends one approved template to the contacts you choose, and shows who got it, read it and replied."
                 action={

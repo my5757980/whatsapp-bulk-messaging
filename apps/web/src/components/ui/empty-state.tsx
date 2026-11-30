@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { ComponentType, ReactNode } from 'react';
+import type { ScreenArt } from '@/components/illustrations';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -18,6 +19,19 @@ const ILLUSTRATION: Record<Variant, Art> = {
   offline: dynamic(() => import('@/components/illustrations').then((m) => m.OfflineIllustration), { ssr: false, loading: placeholder }),
 };
 
+/** A screen's own picture by name (US4), from the same lazily loaded module. */
+export const ScreenPicture = dynamic(
+  () =>
+    import('@/components/illustrations').then((m) => {
+      function Picture({ art, decorative, className }: { art: ScreenArt; decorative?: boolean; className?: string }) {
+        const Art = m.SCREEN_ART[art];
+        return <Art decorative={decorative} className={className} />;
+      }
+      return Picture;
+    }),
+  { ssr: false, loading: placeholder },
+);
+
 /**
  * What a screen with nothing to show says (feature 012, FR-023–FR-025, research R9): an illustration, the
  * screen's purpose in one sentence, and the next action, shown only when the member may take it (pass no
@@ -30,6 +44,7 @@ export function EmptyState({
   action,
   onClearFilters,
   illustration,
+  art,
   className,
 }: {
   variant?: Variant;
@@ -39,6 +54,8 @@ export function EmptyState({
   onClearFilters?: () => void;
   /** A screen-specific illustration (US4); the variant's own is used otherwise. */
   illustration?: ReactNode;
+  /** The screen's picture by name, for the empty variant (US4). */
+  art?: ScreenArt;
   className?: string;
 }) {
   const Art = ILLUSTRATION[variant];
@@ -48,7 +65,7 @@ export function EmptyState({
       data-empty-state={variant}
       className={cn('mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-10 text-center', className)}
     >
-      <div className="w-40 sm:w-48">{illustration ?? <Art decorative />}</div>
+      <div className="w-40 sm:w-48">{illustration ?? (art && variant === 'empty' ? <ScreenPicture art={art} decorative /> : <Art decorative />)}</div>
       <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {(action || (variant === 'nothing-found' && onClearFilters)) && (

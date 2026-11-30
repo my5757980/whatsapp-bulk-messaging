@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
@@ -155,7 +156,19 @@ function SamplesView() {
       </div>
       {samples.isLoading ? <RowsSkeleton rows={3} label="Loading samples" className="p-0" /> : null}
       {samples.error ? <p className="text-sm text-destructive">{errorMessage(samples.error)}</p> : null}
-      {samples.data && !samples.data.items.length ? <p className="text-sm text-muted-foreground">No sample matches these filters.</p> : null}
+      {samples.data && !samples.data.items.length ? (
+        <EmptyState
+          variant="nothing-found"
+          title="No sample matches these filters"
+          description="Try another industry, purpose, type or language."
+          onClearFilters={() => {
+            setIndustry('');
+            setPurpose('');
+            setType('');
+            setLanguage('');
+          }}
+        />
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         {(samples.data?.items ?? []).map((s) => (
           <Card key={s.id} data-testid={`sample-${s.id}`}>
