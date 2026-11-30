@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { StickyActions } from '@/components/ui/sticky-actions';
+import { AdPreview } from '@/components/ads/ad-preview';
 import {
   AD_GOAL_LABEL,
   CALL_TO_ACTION_LABEL,
@@ -163,8 +165,13 @@ export function AdBuilder({ campaign }: { campaign?: AdCampaign }) {
       return { ...p, [platform]: [...list] };
     });
 
+  // Feature 012 (T043): the form with the ad's preview beside it from 1280 px, under it below.
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <div className="order-last xl:sticky xl:top-24">
+        <AdPreview version={versions[0]} media={visual.find((m) => m.id === versions[0]?.mediaAssetId)} pageName={connection.data?.connection?.pageName ?? null} goal={goal} />
+      </div>
+    <div className="grid min-w-0 max-w-3xl gap-6">
       {error ? (
         <div role="alert" className="grid gap-1 rounded-md border border-destructive/50 p-3 text-sm text-destructive">
           <p>{error}</p>
@@ -478,7 +485,7 @@ export function AdBuilder({ campaign }: { campaign?: AdCampaign }) {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap gap-2">
+      <StickyActions className="sm:justify-start">
         <Button variant="outline" onClick={() => save.mutate(false)} disabled={save.isPending || !name.trim()}>
           Save draft
         </Button>
@@ -487,7 +494,8 @@ export function AdBuilder({ campaign }: { campaign?: AdCampaign }) {
             {save.isPending ? 'Saving…' : 'Submit for review'}
           </Button>
         ) : null}
-      </div>
+      </StickyActions>
+    </div>
     </div>
   );
 }
