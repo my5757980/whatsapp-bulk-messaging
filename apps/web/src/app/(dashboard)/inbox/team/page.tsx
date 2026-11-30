@@ -98,7 +98,7 @@ function TeamView() {
             <CardHeader>
               <CardTitle>Members</CardTitle>
             </CardHeader>
-            <CardContent className="overflow-x-auto [contain:inline-size]">
+            <CardContent tabIndex={0} className="overflow-x-auto [contain:inline-size] rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <table className="w-full text-sm" aria-label="Members">
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>

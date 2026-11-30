@@ -46,7 +46,7 @@ function ApiCampaignList() {
     <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/campaigns" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← Campaigns
           </Link>
           <h2 className="text-lg font-semibold">API campaigns</h2>

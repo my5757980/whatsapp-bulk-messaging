@@ -1,10 +1,13 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Feature 012: a table scrolls sideways inside its own box, never the page (FR-004). */
+/**
+ * Feature 012: a table scrolls sideways inside its own box, never the page (FR-004). The box takes the
+ * keyboard focus, so a wide table can be scrolled without a mouse (axe scrollable-region-focusable).
+ */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
-    <div className="relative w-full max-w-full overflow-x-auto [contain:inline-size]">
+    <div tabIndex={0} className="relative w-full max-w-full overflow-x-auto [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   );

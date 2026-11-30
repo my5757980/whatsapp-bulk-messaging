@@ -53,7 +53,7 @@ function UseSampleDialog({ sample, onClose }: { sample: TemplateSample; onClose:
           <DialogDescription>A draft is made with the sample&apos;s text and examples. Change anything you like in the editor, then submit it to Meta.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
-          <div className="grid gap-1.5">
+          <div className="grid w-full gap-1.5 sm:w-auto">
             <Label htmlFor="sample-account">Account</Label>
             <NativeSelect id="sample-account" value={account} onChange={(e) => setWabaId(e.target.value)}>
               {accounts.map(([id, label]) => (
@@ -63,7 +63,7 @@ function UseSampleDialog({ sample, onClose }: { sample: TemplateSample; onClose:
               ))}
             </NativeSelect>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid w-full gap-1.5 sm:w-auto">
             <Label htmlFor="sample-name">Template name</Label>
             <Input id="sample-name" value={name} onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))} />
           </div>
@@ -108,7 +108,7 @@ function SamplesView() {
         </Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-industry">Industry</Label>
           <NativeSelect id="sample-industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
             <option value="">All industries</option>
@@ -119,7 +119,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-purpose">Purpose</Label>
           <NativeSelect id="sample-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)}>
             <option value="">All purposes</option>
@@ -130,7 +130,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-type">Type</Label>
           <NativeSelect id="sample-type" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">All types</option>
@@ -141,7 +141,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-language">Language</Label>
           <NativeSelect id="sample-language" value={language} onChange={(e) => setLanguage(e.target.value)}>
             <option value="">All languages</option>
@@ -149,7 +149,7 @@ function SamplesView() {
             <option value="ar">Arabic</option>
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-search">Search</Label>
           <Input id="sample-search" value={search} maxLength={100} placeholder="invoice, booking…" onChange={(e) => setSearch(e.target.value)} />
         </div>

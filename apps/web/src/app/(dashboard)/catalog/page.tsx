@@ -147,7 +147,7 @@ function NumbersCard({ numbers }: { numbers: CommerceNumber[] }) {
         <CardTitle className="text-base">Numbers</CardTitle>
         <CardDescription>The cart lets customers send orders in chat; the catalog button shows the catalog in the chat header.</CardDescription>
       </CardHeader>
-      <CardContent className="overflow-x-auto p-0 [contain:inline-size]">
+      <CardContent tabIndex={0} className="overflow-x-auto p-0 [contain:inline-size] rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full text-sm" data-testid="commerce-numbers">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
@@ -163,22 +163,28 @@ function NumbersCard({ numbers }: { numbers: CommerceNumber[] }) {
                 <td className="p-2">{n.phone}</td>
                 <td className="p-2">{n.catalogConnected ? 'Linked' : <span className="text-muted-foreground">Not linked to this account</span>}</td>
                 <td className="p-2">
+                  <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center lg:min-h-0 lg:min-w-0">
                   <input
                     type="checkbox"
+                    className="h-5 w-5 accent-primary lg:h-4 lg:w-4"
                     aria-label={`Cart for ${n.phone}`}
                     disabled={!n.catalogConnected || save.isPending}
                     checked={n.cartEnabled ?? false}
                     onChange={(e) => save.mutate({ numberId: n.numberId, cartEnabled: e.target.checked, catalogVisible: n.catalogVisible ?? false })}
                   />
+                  </label>
                 </td>
                 <td className="p-2">
+                  <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center lg:min-h-0 lg:min-w-0">
                   <input
                     type="checkbox"
+                    className="h-5 w-5 accent-primary lg:h-4 lg:w-4"
                     aria-label={`Catalog button for ${n.phone}`}
                     disabled={!n.catalogConnected || save.isPending}
                     checked={n.catalogVisible ?? false}
                     onChange={(e) => save.mutate({ numberId: n.numberId, cartEnabled: n.cartEnabled ?? false, catalogVisible: e.target.checked })}
                   />
+                  </label>
                 </td>
               </tr>
             ))}
@@ -278,7 +284,7 @@ function ProductsCard() {
             Only products that can be sent
           </label>
         </div>
-        <div className="overflow-x-auto [contain:inline-size]">
+        <div tabIndex={0} className="overflow-x-auto [contain:inline-size] rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full text-sm" data-testid="catalog-products">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>

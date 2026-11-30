@@ -220,7 +220,7 @@ function PhoneReply({ chat, meId }: { chat: ConversationDetail; meId: string }) 
         <textarea
           aria-label="Reply"
           rows={1}
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border bg-background px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border bg-background px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder='Message ("/" for saved replies)'
           maxLength={MAX_REPLY_LENGTH}
           value={draft.text}

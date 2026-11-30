@@ -170,7 +170,7 @@ export function ResultsScreen() {
             {data.campaigns.items.map((c) => (
               <Card key={c.id} testId="campaign-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/campaigns/${c.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/campaigns/${c.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {c.name}
                   </a>
                   <StatusBadge domain="campaign" value={c.state} />
@@ -188,7 +188,7 @@ export function ResultsScreen() {
             {data.drips.items.map((d) => (
               <Card key={d.id} testId="drip-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/drips/${d.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/drips/${d.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {d.name}
                   </a>
                   <StatusBadge domain="drip" value={d.status} />
@@ -218,7 +218,7 @@ export function ResultsScreen() {
             {data.ads.items.map((a) => (
               <Card key={a.id} testId="ad-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/ads/${a.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/ads/${a.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {a.name}
                   </a>
                   <StatusBadge domain="adCampaign" value={a.status} />
@@ -241,7 +241,7 @@ export function ResultsScreen() {
             {data.aiAgents.items.map((agent) => (
               <Card key={agent.id} testId="agent-card">
                 <div className="flex items-center justify-between gap-2">
-                  <a href={`/ai-agents/${agent.id}`} className="truncate font-medium underline-offset-2 hover:underline">
+                  <a href={`/ai-agents/${agent.id}`} className="block truncate py-3 font-medium underline-offset-2 hover:underline">
                     {agent.name}
                   </a>
                   <StatusBadge domain="agent" value={agent.status} />

@@ -55,7 +55,7 @@ function TemplateCard({ template: t }: { template: Template }) {
         </div>
         <StatusBadge domain="template" value={t.status} label={titleCase(t.status)} />
       </div>
-      <p className="line-clamp-3 min-h-[4.5rem] whitespace-pre-line rounded-lg rounded-tl-sm bg-primary-soft/60 px-3 py-2 text-sm text-foreground">{body || 'No message text'}</p>
+      <p className="line-clamp-3 min-h-[4.5rem] whitespace-pre-line rounded-lg rounded-tl-sm bg-primary-soft/60 px-3 py-2 text-sm text-foreground [overflow-wrap:anywhere]">{body || 'No message text'}</p>
       {t.rejectionReason ? <p className="text-xs text-destructive">{t.rejectionReason}</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="truncate">{t.variables.length ? `Variables: ${t.variables.map((v) => v.key).join(', ')}` : 'No variables'}</span>
@@ -122,7 +122,7 @@ export default function TemplatesPage() {
       ) : (
         <ul className={GRID} aria-label="Templates">
           {templates.data.map((t, index) => (
-            <li key={t.id} className={`grid ${STAGGER_CLASS}`} style={staggerStyle(index)}>
+            <li key={t.id} className={`grid min-w-0 ${STAGGER_CLASS}`} style={staggerStyle(index)}>
               <TemplateCard template={t} />
             </li>
           ))}

@@ -25,7 +25,7 @@ function Guide() {
   if (!data) return <p className="text-sm text-destructive">This guide does not exist.</p>;
   return (
     <div className="grid max-w-3xl gap-6">
-      <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
+      <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
         ← WhatsApp numbers
       </Link>
       <div>
@@ -72,7 +72,7 @@ function Guide() {
           </CardHeader>
           <CardContent className="grid gap-2 text-sm">
             {data.links.map((l) => (
-              <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="underline">
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline lg:min-h-0">
                 {l.label}
               </a>
             ))}

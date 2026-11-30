@@ -91,15 +91,19 @@ async function overflow(page: Page): Promise<string[]> {
     };
     const name = (el: Element) =>
       `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.getAttribute('data-testid') ? `[${el.getAttribute('data-testid')}]` : ''}.${String(el.className).split(' ').slice(0, 2).join('.')}`;
+    const past: Element[] = [];
     for (const el of Array.from(document.querySelectorAll('body *'))) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const s = getComputedStyle(el);
       if (s.visibility === 'hidden' || s.position === 'fixed') continue;
-      if (r.right > vw + 1 && !scrolls(el)) {
-        out.push(`${name(el)} ends at ${Math.round(r.right)}px`);
-        if (out.length >= 6) break;
-      }
+      if (r.right > vw + 1 && !scrolls(el)) past.push(el);
+    }
+    // The deepest ones: the element that is too wide, not every parent it widens.
+    const causes = past.filter((el) => !past.some((other) => other !== el && el.contains(other)));
+    for (const el of causes.slice(0, 6)) {
+      const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      out.push(`${name(el)} ends at ${Math.round(el.getBoundingClientRect().right)}px${text ? ` "${text}"` : ''}`);
     }
     return out;
   });
@@ -128,6 +132,8 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) target = el.closest('label') ?? el;
       const r = target.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
+      // Visually hidden controls (sr-only, 1 × 1) are not touched; their visible label or button is.
+      if (r.width <= 1 && r.height <= 1) continue;
       if (getComputedStyle(target).visibility === 'hidden') continue;
       const sentence = el.tagName === 'A' ? el.closest('p, li, td') : null;
       if (sentence && (sentence.textContent ?? '').trim().length > (el.textContent ?? '').trim().length + 2) continue;

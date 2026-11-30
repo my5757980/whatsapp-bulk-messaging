@@ -112,7 +112,7 @@ function CountsTable({ title, rows, testId }: { title: string; rows: Array<{ lab
 function Download({ report, range }: { report: 'overview' | 'team' | 'consent'; range: string }) {
   return (
     <Can permission="data.export">
-      <a className="text-sm font-medium underline print:hidden" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
+      <a className="text-sm font-medium underline print:hidden inline-flex min-h-11 items-center lg:min-h-0" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
         Download CSV
       </a>
     </Can>

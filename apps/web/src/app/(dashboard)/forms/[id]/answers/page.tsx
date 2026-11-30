@@ -30,7 +30,7 @@ function Answers() {
     <div className="grid max-w-6xl gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={`/forms/${id}`} className="text-sm text-muted-foreground hover:underline">
+          <Link href={`/forms/${id}`} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← {form.data?.name ?? 'Form'}
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">Answers</h1>
@@ -44,7 +44,7 @@ function Answers() {
           </Button>
         </Can>
       </div>
-      <div className="overflow-x-auto rounded-md border [contain:inline-size]">
+      <div tabIndex={0} className="overflow-x-auto rounded-md border [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full text-sm" data-testid="form-answers">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>

@@ -96,7 +96,7 @@ function Ads() {
             {campaigns.data.map((c) => (
               <TableRow key={c.id}>
                 <TableCell>
-                  <Link href={`/ads/${c.id}`} className="font-medium hover:underline">
+                  <Link href={`/ads/${c.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                     {c.name}
                   </Link>
                 </TableCell>

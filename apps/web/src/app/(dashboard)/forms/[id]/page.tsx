@@ -132,7 +132,7 @@ function Builder() {
       <div className="grid min-w-0 max-w-5xl gap-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <Link href="/forms" className="text-sm text-muted-foreground hover:underline">
+            <Link href="/forms" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
               ← Forms
             </Link>
             <h1 className="flex items-center gap-2 text-2xl font-semibold">

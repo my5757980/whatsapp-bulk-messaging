@@ -62,7 +62,7 @@ function WebsiteButtons() {
                 {list.data.items.map((w) => (
                   <TableRow key={w.id} data-testid="widget-row">
                     <TableCell>
-                      <Link href={`/website-button/${w.id}`} className="font-medium hover:underline">
+                      <Link href={`/website-button/${w.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {w.name}
                       </Link>
                     </TableCell>

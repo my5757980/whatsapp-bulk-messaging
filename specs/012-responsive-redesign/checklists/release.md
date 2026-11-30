@@ -19,7 +19,24 @@ the people-based checks follow and are signed by name and date.
 
 | Round | Commit | build-test | e2e-smoke | screens | web-perf | Notes |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| 1 | 2f2a768 | pass | 1 flaky (service worker) | did not run | fail | `/` +40.2 KB, home CLS 0.473 |
+| 2 | cc12c26 | pass | — | — | fail | `/` +27.9 KB (motion library gone, trend drawn later); CLS 0.000 |
+| 3 | 0b931ed | pass | — | — | **pass** | `@wbm/shared` free of side effects; no zod on the home page |
+
+**web-perf results (T088, SC-005, FR-034), run of 0b931ed:**
+
+- First-load JS against `main` (gzip, budget +25 KB): the largest growth is `/_not-found` +18.1 KB,
+  then `/invite/[token]` +12.8 KB, `/login` +10.4 KB, `/campaigns/new` +8.8 KB, `/flows` +7.7 KB and
+  the home page `/` +7.4 KB (held to main's `/campaigns`). Every other route grew less.
+- Web vitals on a throttled phone (production build, demo API):
+
+  | Screen | LCP | INP | CLS |
+  |---|---|---|---|
+  | Sign-in | 528 ms | 32 ms | 0.000 |
+  | Home | 1792 ms | 72 ms | 0.000 |
+  | Campaigns | 1564 ms | 80 ms | 0.000 |
+  | Live chat | 1556 ms | 64 ms | 0.000 |
+  | Phone chats | 1632 ms | 24 ms | 0.003 |
 
 ## 2. Product owner's review of the screens artifact
 

@@ -12,7 +12,7 @@ export function UnreadBadge({ count, compact = false }: { count: number; compact
   const text = count > 99 ? '99+' : String(count);
   return (
     <span
-      aria-label={`${count} unread chats`}
+      aria-label={`${text} unread chats`}
       className={cn(
         'ml-auto rounded-full bg-coral px-2 py-0.5 text-xs font-semibold text-foreground tabular-nums',
         compact && 'md:absolute md:right-1.5 md:top-1 md:ml-0 md:px-1.5 md:text-[10px] lg:static lg:ml-auto lg:px-2 lg:text-xs',

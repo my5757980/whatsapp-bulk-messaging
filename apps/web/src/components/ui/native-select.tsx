@@ -4,5 +4,5 @@ import { fieldClass } from './input';
 
 /** Native select styled like Input: accessible, keyboard friendly and easy to automate. */
 export function NativeSelect({ className, ...props }: ComponentProps<'select'>) {
-  return <select className={cn(fieldClass, 'pr-8', className)} {...props} />;
+  return <select className={cn(fieldClass, 'max-w-full pr-8', className)} {...props} />;
 }

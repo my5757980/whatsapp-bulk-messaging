@@ -45,7 +45,7 @@ function ChatLinkView() {
   return (
     <div data-pattern="D" className="grid gap-6">
       <div>
-        <Link href="/campaigns/chat-links" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/campaigns/chat-links" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
           ← Chat links
         </Link>
         <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -100,13 +100,13 @@ function LinkCard({ link }: { link: ChatLink }) {
             <span data-testid="chat-link-prefilled">{prefilled}</span>
           </div>
           <div className="flex flex-wrap gap-3 text-sm font-medium">
-            <a href={qr('png', 1024)} download={`chat-link-${link.id}.png`} className="underline-offset-4 hover:underline">
+            <a href={qr('png', 1024)} download={`chat-link-${link.id}.png`} className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Download PNG
             </a>
-            <a href={qr('svg', 1024)} download={`chat-link-${link.id}.svg`} className="underline-offset-4 hover:underline">
+            <a href={qr('svg', 1024)} download={`chat-link-${link.id}.svg`} className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Download SVG
             </a>
-            <Link href={`/campaigns/chat-links/${link.id}/poster`} target="_blank" className="underline-offset-4 hover:underline">
+            <Link href={`/campaigns/chat-links/${link.id}/poster`} target="_blank" className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Open the poster
             </Link>
           </div>
@@ -322,7 +322,7 @@ function ContactsCard({ id }: { id: string }) {
           <CardDescription>{formatNumber(total)} contacts. Tag them to use them as a campaign audience.</CardDescription>
         </div>
         <Can permission="data.export">
-          <a href={`/api/chat-links/${id}/contacts/export`} className="text-sm font-medium underline-offset-4 hover:underline">
+          <a href={`/api/chat-links/${id}/contacts/export`} className="text-sm font-medium underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
             Export CSV
           </a>
         </Can>

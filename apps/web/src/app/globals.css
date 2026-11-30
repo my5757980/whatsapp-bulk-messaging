@@ -258,7 +258,10 @@
 .skip-link {
   position: absolute;
   left: 0.75rem;
-  top: -3rem;
+  top: -3.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   z-index: 100;
   border-radius: var(--radius);
   background: var(--ink);
@@ -270,6 +273,13 @@
 
 .skip-link:focus {
   top: 0.75rem;
+}
+
+/* Touch (FR-009): on phones and tablets a checkbox or radio is tapped through its label, 44 px tall. */
+@media (max-width: 1023.98px) {
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    min-height: 2.75rem;
+  }
 }
 
 /* Skeleton shimmer (FR-021). */
@@ -325,7 +335,9 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: with transition-property "all" by default, any duration would give every style
+       change on every element a transition (a moving flow canvas, for one). */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 

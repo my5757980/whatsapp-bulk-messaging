@@ -63,7 +63,7 @@ function AutomationList() {
                 {items.map((a) => (
                   <TableRow key={a.id} data-testid="automation-row">
                     <TableCell>
-                      <Link href={`/automations/${a.id}`} className="font-medium hover:underline">
+                      <Link href={`/automations/${a.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {a.name}
                       </Link>
                     </TableCell>

@@ -52,7 +52,7 @@ function ScaledFrame({ srcDoc, width, height }: { srcDoc: string; width: number;
     return () => observer.disconnect();
   }, [width]);
   return (
-    <div ref={box} className="mx-auto w-full overflow-hidden rounded border" style={{ maxWidth: width, height: Math.round(height * scale) }}>
+    <div ref={box} className="mx-auto w-full overflow-hidden rounded border [contain:inline-size]" style={{ maxWidth: width, height: Math.round(height * scale) }}>
       <iframe title="Button preview" sandbox="allow-scripts" srcDoc={srcDoc} data-testid="widget-preview" style={{ width, height, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
     </div>
   );
@@ -156,7 +156,7 @@ function Designer() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/website-button" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/website-button" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← Website chat button
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New website button' : w?.name}</h1>

@@ -154,10 +154,10 @@ function SettingsForm({ settings }: { settings: LiveChatSettings }) {
               <span className="w-full font-medium sm:w-24 sm:font-normal">{label}</span>
               {hours[day].length === 0 && <span className="text-muted-foreground">Closed</span>}
               {hours[day].map((range, i) => (
-                <span key={i} className="flex items-center gap-1">
-                  <Input type="time" aria-label={`${label} opens`} className="w-28" value={range[0]} onChange={(e) => setRange(day, i, 0, e.target.value)} />
+                <span key={i} className="flex w-full min-w-0 items-center gap-1 sm:w-auto">
+                  <Input type="time" aria-label={`${label} opens`} className="min-w-0 flex-1 sm:w-28 sm:flex-none" value={range[0]} onChange={(e) => setRange(day, i, 0, e.target.value)} />
                   –
-                  <Input type="time" aria-label={`${label} closes`} className="w-28" value={range[1]} onChange={(e) => setRange(day, i, 1, e.target.value)} />
+                  <Input type="time" aria-label={`${label} closes`} className="min-w-0 flex-1 sm:w-28 sm:flex-none" value={range[1]} onChange={(e) => setRange(day, i, 1, e.target.value)} />
                   <Button type="button" variant="ghost" size="sm" aria-label={`Remove ${label} range`} onClick={() => setHours({ ...hours, [day]: hours[day].filter((_, j) => j !== i) })}>
                     ×
                   </Button>

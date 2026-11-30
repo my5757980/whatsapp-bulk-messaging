@@ -65,7 +65,7 @@ function Webhooks() {
                 {endpoints.data.map((e) => (
                   <TableRow key={e.id} data-testid="endpoint-row">
                     <TableCell className="font-medium">
-                      <Link href={`/settings/webhooks/${e.id}`} className="underline-offset-2 hover:underline">
+                      <Link href={`/settings/webhooks/${e.id}`} className="underline-offset-2 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {e.name}
                       </Link>
                     </TableCell>

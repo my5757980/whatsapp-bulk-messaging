@@ -70,7 +70,7 @@ function DripEditor() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/drips" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/drips" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← Drips
           </Link>
           <div className="flex items-center gap-3">

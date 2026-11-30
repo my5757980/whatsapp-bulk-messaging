@@ -78,7 +78,7 @@ function ApiCampaignView() {
     <div data-pattern="D" className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <Link href="/campaigns/api" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/campaigns/api" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← API campaigns
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -491,7 +491,7 @@ function ResultsCard({
           </CardDescription>
         </div>
         <Can permission="data.export">
-          <a href={`/api/api-campaigns/${id}/export`} className="text-sm font-medium underline-offset-4 hover:underline">
+          <a href={`/api/api-campaigns/${id}/export`} className="text-sm font-medium underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
             Export CSV
           </a>
         </Can>

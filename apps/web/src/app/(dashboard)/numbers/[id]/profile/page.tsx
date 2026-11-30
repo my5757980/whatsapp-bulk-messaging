@@ -70,7 +70,7 @@ function NumberProfile() {
   const profile = useQuery({ queryKey: ['numbers', id, 'business-profile'], queryFn: () => api<BusinessProfile>(`/numbers/${id}/business-profile`), retry: false });
   return (
     <div className="grid max-w-4xl gap-6">
-      <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
+      <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
         ← WhatsApp numbers
       </Link>
       <h1 className="font-display text-h1 font-semibold tracking-tight">Business profile</h1>
@@ -347,7 +347,7 @@ function Checklist() {
               {s.links.length ? (
                 <span className="flex flex-wrap gap-3">
                   {s.links.map((l) => (
-                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="text-xs underline">
+                    <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-xs underline lg:min-h-0">
                       {l.label}
                     </a>
                   ))}

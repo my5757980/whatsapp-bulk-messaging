@@ -36,7 +36,7 @@ export function TopBar({
       {search}
       <div className="ml-auto flex min-w-0 items-center gap-1.5 text-sm sm:gap-2 lg:gap-3">
         {canChat && (
-          <Link href="/account/notifications" className="hidden min-h-11 items-center text-muted-foreground transition-colors hover:text-foreground md:inline-flex lg:min-h-0">
+          <Link href="/account/notifications" className="hidden min-h-11 min-w-11 items-center justify-center text-muted-foreground transition-colors hover:text-foreground md:inline-flex lg:min-h-0 lg:min-w-0">
             Alerts
           </Link>
         )}

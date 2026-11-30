@@ -28,7 +28,7 @@ const PAYMENT_COLUMNS: Column<PaymentRequest>[] = [
     header: 'What for',
     role: 'primary',
     cell: (r) => (
-      <Link href={`/payments/${r.id}`} className="font-medium hover:underline">
+      <Link href={`/payments/${r.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
         {r.description}
       </Link>
     ),

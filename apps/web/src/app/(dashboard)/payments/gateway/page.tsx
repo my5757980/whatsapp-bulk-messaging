@@ -44,7 +44,7 @@ function Gateway() {
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <Link href="/payments" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/payments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
           ← Payments
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Stripe connection</h1>
@@ -146,8 +146,8 @@ function CheckList({ checks }: { checks: GatewayCheck[] }) {
             <span className="text-sm font-medium">{GATEWAY_CHECK_LABEL[c.check]}</span>
             <Badge variant={RESULT_VARIANT[c.result]}>{RESULT_LABEL[c.result]}</Badge>
           </div>
-          <p className="text-sm">{c.detail}</p>
-          {c.fix ? <p className="text-sm text-muted-foreground">{c.fix}</p> : null}
+          <p className="text-sm [overflow-wrap:anywhere]">{c.detail}</p>
+          {c.fix ? <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{c.fix}</p> : null}
         </li>
       ))}
     </ul>
@@ -197,7 +197,7 @@ function ConnectionCard({ gateway, onReplace }: { gateway: PaymentGateway; onRep
           {check.status === 'FAILED' ? <p className="text-sm text-destructive">{check.fix ?? 'No notification arrived.'}</p> : null}
           {check.status === 'NOT_RUN' ? <p className="text-sm text-muted-foreground">Not tested yet.</p> : null}
           <p className="text-xs text-muted-foreground">
-            Notification address: <code>{gateway.webhookUrl}</code>
+            Notification address: <code className="break-all">{gateway.webhookUrl}</code>
             {gateway.endpointRegistered ? ' (registered in Stripe by the platform)' : ''}
           </p>
         </div>

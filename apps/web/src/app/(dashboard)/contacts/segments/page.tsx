@@ -42,7 +42,7 @@ function SegmentList() {
     <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/contacts" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← Contacts
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">Segments</h1>
@@ -75,7 +75,7 @@ function SegmentList() {
                 {segments.data.items.map((s) => (
                   <TableRow key={s.id} data-testid="segment-row">
                     <TableCell>
-                      <Link href={`/contacts/segments/${s.id}`} className="font-medium hover:underline">
+                      <Link href={`/contacts/segments/${s.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {s.name}
                       </Link>
                       {s.broken.length ? (

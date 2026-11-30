@@ -129,7 +129,7 @@ function ImportContacts() {
   return (
     <div data-pattern="W" className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/contacts" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
           ← Contacts
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Import contacts</h1>

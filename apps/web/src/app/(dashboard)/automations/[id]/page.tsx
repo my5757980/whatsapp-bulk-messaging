@@ -49,7 +49,7 @@ function Automation() {
   if (id === 'new') {
     return (
       <div className="grid max-w-3xl gap-6">
-        <Link href="/automations" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/automations" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
           ← Automations
         </Link>
         <AutomationEditor editable={editable} />
@@ -90,7 +90,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
 
   return (
     <div className="grid max-w-5xl gap-6">
-      <Link href="/automations" className="text-sm text-muted-foreground hover:underline">
+      <Link href="/automations" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
         ← Automations
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -141,7 +141,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
                 {results.data.days.map((d) => (
                   <TableRow key={d.date} data-testid="results-day">
                     <TableCell>
-                      <button type="button" className="font-medium hover:underline" onClick={() => setDay(d.date)}>
+                      <button type="button" className="inline-flex min-h-11 min-w-11 items-center font-medium hover:underline lg:min-h-0 lg:min-w-0" onClick={() => setDay(d.date)}>
                         {d.date}
                       </button>
                     </TableCell>

@@ -303,7 +303,11 @@ function contactColumns({
   return [
     {
       id: 'select',
-      header: <input type="checkbox" className="h-4 w-4 accent-primary" aria-label="Select all on this page" checked={allSelected} onChange={toggleAll} />,
+      header: (
+        <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center md:min-h-0 md:min-w-0 md:justify-start">
+          <input type="checkbox" className="h-5 w-5 accent-primary md:h-4 md:w-4" aria-label="Select all on this page" checked={allSelected} onChange={toggleAll} />
+        </label>
+      ),
       label: 'Select',
       role: 'status',
       className: 'md:w-10',

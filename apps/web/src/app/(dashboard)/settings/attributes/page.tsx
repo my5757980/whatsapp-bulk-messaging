@@ -169,7 +169,7 @@ function TagsCard() {
               <Can permission="contacts.manage">
                 <ConfirmDialog
                   trigger={
-                    <button type="button" className="ml-1 text-muted-foreground hover:text-destructive" aria-label={`Delete tag ${t.name}`}>
+                    <button type="button" className="-my-2 -mr-2 ml-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive lg:my-0 lg:mr-0 lg:h-6 lg:w-6" aria-label={`Delete tag ${t.name}`}>
                       ×
                     </button>
                   }

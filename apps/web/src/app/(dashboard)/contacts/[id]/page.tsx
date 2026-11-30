@@ -112,7 +112,7 @@ function ContactView({
     <div data-pattern="D" className="grid max-w-4xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/contacts" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
             ← Contacts
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">{contact.name ?? 'Unnamed contact'}</h1>

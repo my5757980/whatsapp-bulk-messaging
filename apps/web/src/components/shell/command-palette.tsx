@@ -45,14 +45,15 @@ export function CommandPalette({ groups, className }: { groups: NavGroup[]; clas
           setUsed(true);
           setOpen(true);
         }}
-        aria-label="Search screens"
+        aria-keyshortcuts="Control+K"
         className={cn(
           'flex h-9 items-center gap-2 rounded-md border bg-card px-3 text-sm text-muted-foreground shadow-soft transition-colors hover:bg-accent hover:text-foreground max-lg:min-h-11 max-sm:w-11 max-sm:justify-center max-sm:px-0',
           className,
         )}
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="hidden sm:inline">Search…</span>
+        {/* The visible words are the name (WCAG 2.5.3); on phones only the icon shows. */}
+        <span className="sr-only sm:not-sr-only">Search…</span>
         <kbd className="ml-6 hidden rounded border bg-muted px-1.5 py-0.5 font-sans text-[11px] lg:inline">Ctrl K</kbd>
       </button>
       {used && <CommandPaletteDialog open={open} onOpenChange={setOpen} groups={groups} onGo={go} />}

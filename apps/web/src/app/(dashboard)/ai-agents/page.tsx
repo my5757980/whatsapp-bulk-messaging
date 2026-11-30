@@ -88,7 +88,7 @@ function AgentsList() {
                 {agents.data.map((agent, index) => (
                   <TableRow key={agent.id} data-testid="agent-row" className={STAGGER_CLASS} style={staggerStyle(index)}>
                     <TableCell>
-                      <Link href={`/ai-agents/${agent.id}`} className="font-medium hover:underline">
+                      <Link href={`/ai-agents/${agent.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {agent.name}
                       </Link>
                       {agent.hasUnpublishedChanges && <div className="text-xs text-muted-foreground">Changes not published yet</div>}

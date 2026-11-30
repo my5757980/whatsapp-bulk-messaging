@@ -142,7 +142,7 @@ export function AgentEditor({ initial, onReload }: { initial: AgentDetail; onRel
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <Link href="/ai-agents" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/ai-agents" className="inline-flex text-sm text-muted-foreground hover:text-foreground min-h-11 items-center lg:min-h-0">
             ← AI agents
           </Link>
           <Input

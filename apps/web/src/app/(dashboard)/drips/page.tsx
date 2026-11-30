@@ -83,7 +83,7 @@ function DripList() {
                 {drips.data.map((d) => (
                   <TableRow key={d.id}>
                     <TableCell>
-                      <Link href={`/drips/${d.id}`} className="font-medium hover:underline">
+                      <Link href={`/drips/${d.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {d.name}
                       </Link>
                     </TableCell>

@@ -42,29 +42,29 @@ function Poster() {
     <div data-pattern="X" className="grid gap-6">
       <style>{PRINT_CSS}</style>
       <div className="flex flex-wrap items-end gap-3 print:hidden">
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="poster-headline">Headline</Label>
-          <Input id="poster-headline" value={headline} maxLength={60} onChange={(e) => setHeadline(e.target.value)} className="w-72" />
+          <Input id="poster-headline" value={headline} maxLength={60} onChange={(e) => setHeadline(e.target.value)} className="w-full sm:w-72" />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="poster-note">Line under the code</Label>
-          <Input id="poster-note" value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} className="w-80" />
+          <Input id="poster-note" value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} className="w-full sm:w-80" />
         </div>
         <Button onClick={() => window.print()}>Print</Button>
       </div>
       <section
         data-testid="chat-link-poster"
-        className="chat-poster mx-auto flex aspect-[210/297] w-full max-w-[560px] flex-col items-center justify-between rounded-lg border bg-paper p-10 text-center text-ink shadow-sm"
+        className="chat-poster mx-auto flex aspect-[210/297] w-full max-w-[560px] flex-col items-center justify-between rounded-lg border bg-paper p-5 text-center text-ink shadow-sm sm:p-10"
       >
-        <h1 className="text-4xl font-bold leading-tight">{headline}</h1>
+        <h1 className="text-2xl font-bold leading-tight [overflow-wrap:anywhere] sm:text-4xl">{headline}</h1>
         <div className="grid justify-items-center gap-4">
           {/* A plain img: the QR image is an authenticated response from our own API. */}
-          <img src={`/api/chat-links/${l.id}/qr?format=svg&size=1024`} alt={`QR code for ${l.name}`} className="size-72" />
+          <img src={`/api/chat-links/${l.id}/qr?format=svg&size=1024`} alt={`QR code for ${l.name}`} className="aspect-square h-auto w-full max-w-72" />
           <p className="text-lg">{note}</p>
         </div>
         <div className="grid gap-1">
           <p className="text-sm text-ink/70">or open</p>
-          <p className="font-mono text-base">{l.shortUrl.replace(/^https?:\/\//, '')}</p>
+          <p className="break-all font-mono text-sm sm:text-base">{l.shortUrl.replace(/^https?:\/\//, '')}</p>
         </div>
       </section>
     </div>

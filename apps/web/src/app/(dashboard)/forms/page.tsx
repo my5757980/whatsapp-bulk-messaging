@@ -45,7 +45,7 @@ function Forms() {
         <EmptyState art="templates" title="No forms yet" description="A WhatsApp form asks customers a few questions inside the chat and keeps their answers." />
       ) : null}
       {forms.data?.items.length ? (
-        <div className="overflow-x-auto rounded-md border [contain:inline-size]">
+        <div tabIndex={0} className="overflow-x-auto rounded-md border [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <table className="w-full text-sm" data-testid="forms-table">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
@@ -60,7 +60,7 @@ function Forms() {
               {forms.data.items.map((f) => (
                 <tr key={f.id} className="border-t">
                   <td className="p-2">
-                    <Link href={`/forms/${f.id}`} className="font-medium hover:underline">
+                    <Link href={`/forms/${f.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                       {f.name}
                     </Link>
                   </td>
@@ -75,7 +75,7 @@ function Forms() {
                   </td>
                   <td className="p-2">{f.currentVersion ? `v${f.currentVersion}` : '—'}</td>
                   <td className="p-2 text-right">
-                    <Link href={`/forms/${f.id}/answers`} className="hover:underline">
+                    <Link href={`/forms/${f.id}/answers`} className="hover:underline inline-flex min-h-11 items-center lg:min-h-0 min-w-11 lg:min-w-0">
                       {f.answers}
                     </Link>
                   </td>

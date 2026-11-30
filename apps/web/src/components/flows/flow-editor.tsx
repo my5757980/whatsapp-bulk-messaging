@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toaster';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { motionMs } from '@/lib/design/motion';
 import { publishedLabel } from '@/lib/design/status';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { api, ApiError } from '@/lib/api-client';
@@ -110,7 +111,7 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
     const topLeft = viewport.screenToFlowPosition({ x: box.left, y: box.top });
     const bottomRight = viewport.screenToFlowPosition({ x: box.right, y: box.bottom });
     const visible = at.x >= topLeft.x && at.x + 240 <= bottomRight.x && at.y >= topLeft.y && at.y + 120 <= bottomRight.y;
-    if (!visible) void viewport.setCenter(at.x + 120, at.y + 60, { zoom: viewport.getZoom(), duration: 200 });
+    if (!visible) void viewport.setCenter(at.x + 120, at.y + 60, { zoom: viewport.getZoom(), duration: motionMs(200) });
   }
 
   function add(type: StepType) {
@@ -142,7 +143,7 @@ export function FlowEditor({ initial, onReload }: { initial: FlowDetail; onReloa
 
   function focusStep(id: string) {
     setSelectedId(id);
-    void viewport.fitView({ nodes: [{ id }], duration: 300, maxZoom: 1.2 });
+    void viewport.fitView({ nodes: [{ id }], duration: motionMs(300), maxZoom: 1.2 });
   }
 
   useEffect(() => {
