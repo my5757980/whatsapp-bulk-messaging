@@ -38,7 +38,7 @@ function CarouselPreview({ draft }: { draft: TemplateDraft }) {
   return (
     <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-wa-wallpaper p-3 shadow-lg" aria-label="Message preview">
       <div className="rounded-lg bg-wa-bubble p-2 text-sm shadow-sm">{fillSamples(draft.body.text || 'Your message text', draft.body.examples ?? [])}</div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" data-testid="carousel-preview">
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [contain:inline-size]" data-testid="carousel-preview">
         {(draft.cards ?? []).map((card, i) => {
           const Icon = card.mediaFormat === 'VIDEO' ? Video : ImageIcon;
           return (

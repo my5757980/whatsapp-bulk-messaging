@@ -8,6 +8,7 @@ import { configureApp } from '../../src/app.setup.js';
 import { PrismaService } from '../../src/common/prisma/prisma.service.js';
 import { ProcessorRegistry } from '../../src/common/queue/processor.registry.js';
 import { WorkerFeaturesModule } from '../../src/worker-features.module.js';
+import { reservePhones } from './fixtures.js';
 
 /** Registry stub: worker services are wired, but no BullMQ Worker starts, so tests drive processors directly. */
 const registryStub: Pick<ProcessorRegistry, 'register' | 'registerHandler' | 'stop' | 'isRunning'> = {
@@ -41,9 +42,12 @@ export async function createTestContext(overrides: Array<[token: unknown, value:
   const app = moduleRef.createNestApplication({ rawBody: true, logger: false });
   configureApp(app);
   await app.init();
+  const prisma = app.get(PrismaService);
+  // Spec files share the database: the numbers earlier files left are taken (uaePhone() avoids them).
+  reservePhones((await prisma.contact.findMany({ select: { phoneE164: true } })).map((c) => c.phoneE164));
   return {
     app,
-    prisma: app.get(PrismaService),
+    prisma,
     server: () => app.getHttpServer(),
     close: () => app.close(),
   };

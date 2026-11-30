@@ -90,7 +90,7 @@ export function ChatsScreen() {
         }
       />
       <div className="grid shrink-0 gap-2 border-b p-3">
-        <div className="-mx-1 flex gap-1 overflow-x-auto px-1" role="tablist" aria-label="Chat lists">
+        <div className="-mx-1 flex gap-1 overflow-x-auto px-1 [contain:inline-size]" role="tablist" aria-label="Chat lists">
           {CHAT_LIST_TABS.map((t) => (
             <button
               key={t.tab}

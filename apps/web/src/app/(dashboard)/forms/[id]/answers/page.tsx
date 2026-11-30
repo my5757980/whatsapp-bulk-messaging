@@ -43,7 +43,7 @@ function Answers() {
           </Button>
         </Can>
       </div>
-      <div className="overflow-x-auto rounded-md border">
+      <div className="overflow-x-auto rounded-md border [contain:inline-size]">
         <table className="w-full text-sm" data-testid="form-answers">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>

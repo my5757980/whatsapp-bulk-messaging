@@ -39,6 +39,7 @@ test('the sign-in page shows the company name with the logo mark', async ({ page
 test('a status has one tone and label on every screen', async ({ page }) => {
   await signInAsAdmin(page);
   await page.goto('/settings/design');
+  await expect(page.getByRole('heading', { name: 'Design guide' })).toBeVisible();
   const guideTone = (await tonesOf(page, 'Delivered'))[0];
   expect(guideTone, 'the guide shows Delivered').toBeTruthy();
 

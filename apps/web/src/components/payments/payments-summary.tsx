@@ -72,7 +72,7 @@ export function PaymentsSummaryPanel({ from, to, source }: { from: string; to: s
           <CardHeader>
             <CardTitle className="text-base">By source</CardTitle>
           </CardHeader>
-          <CardContent className="overflow-x-auto p-0">
+          <CardContent className="overflow-x-auto p-0 [contain:inline-size]">
             <table className="w-full text-sm" data-testid="sources-table">
               <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                 <tr>

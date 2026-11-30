@@ -147,7 +147,7 @@ function NumbersCard({ numbers }: { numbers: CommerceNumber[] }) {
         <CardTitle className="text-base">Numbers</CardTitle>
         <CardDescription>The cart lets customers send orders in chat; the catalog button shows the catalog in the chat header.</CardDescription>
       </CardHeader>
-      <CardContent className="overflow-x-auto p-0">
+      <CardContent className="overflow-x-auto p-0 [contain:inline-size]">
         <table className="w-full text-sm" data-testid="commerce-numbers">
           <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
             <tr>
@@ -278,7 +278,7 @@ function ProductsCard() {
             Only products that can be sent
           </label>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto [contain:inline-size]">
           <table className="w-full text-sm" data-testid="catalog-products">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>

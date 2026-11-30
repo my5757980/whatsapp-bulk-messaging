@@ -42,7 +42,7 @@ function Forms() {
       {forms.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
       {forms.isSuccess && !forms.data.items.length ? <p className="text-sm text-muted-foreground">No forms yet.</p> : null}
       {forms.data?.items.length ? (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border [contain:inline-size]">
           <table className="w-full text-sm" data-testid="forms-table">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
