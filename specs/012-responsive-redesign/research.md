@@ -197,6 +197,21 @@ narrow inside a wide window.
 - GSAP: heavy, with commercial licence terms to check, and more than needed.
 - CSS only: no exit animations and no simple reveals.
 
+**Revised during implementation (2026-11-30)**: the `web-perf` budget (FR-034, +25 KB per route)
+decided it. With Motion on the home page, `/` was 40 KB over main, and the shared Radix tooltip
+provider added nested copies of Radix internals to every route. What ships instead:
+- **Stagger:** the CSS `rise` keyframes under `motion-safe:`, delayed by `staggerStyle(index)` (40 ms
+  over at most 8 items), on list rows, cards, the chat list and `StaggerItem`.
+- **Reveal:** an `IntersectionObserver` and two CSS classes (`data-reveal`), shown at once without the
+  observer, with reduced motion and when printing.
+- **Count-up:** `requestAnimationFrame`, at most 600 ms, the final number at once with reduced motion.
+- **Live updates:** `LiveHighlight`, a 1.2 s wash behind the content that never moves it.
+- **Tooltips and the More menu:** small components of our own (a portal label after 300 ms or on focus,
+  and a disclosure), instead of the Radix tooltip and popover.
+- `motion` and `@radix-ui/react-popover` stay in `package.json` but no screen imports them; they can be
+  removed with the next dependency update. The durations, easings and reduced-motion rules above are
+  unchanged.
+
 ## R8. Imagery and the logo mark
 
 **Decision**:

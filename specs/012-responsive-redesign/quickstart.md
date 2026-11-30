@@ -19,10 +19,12 @@ README → Getting started).
 | Check | Command | Proves |
 |---|---|---|
 | Contrast, status map, illustrations, pane rules | `npm test -w @wbm/web` | FR-015, FR-032 (token pairs), FR-005 |
-| Overview figures and first steps | `npm run test:integration -w @wbm/api -- overview` | FR-027–FR-029, SC-009 |
+| Overview figures and first steps | `npm run test:integration -w @wbm/api -- overview first-steps` | FR-027–FR-029, SC-009 |
+| Link page, widget defaults, first steps | `npm test -w @wbm/api -- links widget overview` | US6, US4 |
 | Overview contract | `npm run test:contract -w @wbm/api` | the two routes |
 | Every screen × 11 widths, touch, axe, reduced motion, screenshots | `npm run test:e2e -w @wbm/web -- --project=screens` (runs after `chromium` and `phone`) | SC-001–SC-004, SC-006 |
 | Home page per role | the `home-us5` e2e spec | US5 |
+| Motion, empty states, public pages | the `motion-us3`, `empty-us4` and `public-us6` e2e specs | US3, US4, US6 |
 | Existing behaviour | the full e2e suite (93 specs before 012) | SC-008 |
 | Bundle budget | `npm run perf:web-bundle` after `next build` | FR-034 |
 | Web vitals | `npm run perf:web-vitals` (production build + demo API) | SC-005 |
