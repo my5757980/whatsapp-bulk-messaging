@@ -370,6 +370,13 @@
     text-wrap: balance;
   }
 
+  /* A long name without spaces (a template, a phone, an e-mail) breaks rather than widening the page. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+
   /* Numbers line up in tables and metrics (DESIGN.md, Type). */
   table,
   [data-numeric] {

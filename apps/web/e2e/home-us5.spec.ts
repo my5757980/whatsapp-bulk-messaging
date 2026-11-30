@@ -47,7 +47,9 @@ test('the admin home page: every section, numbers that match the detail pages, a
   const month = await overview(page, '30d');
   await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: '30 days' }).click();
   await expect(page.getByRole('button', { name: '30 days' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText(/in the last 30 days/)).toBeVisible();
+  // The greeting line and the journey band both name the period (feature 013).
+  await expect(page.getByText(/in the last 30 days/).first()).toBeVisible();
+  await expect(page.getByTestId('journey-band')).toContainText('in the last 30 days');
   await expect(card(page, 'Messages sent')).toContainText(fmt(month.messages!.totals.sent));
   await expect(page.getByRole('img', { name: /Messages sent and read per day/ })).toBeVisible();
 });

@@ -28,7 +28,7 @@ export async function expectLanded(page: Page): Promise<void> {
 
 /** The account menu in the top bar (feature 013, FR-005): Alerts, Two-factor and Sign out live there. */
 export async function openAccountMenu(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^Account/ }).click();
+  await page.getByRole('button', { name: /account menu$/ }).click();
   await expect(page.getByRole('menu')).toBeVisible();
 }
 

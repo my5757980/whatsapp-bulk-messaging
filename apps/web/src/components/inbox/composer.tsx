@@ -183,7 +183,7 @@ function ReplyComposer({
       />
       {/* Feature 013 (US6): the reply tools sit quietly in one row (no boxes until hovered); Send stays the
           only filled button. */}
-      <div role="group" aria-label="Reply tools" className="flex flex-wrap items-center gap-0.5 [&_button:not(.composer-send)]:border-transparent [&_button:not(.composer-send)]:bg-transparent [&_button:not(.composer-send)]:text-muted-foreground [&_button:not(.composer-send)]:shadow-none [&_button:not(.composer-send):hover]:bg-mist [&_button:not(.composer-send):hover]:text-foreground">
+      <div className="flex flex-wrap items-center gap-0.5 [&_button:not(.composer-send)]:border-transparent [&_button:not(.composer-send)]:bg-transparent [&_button:not(.composer-send)]:text-muted-foreground [&_button:not(.composer-send)]:shadow-none [&_button:not(.composer-send):hover]:bg-mist [&_button:not(.composer-send):hover]:text-foreground">
         {/* Feature 010 (US3): inserts the current value of a global attribute. */}
         <InsertGlobalAttribute disabled={send.isPending} onInsert={(g) => setDraft((d) => insertAtCursor(box.current, d, g.value).slice(0, MAX_REPLY_LENGTH))} />
         <MediaPicker disabled={send.isPending} onSend={(item, caption) => send.mutate({ type: 'media', mediaAssetId: item.id, ...(caption.trim() ? { text: caption.trim() } : {}) })} />

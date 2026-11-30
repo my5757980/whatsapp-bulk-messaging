@@ -23,16 +23,15 @@ export function AccountMenu({ name, role, canChat, onSignOut }: { name: string; 
   const roleWord = ROLE_WORDS[role] ?? role.toLowerCase();
   return (
     <DropdownMenu>
+      {/* The name people see is the start of the button's name (WCAG 2.5.3, axe label-content-name-mismatch). */}
       <DropdownMenuTrigger
-        aria-label={`Account: ${name}, ${roleWord}`}
         className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full p-1 text-sm transition-colors duration-(--dur-fast) hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent lg:min-h-0 lg:min-w-0 xl:pr-3"
       >
         <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-soft font-display text-xs font-semibold text-primary-soft-foreground">
           {initials(name)}
         </span>
-        <span aria-hidden className="hidden max-w-40 truncate font-medium xl:inline">
-          {name}
-        </span>
+        <span className="sr-only xl:not-sr-only xl:max-w-40 xl:truncate xl:font-medium">{name}</span>
+        <span className="sr-only">, {roleWord}, account menu</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="grid gap-0.5 px-2.5 py-2 font-normal">
