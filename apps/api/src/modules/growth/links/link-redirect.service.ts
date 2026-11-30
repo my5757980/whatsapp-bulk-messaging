@@ -28,9 +28,26 @@ export const PAGE_HEADERS = {
   'X-Robots-Tag': 'noindex',
 };
 
-/** A short page of our own, for unknown, unusable and limited links (also used by 006 chat links). */
-export function page(title: string, text: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title></head><body style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 15vh auto; padding: 0 1rem; color: #222"><h1 style="font-size: 1.25rem">${title}</h1><p>${text}</p></body></html>`;
+export const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+/**
+ * The platform's mark (the web app's LogoMark) drawn inline, and the Lagoon & Ink palette as plain values
+ * (feature 012, T084): these pages load nothing, so they stay inside their CSP (default-src 'none').
+ */
+const MARK =
+  '<svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" focusable="false" data-logo-mark=""><defs><linearGradient id="mark" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#27b892"/><stop offset="1" stop-color="#6554cd"/></linearGradient></defs><path d="M16 3C8.8 3 3 8.3 3 14.9c0 3.3 1.4 6.2 3.7 8.4l-1.1 4.9a.9.9 0 0 0 1.2 1l5.2-2.3c1.3.4 2.6.6 4 .6 7.2 0 13-5.3 13-11.9S23.2 3 16 3Z" fill="url(#mark)"/><path d="M8.6 18.2c2.3 0 3-4.6 5.5-4.6s2.6 3.1 5 3.1 2.7-3.4 4.3-3.4" fill="none" stroke="#f8fdfb" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STYLE =
+  '<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:#f8fafd;color:#10171f;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{width:100%;max-width:28rem;background:#fff;border:1px solid #dee2e7;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 1px 2px rgba(15,27,43,.06),0 10px 28px rgba(15,27,43,.07)}h1{margin:16px 0 8px;font-size:1.3rem;line-height:1.3;letter-spacing:-.01em}p{margin:0;color:#5c646f}.action{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:12px;background:#007d65;color:#f8fdfb;font-weight:600;text-decoration:none}.action:focus-visible{outline:3px solid #6554cd;outline-offset:2px}</style>';
+
+/**
+ * A short page of our own, for unknown, unusable and limited links (also used by 006 chat links, 007 ad
+ * links and 008 pay links): the mark, a title, a sentence and at most one way onward. Everything it shows
+ * is escaped.
+ */
+export function page(title: string, text: string, action?: { href: string; label: string }): string {
+  const onward = action ? `<a class="action" href="${escapeHtml(action.href)}">${escapeHtml(action.label)}</a>` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title>${STYLE}</head><body><main>${MARK}<h1>${escapeHtml(title)}</h1><p>${escapeHtml(text)}</p>${onward}</main></body></html>`;
 }
 
 export const NOT_AVAILABLE = page('This link is not available', 'The link may be mistyped or no longer in use. Please check the message you received.');

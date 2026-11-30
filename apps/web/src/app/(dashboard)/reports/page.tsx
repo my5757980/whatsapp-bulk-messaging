@@ -112,7 +112,7 @@ function CountsTable({ title, rows, testId }: { title: string; rows: Array<{ lab
 function Download({ report, range }: { report: 'overview' | 'team' | 'consent'; range: string }) {
   return (
     <Can permission="data.export">
-      <a className="text-sm font-medium underline" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
+      <a className="text-sm font-medium underline print:hidden" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
         Download CSV
       </a>
     </Can>
@@ -310,7 +310,11 @@ function ReportsView() {
         <h1 className="font-display text-h1 font-semibold tracking-tight">Reports</h1>
         <p className="text-sm text-muted-foreground">Campaign results, your team&apos;s work and opt-ins for the days you choose (company time zone).</p>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      {/* On paper the days read as a sentence (T085). */}
+      <p className="hidden text-sm print:block">
+        From {from} to {to}
+      </p>
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="grid gap-1.5">
           <Label htmlFor="report-from">From</Label>
           <Input id="report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -327,7 +331,7 @@ function ReportsView() {
       </div>
       {problem ? null : (
         <Tabs defaultValue="overview">
-          <TabsList>
+          <TabsList className="print:hidden">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="consent">Opt-ins</TabsTrigger>

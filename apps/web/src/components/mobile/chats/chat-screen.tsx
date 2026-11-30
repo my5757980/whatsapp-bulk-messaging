@@ -11,6 +11,7 @@ import { TransferDialog } from '@/components/inbox/transfer-dialog';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { OFFLINE_REASON, useOnline } from '@/lib/app/online';
 import { timeLeft, useChatDetail, useChatTimeline, useMarkRead } from '@/lib/inbox-queries';
@@ -70,7 +71,7 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
     },
   });
 
-  if (detail.isLoading) return <div className="p-4 text-sm text-muted-foreground">Loading chat…</div>;
+  if (detail.isLoading) return <RowsSkeleton rows={4} label="Loading the chat" />;
   // A chat the member may no longer see (taken by another agent, rules changed) is unavailable.
   const lostAccess = detail.error instanceof ApiError && (detail.error.status === 404 || detail.error.status === 403);
   if (!detail.data || lostAccess) {

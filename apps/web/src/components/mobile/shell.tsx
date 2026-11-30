@@ -110,16 +110,18 @@ export function PhoneShell() {
         <Screen tab={tab} screen={screen} me={me.data} />
       </div>
       {showTabs && (
-        <nav aria-label="App sections" className="grid shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        <nav aria-label="App sections" className="grid shrink-0 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map(({ tab: t, label, icon: Icon }) => (
             <button
               key={t}
               type="button"
               aria-current={t === tab ? 'page' : undefined}
               onClick={() => navigate(appPath(t))}
-              className={cn('flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs', t === tab ? 'font-medium text-primary' : 'text-muted-foreground')}
+              className={cn('group flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs transition-colors', t === tab ? 'font-medium text-primary' : 'text-muted-foreground')}
             >
-              <Icon className="h-5 w-5" aria-hidden />
+              <span className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200', t === tab ? 'bg-primary-soft' : 'group-active:bg-accent')}>
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
               {label}
             </button>
           ))}

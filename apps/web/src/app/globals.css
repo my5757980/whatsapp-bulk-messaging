@@ -341,4 +341,17 @@
   [data-print='hide'] {
     display: none !important;
   }
+
+  /* No motion on paper (T085): everything in its final place, sections not yet revealed included. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
 }

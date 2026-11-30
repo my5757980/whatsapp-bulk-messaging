@@ -4,10 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api, ApiError } from '@/lib/api-client';
 import { appApi, type SummaryCounts, type SummaryRange } from '@/lib/app/api';
 import { useAppNavigate } from '@/lib/app/navigate';
@@ -173,7 +173,7 @@ export function ResultsScreen() {
                   <a href={`/campaigns/${c.id}`} className="truncate font-medium underline-offset-2 hover:underline">
                     {c.name}
                   </a>
-                  <Badge variant="secondary">{c.state.toLowerCase()}</Badge>
+                  <StatusBadge domain="campaign" value={c.state} />
                 </div>
                 <Numbers items={countItems(c.counts)} />
                 {c.canPause && toggleButton({ noun: 'campaign', name: c.name, paused: c.state === 'PAUSED', pausePath: `/campaigns/${c.id}/pause`, resumePath: `/campaigns/${c.id}/resume` })}
@@ -191,7 +191,7 @@ export function ResultsScreen() {
                   <a href={`/drips/${d.id}`} className="truncate font-medium underline-offset-2 hover:underline">
                     {d.name}
                   </a>
-                  <Badge variant="secondary">{d.status.toLowerCase()}</Badge>
+                  <StatusBadge domain="drip" value={d.status} />
                 </div>
                 <Numbers
                   items={[
@@ -221,7 +221,7 @@ export function ResultsScreen() {
                   <a href={`/ads/${a.id}`} className="truncate font-medium underline-offset-2 hover:underline">
                     {a.name}
                   </a>
-                  <Badge variant="secondary">{a.status.toLowerCase().replace('_', ' ')}</Badge>
+                  <StatusBadge domain="adCampaign" value={a.status} />
                 </div>
                 <Numbers
                   items={[
@@ -244,7 +244,7 @@ export function ResultsScreen() {
                   <a href={`/ai-agents/${agent.id}`} className="truncate font-medium underline-offset-2 hover:underline">
                     {agent.name}
                   </a>
-                  <Badge variant="secondary">{agent.status === 'PUBLISHED' ? 'on' : 'off'}</Badge>
+                  <StatusBadge domain="agent" value={agent.status} />
                 </div>
                 <Numbers
                   items={[

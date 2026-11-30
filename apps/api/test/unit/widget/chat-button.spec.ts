@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { boot, render, startLink, type WidgetConfig } from '../../../src/widget/chat-button.js';
+import { DEFAULT_COLOUR, boot, render, startLink, type WidgetConfig } from '../../../src/widget/chat-button.js';
 
 // T080 (feature 009 US8, contracts/website-button.md §2): the website chat button script.
 const config = (overrides: Partial<WidgetConfig> = {}): WidgetConfig => ({
@@ -46,6 +46,19 @@ describe('the chat button', () => {
     expect(root.querySelector('.open')!.textContent).toContain('Chat with us');
     expect(root.querySelector('.greeting')!.textContent).toBe('Hi! How can we help?');
     expect(root.querySelector('[role="dialog"]')).not.toBeNull();
+  });
+
+  // Feature 012 (T086): the defaults follow the new palette; a company's colour and corners still win.
+  it('falls back to the lagoon for an unusable colour, and keeps the colour a company chose', () => {
+    expect(DEFAULT_COLOUR).toBe('#007d65');
+    const chosen = render(window, config(), 'AbCdEfGhIjKl')!.querySelector('style')!.textContent!;
+    expect(chosen).toContain('background: #0A7B55');
+    expect(chosen).not.toContain(`background: ${DEFAULT_COLOUR}`);
+    document.body.innerHTML = '';
+    const fallback = render(window, config({ look: { ...config().look, colour: 'red; display:none' } }), 'AbCdEfGhIjKl')!.querySelector('style')!.textContent!;
+    expect(fallback).toContain(`background: ${DEFAULT_COLOUR}`);
+    expect(fallback).not.toContain('display:none');
+    expect(fallback).toContain('border-radius: 18px');
   });
 
   it('uses the rule of the page, and shows nothing on a hidden page', () => {

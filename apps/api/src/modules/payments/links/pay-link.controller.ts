@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import { Public } from '../../../common/auth/public.decorator.js';
 import { PrismaService } from '../../../common/prisma/prisma.service.js';
 import { LinkRateLimiter } from '../../growth/links/link-rate-limiter.js';
-import { NOT_AVAILABLE, NO_CACHE, PAGE_HEADERS, TOO_MANY, type LinkRequest } from '../../growth/links/link-redirect.service.js';
+import { NOT_AVAILABLE, NO_CACHE, PAGE_HEADERS, TOO_MANY, page, type LinkRequest } from '../../growth/links/link-redirect.service.js';
 import { PaymentSessions } from '../requests/payment-sessions.js';
 
 // The pay link (feature 008 US2, research R2, contracts/commerce-api.openapi.yaml GET /l/p/{code}):
@@ -18,11 +18,9 @@ interface PayLinkResponse {
   body?: string;
 }
 
-const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
-
+/** Our page for a pay link that does not go on to Stripe, with the way back to the chat (the 005 link page). */
 function payPage(title: string, text: string, chatUrl: string | null): string {
-  const back = chatUrl ? `<p><a href="${escape(chatUrl)}" style="display:inline-block;padding:.6rem 1rem;border-radius:.5rem;background:#128c7e;color:#fff;text-decoration:none">Back to WhatsApp</a></p>` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escape(title)}</title></head><body style="font-family: system-ui, sans-serif; max-width: 32rem; margin: 15vh auto; padding: 0 1rem; color: #222"><h1 style="font-size: 1.25rem">${escape(title)}</h1><p>${escape(text)}</p>${back}</body></html>`;
+  return page(title, text, chatUrl ? { href: chatUrl, label: 'Back to WhatsApp' } : undefined);
 }
 
 @Injectable()

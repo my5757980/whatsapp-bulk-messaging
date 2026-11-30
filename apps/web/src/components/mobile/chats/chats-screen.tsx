@@ -3,12 +3,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { api } from '@/lib/api-client';
 import { appPath, useAppNavigate } from '@/lib/app/navigate';
 import { CHAT_LIST_TABS, chatListFilters, chatTime, useConversations, useInboxNumbers, type ChatListTab } from '@/lib/inbox-queries';
@@ -113,9 +114,30 @@ export function ChatsScreen() {
             <RowsSkeleton rows={6} label="Loading chats" />
           </li>
         )}
-        {!list.isLoading && chats.length === 0 && <li className="p-4 text-sm text-muted-foreground">No chats here.</li>}
-        {chats.map((c) => (
-          <li key={c.id}>
+        {!list.isLoading && chats.length === 0 && (
+          <li>
+            <EmptyState
+              art="chats"
+              variant={filtered || q ? 'nothing-found' : 'empty'}
+              title="No chats here."
+              description={filtered || q ? 'No chat matches these filters.' : 'New chats from customers show here.'}
+              onClearFilters={
+                filtered || q
+                  ? () => {
+                      setSearch('');
+                      setQ('');
+                      setNumberId('');
+                      setTagId('');
+                      setMine(false);
+                    }
+                  : undefined
+              }
+              className="py-8"
+            />
+          </li>
+        )}
+        {chats.map((c, index) => (
+          <li key={c.id} className={STAGGER_CLASS} style={staggerStyle(index)}>
             <button
               type="button"
               onClick={() => navigate(appPath('chats', c.id))}
@@ -129,9 +151,9 @@ export function ChatsScreen() {
               <span className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm text-muted-foreground">{c.lastMessagePreview ?? ' '}</span>
                 {c.unread > 0 && (
-                  <Badge className="shrink-0" aria-label={`${c.unread} unread`}>
+                  <span className="shrink-0 rounded-full bg-coral px-1.5 py-0.5 text-[11px] font-semibold leading-none text-foreground tabular-nums" aria-label={`${c.unread} unread`}>
                     {c.unread >= 99 ? '99+' : c.unread}
-                  </Badge>
+                  </span>
                 )}
               </span>
               {(c.state === 'INTERVENED' && c.intervenedBy) || c.blocked ? (
