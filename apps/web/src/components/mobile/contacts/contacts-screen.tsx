@@ -5,6 +5,7 @@ import { UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { appPath, useAppNavigate } from '@/lib/app/navigate';
 import { usePermissions } from '@/lib/permissions';
@@ -42,7 +43,11 @@ export function ContactsScreen() {
         <Input className="min-h-11" placeholder="Search name or phone" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search contacts" />
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto" data-testid="contact-list">
-        {contacts.isLoading && <li className="p-4 text-sm text-muted-foreground">Loading…</li>}
+        {contacts.isLoading && (
+          <li>
+            <RowsSkeleton rows={6} label="Loading contacts" />
+          </li>
+        )}
         {!contacts.isLoading && (contacts.data?.items.length ?? 0) === 0 && <li className="p-4 text-sm text-muted-foreground">No contacts found.</li>}
         {contacts.data?.items.map((c) => (
           <li key={c.id}>

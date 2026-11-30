@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -70,7 +71,7 @@ export default function NumbersPage() {
       <Card>
         <CardContent className="p-0">
           {numbers.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : numbers.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(numbers.error)}</p>
           ) : !numbers.data?.length ? (

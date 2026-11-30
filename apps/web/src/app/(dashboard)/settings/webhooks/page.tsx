@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -42,7 +43,7 @@ function Webhooks() {
       <Card>
         <CardContent className="p-0">
           {endpoints.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : endpoints.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(endpoints.error)}</p>
           ) : !endpoints.data?.length ? (

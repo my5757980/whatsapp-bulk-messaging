@@ -7,6 +7,7 @@ import { use } from 'react';
 import { RequirePermission } from '@/components/require-permission';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { PAYMENT_DISPLAY_LABEL, PAYMENT_SOURCE_LABEL, paymentMoney, paymentsKeys, type PaymentRequestDetail } from '@/lib/payments';
 
@@ -23,7 +24,7 @@ export default function PaymentRequestPage({ params }: { params: Promise<{ id: s
 function Request({ id }: { id: string }) {
   const query = useQuery({ queryKey: paymentsKeys.request(id), queryFn: () => api<PaymentRequestDetail>(`/payments/requests/${id}`) });
   const r = query.data;
-  if (query.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (query.isLoading) return <PageSkeleton />;
   if (!r) return <p className="text-sm text-muted-foreground">This payment request was not found.</p>;
   const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-3 gap-2 border-b py-1 last:border-0">
@@ -37,7 +38,7 @@ function Request({ id }: { id: string }) {
         <Link href="/payments" className="text-sm text-muted-foreground hover:underline">
           ← Payments
         </Link>
-        <h1 className="text-2xl font-semibold">{r.description}</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">{r.description}</h1>
       </div>
       <Card>
         <CardHeader>

@@ -8,6 +8,7 @@ import { RequirePermission } from '@/components/require-permission';
 import { aiKeys, type AgentDetail } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
+import { PageSkeleton } from '@/components/ui/skeleton';
 
 /** AI agent editor page (004 T045). */
 export default function AgentEditorPage() {
@@ -31,7 +32,7 @@ function EditorLoader() {
     refetchOnWindowFocus: false,
   });
 
-  if (agent.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (agent.isLoading) return <PageSkeleton />;
   if (agent.error || !agent.data) return <p className="text-sm text-destructive">{errorMessage(agent.error)}</p>;
   return (
     <AgentEditor

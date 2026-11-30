@@ -131,7 +131,7 @@ function Payments() {
         empty={<EmptyState title="No payment requests yet." description="Requests sent from live chat, flows, campaigns, the API and orders show here with their status." />}
       />
       {query.data && query.data.total > 50 ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>

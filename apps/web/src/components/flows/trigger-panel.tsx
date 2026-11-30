@@ -192,7 +192,7 @@ function TemplateButtonForm({ trigger, index, problems, onChange, onRemove }: Fo
       <div className="grid gap-1">
         <Label htmlFor={`${id}-template`}>Template {index + 1}</Label>
         <NativeSelect id={`${id}-template`} value={trigger.templateId ?? ''} onChange={(e) => onChange({ ...trigger, templateId: e.target.value || null, buttonText: '' })}>
-          <option value="">{templates.isLoading ? 'Loading…' : withButtons.length ? 'Choose a template…' : 'No template has quick-reply buttons'}</option>
+          <option value="">{templates.isLoading ? 'Loading templates…' : withButtons.length ? 'Choose a template…' : 'No template has quick-reply buttons'}</option>
           {withButtons.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name} ({t.language})

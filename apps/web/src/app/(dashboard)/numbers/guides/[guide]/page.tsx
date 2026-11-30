@@ -27,7 +27,7 @@ function Guide() {
         ← WhatsApp numbers
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">{data.title}</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">{data.title}</h1>
         <p className="text-sm text-muted-foreground">{data.intro}</p>
       </div>
       <Card>

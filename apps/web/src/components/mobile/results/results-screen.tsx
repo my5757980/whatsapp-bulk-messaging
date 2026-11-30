@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { appApi, type SummaryCounts, type SummaryRange } from '@/lib/app/api';
 import { useAppNavigate } from '@/lib/app/navigate';
@@ -157,7 +158,7 @@ export function ResultsScreen() {
       </div>
 
       <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-3">
-        {summary.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {summary.isLoading && <RowsSkeleton rows={3} className="p-0" label="Loading results" />}
         {summary.isError && !data && <p className="text-sm text-muted-foreground">The results could not be loaded.</p>}
 
         {data?.campaigns && (

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { appPath, useAppNavigate } from '@/lib/app/navigate';
 import { CHAT_LIST_TABS, chatListFilters, chatTime, useConversations, useInboxNumbers, type ChatListTab } from '@/lib/inbox-queries';
@@ -107,7 +108,11 @@ export function ChatsScreen() {
         <Input className="min-h-11" placeholder="Search name or number" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search chats" />
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation-list">
-        {list.isLoading && <li className="p-4 text-sm text-muted-foreground">Loading…</li>}
+        {list.isLoading && (
+          <li>
+            <RowsSkeleton rows={6} label="Loading chats" />
+          </li>
+        )}
         {!list.isLoading && chats.length === 0 && <li className="p-4 text-sm text-muted-foreground">No chats here.</li>}
         {chats.map((c) => (
           <li key={c.id}>
@@ -138,7 +143,7 @@ export function ChatsScreen() {
         {list.hasNextPage && (
           <li className="p-2 text-center">
             <Button variant="ghost" className="min-h-11" onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
-              {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+              {list.isFetchingNextPage ? 'Loading more chats…' : 'Load more'}
             </Button>
           </li>
         )}

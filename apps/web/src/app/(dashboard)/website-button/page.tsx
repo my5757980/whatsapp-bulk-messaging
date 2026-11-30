@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -28,7 +29,7 @@ function WebsiteButtons() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Website chat button</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Website chat button</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">A WhatsApp button for your website. Paste one line of code once; changes here show on the site without pasting it again.</p>
         </div>
         <Can permission="campaigns.manage">
@@ -40,7 +41,7 @@ function WebsiteButtons() {
       <Card>
         <CardContent className="p-0">
           {list.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : list.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(list.error)}</p>
           ) : !list.data?.items.length ? (

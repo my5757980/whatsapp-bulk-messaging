@@ -73,7 +73,7 @@ function NumberProfile() {
       <Link href="/settings/numbers" className="text-sm text-muted-foreground hover:underline">
         ← WhatsApp numbers
       </Link>
-      <h1 className="text-2xl font-semibold">Business profile</h1>
+      <h1 className="font-display text-h1 font-semibold tracking-tight">Business profile</h1>
       {profile.isLoading ? <p className="text-sm text-muted-foreground">Loading from Meta…</p> : null}
       {profile.error ? <p className="text-sm text-destructive">{errorMessage(profile.error)}</p> : null}
       {profile.data ? (

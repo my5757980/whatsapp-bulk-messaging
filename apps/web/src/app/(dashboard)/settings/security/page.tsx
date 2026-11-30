@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { useMe } from '@/lib/session';
@@ -54,7 +55,7 @@ function Security() {
     onError: toastError,
   });
 
-  if (settings.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (settings.isLoading) return <PageSkeleton />;
   if (!settings.data) return <p className="text-sm text-destructive">{errorMessage(settings.error)}</p>;
   const s = settings.data;
 

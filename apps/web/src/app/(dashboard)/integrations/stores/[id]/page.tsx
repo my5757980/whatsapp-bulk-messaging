@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime, titleCase } from '@/lib/format';
@@ -63,7 +64,7 @@ function StoreView() {
     onError: toastError,
   });
 
-  if (store.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (store.isLoading) return <PageSkeleton />;
   if (store.error || !store.data) return <p className="text-sm text-destructive">{errorMessage(store.error)}</p>;
   const s = store.data;
   const live = s.status !== 'DISCONNECTED';
@@ -88,7 +89,7 @@ function StoreView() {
         </div>
         {live ? (
           <Can permission="integrations.manage">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => sync.mutate()} disabled={sync.isPending}>
                 Sync now
               </Button>

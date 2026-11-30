@@ -24,6 +24,7 @@ import { InstallBanner } from './install-help';
 import { MoreScreen } from './more/more-screen';
 import { OfflineBanner } from './offline-banner';
 import { UpdatedNotice } from './updated-notice';
+import { LoadingMark } from '@/components/brand/loading-mark';
 
 const TABS: Array<{ tab: AppTab; label: string; icon: LucideIcon; permission?: Permission }> = [
   { tab: 'chats', label: 'Chats', icon: MessageCircle, permission: 'inbox.view' },
@@ -81,7 +82,7 @@ export function PhoneShell() {
         data-testid="app-loading"
         data-waiting={!mounted ? 'start' : restoring ? 'phone-storage' : 'member'}
       >
-        {nothingKept ? 'You are offline, and nothing is saved on this phone yet. Connect once to sign in and load your chats.' : 'Loading…'}
+        {nothingKept ? 'You are offline, and nothing is saved on this phone yet. Connect once to sign in and load your chats.' : <LoadingMark label="Opening your chats" />}
       </div>
     );
   }

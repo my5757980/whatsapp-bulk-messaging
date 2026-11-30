@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { FORM_CATEGORY_LABEL, FORM_FIELD_LABEL, formsKeys, type FormDetail, type FormProblem, type FormVersion } from '@/lib/forms';
@@ -116,7 +117,7 @@ function Builder() {
     onError: toastError,
   });
 
-  if (!form.data || !loaded) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!form.data || !loaded) return <PageSkeleton />;
   const archived = form.data.status === 'ARCHIVED';
   const setScreen = (i: number, patch: Partial<Screen>) => setScreens(screens.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const setField = (i: number, k: number, patch: Partial<FormField>) => setScreen(i, { fields: screens[i]!.fields.map((f, j) => (j === k ? ({ ...f, ...patch } as FormField) : f)) });

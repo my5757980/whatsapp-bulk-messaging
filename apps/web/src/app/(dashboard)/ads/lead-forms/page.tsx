@@ -45,7 +45,7 @@ function LeadForms() {
         <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
           ← Ads
         </Link>
-        <h1 className="text-2xl font-semibold">Lead forms</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Lead forms</h1>
         <p className="text-sm text-muted-foreground">
           Forms shown inside lead ads. Each lead becomes a contact with the form&apos;s tag; only people who tick the WhatsApp box are opted in and get the welcome message.
         </p>

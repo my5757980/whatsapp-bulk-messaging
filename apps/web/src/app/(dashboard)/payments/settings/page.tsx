@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { paymentsKeys, type PaymentReminder, type PaymentSettings } from '@/lib/payments';
@@ -124,7 +125,7 @@ function SettingsForm() {
     },
     onError: (e) => setError(errorMessage(e)),
   });
-  if (!draft) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!draft) return <PageSkeleton />;
   const set = (patch: Partial<PaymentSettings>) => setDraft({ ...draft, ...patch });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -137,7 +138,7 @@ function SettingsForm() {
         <Link href="/payments" className="text-sm text-muted-foreground hover:underline">
           ← Payments
         </Link>
-        <h1 className="text-2xl font-semibold">Payment settings</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Payment settings</h1>
       </div>
       <form onSubmit={submit} className="grid gap-6">
         <Card>

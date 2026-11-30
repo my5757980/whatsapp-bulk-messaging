@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { adsKeys, type AdLead, type AdLeadForm } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/format';
@@ -36,7 +37,7 @@ function LeadForm() {
     refetchInterval: 15_000,
   });
   const f = form.data;
-  if (form.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (form.isLoading) return <PageSkeleton />;
   if (!f) return <p className="text-sm text-muted-foreground">Lead form not found.</p>;
   const total = leads.data?.total ?? 0;
 
@@ -46,7 +47,7 @@ function LeadForm() {
         <Link href="/ads/lead-forms" className="text-sm text-muted-foreground hover:underline">
           ← Lead forms
         </Link>
-        <h1 className="text-2xl font-semibold">{f.name}</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">{f.name}</h1>
         <p className="text-sm text-muted-foreground">
           {f.leads} lead{f.leads === 1 ? '' : 's'} · last {formatDateTime(f.lastLeadAt)} · consent text: &quot;{f.consentText}&quot;
         </p>

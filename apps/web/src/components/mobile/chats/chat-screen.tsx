@@ -143,7 +143,7 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
         {timeline.hasNextPage && (
           <div className="flex justify-center">
             <Button variant="ghost" className="min-h-11" onClick={() => void timeline.fetchNextPage()} disabled={timeline.isFetchingNextPage}>
-              {timeline.isFetchingNextPage ? 'Loading…' : 'Load earlier messages'}
+              {timeline.isFetchingNextPage ? 'Loading earlier messages…' : 'Load earlier messages'}
             </Button>
           </div>
         )}

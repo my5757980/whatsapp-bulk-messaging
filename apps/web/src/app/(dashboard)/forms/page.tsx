@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { FORM_CATEGORY_LABEL, formsKeys, type FormDetail, type FormSummary } from '@/lib/forms';
@@ -33,12 +34,12 @@ function Forms() {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Forms</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Forms</h1>
           <p className="text-sm text-muted-foreground">WhatsApp Forms customers fill in without leaving the chat. Answers can fill contact attributes and add tags.</p>
         </div>
         <NewForm />
       </div>
-      {forms.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {forms.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
       {forms.isSuccess && !forms.data.items.length ? <p className="text-sm text-muted-foreground">No forms yet.</p> : null}
       {forms.data?.items.length ? (
         <div className="overflow-x-auto rounded-md border">

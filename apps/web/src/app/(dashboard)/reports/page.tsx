@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -118,7 +119,7 @@ function Download({ report, range }: { report: 'overview' | 'team' | 'consent'; 
 
 function OverviewTab({ range }: { range: string }) {
   const q = useQuery({ queryKey: ['reports', 'overview', range], queryFn: () => api<Overview>(`/reports/overview?${range}`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   const o = q.data!;
   return (
@@ -164,7 +165,7 @@ function OverviewTab({ range }: { range: string }) {
 
 function TeamTab({ range }: { range: string }) {
   const q = useQuery({ queryKey: ['reports', 'team', range], queryFn: () => api<Team>(`/reports/team?${range}`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   return (
     <div className="grid gap-4">
@@ -212,7 +213,7 @@ function TeamTab({ range }: { range: string }) {
 function ConsentTab({ range }: { range: string }) {
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ['reports', 'consent', range, page], queryFn: () => api<Consent>(`/reports/consent?${range}&page=${page}&pageSize=50`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   const c = q.data!;
   const bySource = new Map<string, { optedIn: number; optedOut: number }>();
@@ -298,7 +299,7 @@ function ReportsView() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Reports</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Reports</h1>
         <p className="text-sm text-muted-foreground">Campaign results, your team&apos;s work and opt-ins for the days you choose (company time zone).</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">

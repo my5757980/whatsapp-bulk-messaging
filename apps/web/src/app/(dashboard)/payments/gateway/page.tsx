@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -46,12 +47,12 @@ function Gateway() {
         <Link href="/payments" className="text-sm text-muted-foreground hover:underline">
           ← Payments
         </Link>
-        <h1 className="text-2xl font-semibold">Stripe connection</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Stripe connection</h1>
         <p className="text-sm text-muted-foreground">
           Customers pay on Stripe&apos;s own payment page; card details never reach this platform. Use a restricted key with Checkout Sessions, Webhook Endpoints and Events access.
         </p>
       </div>
-      {query.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {query.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
       {gateway && !replacing ? <ConnectionCard gateway={gateway} onReplace={() => setReplacing(true)} /> : null}
       {query.isSuccess && (!gateway || replacing) ? (
         can('integrations.manage') ? (
@@ -119,7 +120,7 @@ function KeyForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => vo
               {error}
             </p>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={save.isPending || !secretKey.trim()}>
               {save.isPending ? 'Checking…' : 'Save and check'}
             </Button>

@@ -55,7 +55,7 @@ function Audiences() {
         <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
           ← Ads
         </Link>
-        <h1 className="text-2xl font-semibold">Audiences</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Audiences</h1>
         <p className="text-sm text-muted-foreground">
           Show ads to the company&apos;s own contacts, or to people like them. Only phone numbers are sent, as hashes; opted-out and blocked contacts are never sent. Audiences update once a day.
         </p>
@@ -127,7 +127,7 @@ function AudienceRow({ audience: a }: { audience: AdAudience }) {
             </span>
             <span className="grid gap-1">
               <Label htmlFor={`look-ratio-${a.id}`}>Size</Label>
-              <NativeSelect id={`look-ratio-${a.id}`} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="w-28">
+              <NativeSelect id={`look-ratio-${a.id}`} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="w-full sm:w-28">
                 {RATIOS.map((r) => (
                   <option key={r} value={r}>
                     {r}% (closest)

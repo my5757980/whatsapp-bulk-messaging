@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { createIdbPersister, deleteOtherMembersData, lastMember, rememberMember, shouldPersistQuery } from '@/lib/app/persist';
 import { makeQueryClient } from '@/lib/query';
 import { useMe } from '@/lib/session';
+import { LoadingMark } from '@/components/brand/loading-mark';
 
 /** A new build drops what older builds kept, since its screens may read it differently. */
 const BUSTER = process.env.NEXT_PUBLIC_BUILD_VERSION ?? 'dev';
@@ -56,7 +57,7 @@ export function PhoneProviders({ children }: { children: ReactNode }) {
   if (!ready) {
     return (
       <div className="mx-auto flex h-dvh max-w-md items-center justify-center text-sm text-muted-foreground" data-testid="app-loading" data-waiting="providers">
-        Loading…
+        <LoadingMark label="Getting the app ready" />
       </div>
     );
   }

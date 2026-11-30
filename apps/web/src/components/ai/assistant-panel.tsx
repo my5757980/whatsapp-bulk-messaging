@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type AssistantActionView, type AssistantDraftLink, type AssistantRequestView } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -105,7 +106,7 @@ function AssistantPanel() {
       </form>
 
       {requests.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <RowsSkeleton rows={2} className="p-0" label="Loading" />
       ) : requests.error ? (
         <p className="text-sm text-destructive">{errorMessage(requests.error)}</p>
       ) : (requests.data ?? []).length === 0 ? (

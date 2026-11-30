@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { PaymentDisplay } from '@wbm/shared';
 import { Badge } from '@/components/ui/badge';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { CHAT_ORDER_STATUS_LABEL, type ChatOrder } from '@/lib/catalog';
 import { PAYMENT_DISPLAY_LABEL, PAYMENT_DISPLAY_TONE, paymentMoney, paymentsKeys, type PaymentRequest } from '@/lib/payments';
@@ -17,7 +18,7 @@ export function ContactPayments({ contactId }: { contactId: string }) {
   return (
     <section className="mb-4" data-testid="contact-payments">
       <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Payments</h4>
-      {query.isLoading ? <p className="text-xs text-muted-foreground">Loading…</p> : null}
+      {query.isLoading ? <RowsSkeleton rows={1} className="p-0" label="Loading payments" /> : null}
       {query.isSuccess && requests.length === 0 ? <p className="text-xs text-muted-foreground">No payment requests yet.</p> : null}
       <ul className="grid gap-2">
         {requests.slice(0, 10).map((r) => (

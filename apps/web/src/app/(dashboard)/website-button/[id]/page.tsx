@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -144,7 +145,7 @@ function Designer() {
     return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#71717a">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   }, [script.data, form.look, form.brandName, form.greeting]);
 
-  if (!isNew && widget.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!isNew && widget.isLoading) return <PageSkeleton />;
   if (!isNew && widget.error) return <p className="text-sm text-destructive">{errorMessage(widget.error)}</p>;
   const w = widget.data;
 
@@ -155,11 +156,11 @@ function Designer() {
           <Link href="/website-button" className="text-sm text-muted-foreground hover:underline">
             ← Website chat button
           </Link>
-          <h1 className="text-2xl font-semibold">{isNew ? 'New website button' : w?.name}</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New website button' : w?.name}</h1>
         </div>
         {w ? (
           <Can permission="campaigns.manage">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => status.mutate(w.status === 'ACTIVE' ? 'pause' : 'resume')} disabled={status.isPending}>
                 {w.status === 'ACTIVE' ? 'Pause' : 'Show again'}
               </Button>

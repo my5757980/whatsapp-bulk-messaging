@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -39,7 +40,7 @@ function DripList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Drips</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Drips</h1>
           <p className="text-sm text-muted-foreground">Series of template messages sent to each contact with waits between them, until they finish or leave.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -99,7 +100,11 @@ function DripList() {
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{drips.isLoading ? 'Loading…' : 'No drips yet. Create one to send a welcome series or reminders automatically.'}</p>
+            drips.isLoading ? (
+              <RowsSkeleton label="Loading drips" />
+            ) : (
+              <p className="p-6 text-sm text-muted-foreground">No drips yet. Create one to send a welcome series or reminders automatically.</p>
+            )
           )}
         </CardContent>
       </Card>

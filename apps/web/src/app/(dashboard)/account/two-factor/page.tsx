@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -64,14 +65,14 @@ export default function TwoFactorPage() {
     onError: (e) => setError(codeError(e)),
   });
 
-  if (state.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (state.isLoading) return <PageSkeleton />;
   if (!state.data) return <p className="text-sm text-destructive">{errorMessage(state.error)}</p>;
   const s = state.data;
 
   return (
     <div className="grid max-w-xl gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Two-factor sign-in</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Two-factor sign-in</h1>
         <p className="text-sm text-muted-foreground">After your password, sign-in asks for a code from an authenticator app on your phone.</p>
       </div>
       <Card>
@@ -103,7 +104,7 @@ export default function TwoFactorPage() {
             >
               <SetupSecret setup={setup} />
               <CodeField id="confirm-code" value={code} onChange={setCode} />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={code.length !== 6 || confirm.isPending}>
                   Confirm
                 </Button>
@@ -127,7 +128,7 @@ export default function TwoFactorPage() {
               }}
             >
               <CodeField id="action-code" value={code} onChange={setCode} label={action === 'off' ? 'Code from your app, to turn it off' : 'Code from your app, to make new codes'} />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={code.length !== 6 || withCode.isPending}>
                   {action === 'off' ? 'Turn off' : 'Make new codes'}
                 </Button>

@@ -74,7 +74,7 @@ function DripEditor() {
             ← Drips
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{d.name}</h1>
+            <h1 className="font-display text-h1 font-semibold tracking-tight">{d.name}</h1>
             <Badge variant={DRIP_STATUS_VARIANT[d.status]} data-testid="drip-status">
               {DRIP_STATUS_LABEL[d.status]}
             </Badge>

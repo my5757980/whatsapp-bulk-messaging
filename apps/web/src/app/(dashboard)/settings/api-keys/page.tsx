@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -55,7 +56,7 @@ function ApiKeys() {
       <Card>
         <CardContent className="p-0">
           {keys.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : keys.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(keys.error)}</p>
           ) : !keys.data?.length ? (
@@ -264,7 +265,7 @@ function CreateKeyDialog({ onCreated }: { onCreated: () => void }) {
         {secret ? (
           <div className="grid gap-3">
             <Label htmlFor="new-key-secret">API key</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input id="new-key-secret" readOnly value={secret} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
               <Button
                 type="button"

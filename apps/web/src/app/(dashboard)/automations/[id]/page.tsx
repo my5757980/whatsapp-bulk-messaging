@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton, RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import {
   AUTOMATION_STATUS_LABEL,
@@ -83,7 +84,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
     onError: toastError,
   });
 
-  if (automation.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (automation.isLoading) return <PageSkeleton />;
   if (!automation.data) return <p className="text-sm text-destructive">{errorMessage(automation.error)}</p>;
   const a = automation.data;
 
@@ -94,7 +95,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold">{a.name}</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">{a.name}</h1>
           <span>
             <Badge variant={AUTOMATION_STATUS_VARIANT[a.status]} data-testid="automation-status">
               {AUTOMATION_STATUS_LABEL[a.status]}
@@ -102,7 +103,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
           </span>
           {a.status === 'PAUSED' && a.pausedReason ? <p className="text-sm text-destructive">{PAUSE_TEXT[a.pausedReason]}</p> : null}
         </div>
-        <span className="flex gap-2">
+        <span className="flex flex-wrap gap-2">
           <Can permission="campaigns.launch">
             <Button onClick={() => toggle.mutate(a.status !== 'ON')} disabled={toggle.isPending}>
               {a.status === 'ON' ? 'Switch off' : a.status === 'PAUSED' ? 'Resume' : 'Switch on'}
@@ -158,7 +159,7 @@ function ExistingAutomation({ id, editable }: { id: string; editable: boolean })
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{results.isLoading ? 'Loading…' : 'Nothing has been due yet.'}</p>
+            results.isLoading ? <RowsSkeleton /> : <p className="p-6 text-sm text-muted-foreground">Nothing has been due yet.</p>
           )}
         </CardContent>
       </Card>

@@ -27,7 +27,7 @@ export function InsertGlobalAttribute({ onInsert, disabled }: { onInsert: (attri
       <DropdownMenuContent align="end" className="max-h-72 w-72 overflow-y-auto">
         <DropdownMenuLabel>Global attributes</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {!items.length ? <p className="px-2 py-3 text-sm text-muted-foreground">{globals.isLoading ? 'Loading…' : 'No global attributes yet.'}</p> : null}
+        {!items.length ? <p className="px-2 py-3 text-sm text-muted-foreground">{globals.isLoading ? 'Loading attributes…' : 'No global attributes yet.'}</p> : null}
         {items.map((g) => (
           <DropdownMenuItem key={g.id} onSelect={() => onInsert(g)} disabled={!g.value.trim()} className="flex flex-col items-start gap-0.5">
             <span className="font-mono text-xs">{g.key}</span>

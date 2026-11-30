@@ -32,7 +32,7 @@ function Answers() {
           <Link href={`/forms/${id}`} className="text-sm text-muted-foreground hover:underline">
             ← {form.data?.name ?? 'Form'}
           </Link>
-          <h1 className="text-2xl font-semibold">Answers</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Answers</h1>
           <p className="text-sm text-muted-foreground">{answers.data ? `${answers.data.total} answers` : ' '}</p>
         </div>
         <Can permission="data.export">
@@ -79,7 +79,7 @@ function Answers() {
         </table>
       </div>
       {answers.data && answers.data.total > 50 ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>

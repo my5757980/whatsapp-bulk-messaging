@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type UnansweredQuestion } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -53,7 +54,7 @@ export function UnansweredTab({ agentId }: { agentId: string }) {
         </div>
       </div>
       {questions.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <RowsSkeleton className="p-0" label="Loading questions" />
       ) : questions.error ? (
         <p className="text-sm text-destructive">{errorMessage(questions.error)}</p>
       ) : !questions.data?.length ? (

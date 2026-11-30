@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { toastError } from '@/lib/errors';
 import type { FlowDetail } from '@/lib/flows';
@@ -52,7 +53,7 @@ export function VersionsDrawer({ flowId, prepare, onRestored }: { flowId: string
           <DialogTitle>Versions</DialogTitle>
           <DialogDescription>Published versions and the last 20 autosaves. Restoring copies one into the draft; publish it to make it live.</DialogDescription>
         </DialogHeader>
-        {versions.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {versions.isLoading && <RowsSkeleton rows={3} className="p-0" label="Loading versions" />}
         <ul className="grid max-h-96 gap-1 overflow-y-auto" data-testid="versions">
           {versions.data?.map((version) => (
             <li key={version.id} className="flex items-center justify-between gap-2 border-b py-1 text-sm last:border-b-0">

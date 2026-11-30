@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type KnowledgeList, type KnowledgeSource } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -72,7 +73,7 @@ export function KnowledgeTab({ agentId }: { agentId: string }) {
     onError: toastError,
   });
 
-  if (knowledge.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (knowledge.isLoading) return <RowsSkeleton className="p-0" label="Loading knowledge" />;
   if (knowledge.error || !knowledge.data) return <p className="text-sm text-destructive">{errorMessage(knowledge.error)}</p>;
   const { sources, totalChars, mode, limits } = knowledge.data;
   const count = (kind: KnowledgeSource['kind']) => sources.filter((s) => s.kind === kind).length;

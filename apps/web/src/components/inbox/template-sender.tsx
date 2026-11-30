@@ -89,7 +89,7 @@ export function TemplateSender({ chat, variant = 'default' }: { chat: Conversati
                 setParams({});
               }}
             >
-              <option value="">{templates.isLoading ? 'Loading…' : 'Choose a template'}</option>
+              <option value="">{templates.isLoading ? 'Loading templates…' : 'Choose a template'}</option>
               {templates.data?.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name} ({t.language}, {t.category.toLowerCase()})

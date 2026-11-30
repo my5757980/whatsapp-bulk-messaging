@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type AgentDetail, type AgentStarterSummary, type AgentSummary, type StarterAttributeOffer } from '@/lib/ai';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -54,7 +55,7 @@ function AgentsList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">AI agents</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">AI agents</h1>
           <p className="text-sm text-muted-foreground">
             Assistants that answer customers from your instructions and knowledge, and hand chats to your team when needed.
           </p>
@@ -64,7 +65,7 @@ function AgentsList() {
       <Card>
         <CardContent className="p-0">
           {agents.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : agents.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(agents.error)}</p>
           ) : !agents.data?.length ? (

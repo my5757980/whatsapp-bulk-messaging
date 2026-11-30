@@ -88,7 +88,7 @@ export default function RateCardPage() {
                   <Input aria-label={`Row ${i + 1} country`} className="w-20" value={r.countryCode} disabled={!editable} maxLength={2} onChange={(e) => set(i, { countryCode: e.target.value.toUpperCase() })} />
                 </TableCell>
                 <TableCell>
-                  <Input aria-label={`Row ${i + 1} price`} className="w-32" type="number" min={0} step="0.0001" value={r.priceUsd} disabled={!editable} onChange={(e) => set(i, { priceUsd: e.target.value })} />
+                  <Input aria-label={`Row ${i + 1} price`} className="w-full sm:w-32" type="number" min={0} step="0.0001" value={r.priceUsd} disabled={!editable} onChange={(e) => set(i, { priceUsd: e.target.value })} />
                 </TableCell>
                 <TableCell>
                   <Input aria-label={`Row ${i + 1} effective from`} type="date" value={r.effectiveFrom} disabled={!editable} onChange={(e) => set(i, { effectiveFrom: e.target.value })} />
@@ -112,7 +112,7 @@ export default function RateCardPage() {
           </p>
         ) : null}
         {editable ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setRows((current) => [...current, { category: 'MARKETING', countryCode: '*', priceUsd: '', effectiveFrom: today() }])}>
               Add rate
             </Button>

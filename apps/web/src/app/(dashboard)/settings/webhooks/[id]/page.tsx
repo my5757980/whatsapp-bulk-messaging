@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton, RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -76,7 +77,7 @@ function Endpoint() {
     onError: toastError,
   });
 
-  if (endpoint.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (endpoint.isLoading) return <PageSkeleton />;
   if (endpoint.error || !endpoint.data) return <p className="text-sm text-destructive">{errorMessage(endpoint.error)}</p>;
   const e = endpoint.data;
   const pages = Math.max(1, Math.ceil((deliveries.data?.total ?? 0) / PAGE_SIZE));
@@ -168,7 +169,7 @@ function Endpoint() {
         </CardHeader>
         <CardContent className="p-0">
           {!deliveries.data?.items.length ? (
-            <p className="p-6 text-sm text-muted-foreground">{deliveries.isLoading ? 'Loading…' : 'No deliveries yet.'}</p>
+            deliveries.isLoading ? <RowsSkeleton /> : <p className="p-6 text-sm text-muted-foreground">No deliveries yet.</p>
           ) : (
             <Table>
               <TableHeader>

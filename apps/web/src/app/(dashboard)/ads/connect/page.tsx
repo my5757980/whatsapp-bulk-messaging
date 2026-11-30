@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { adsKeys, money, toMajorUnits, toMinorUnits, type AdsChecks, type AdsConnection, type AdsSession } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -39,10 +40,10 @@ function Connect() {
         <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
           ← Ads
         </Link>
-        <h1 className="text-2xl font-semibold">Ad account connection</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Ad account connection</h1>
         <p className="text-sm text-muted-foreground">One Meta ad account and Facebook page run the platform&apos;s ads. Amounts follow the ad account&apos;s currency and time zone.</p>
       </div>
-      {connection.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {connection.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
       {current && !replacing ? <ConnectionCard connection={current} onReplace={() => setReplacing(true)} /> : null}
       {connection.isSuccess && (!current || replacing) ? (
         can('integrations.manage') ? (
@@ -154,7 +155,7 @@ function ConnectionCard({ connection, onReplace }: { connection: AdsConnection; 
           <form onSubmit={submitCap} className="flex flex-wrap items-end gap-2 border-t pt-4">
             <div className="grid gap-1.5">
               <Label htmlFor="ads-cap">Monthly spending cap ({connection.currency})</Label>
-              <Input id="ads-cap" inputMode="decimal" placeholder="No cap" value={cap} onChange={(e) => setCap(e.target.value)} className="w-40" />
+              <Input id="ads-cap" inputMode="decimal" placeholder="No cap" value={cap} onChange={(e) => setCap(e.target.value)} className="w-full sm:w-40" />
             </div>
             <Button type="submit" variant="outline" disabled={saveCap.isPending}>
               Save cap

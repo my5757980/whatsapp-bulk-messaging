@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type AiSettings, type AiUsage } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -34,17 +35,17 @@ function UsageView() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">AI usage</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">AI usage</h1>
           <p className="text-sm text-muted-foreground">Replies your AI agents sent, what they cost, and the monthly limit. Months follow the company time zone.</p>
         </div>
         <div className="grid gap-1">
           <Label htmlFor="usage-month">Month</Label>
-          <Input id="usage-month" type="month" className="w-44" value={month || usage.data?.month || ''} onChange={(e) => setMonth(e.target.value)} />
+          <Input id="usage-month" type="month" className="w-full sm:w-44" value={month || usage.data?.month || ''} onChange={(e) => setMonth(e.target.value)} />
         </div>
       </div>
 
       {usage.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <RowsSkeleton rows={3} className="p-0" />
       ) : usage.error || !usage.data ? (
         <p className="text-sm text-destructive">{errorMessage(usage.error)}</p>
       ) : (

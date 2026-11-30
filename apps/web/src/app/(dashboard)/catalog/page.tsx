@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { NOT_SENDABLE_LABEL, catalogKeys, type CatalogConnection, type CatalogProduct, type CatalogState, type CommerceNumber } from '@/lib/catalog';
 import { toastError } from '@/lib/errors';
@@ -55,7 +56,7 @@ function Catalog() {
     },
     onError: toastError,
   });
-  if (state.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (state.isLoading) return <PageSkeleton />;
   const data = state.data;
   if (!data) return null;
   const connection = data.connection;
@@ -63,7 +64,7 @@ function Catalog() {
   return (
     <div className="grid max-w-5xl gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Catalog</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Catalog</h1>
         <p className="text-sm text-muted-foreground">The Meta catalog of your WhatsApp Business Accounts: products agents can send, carts and catalog templates.</p>
       </div>
 

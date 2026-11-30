@@ -60,7 +60,7 @@ export function AnalyticsBar({ period, onPeriod, data, loading }: { period: Anal
           <option value="30d">Last 30 days</option>
         </NativeSelect>
       </div>
-      {loading && <span className="text-muted-foreground">Loading…</span>}
+      {loading && <span className="text-muted-foreground">Counting…</span>}
       {data &&
         TOTALS.filter(([key]) => key === 'started' || data.totals[key] > 0).map(([key, label]) => (
           <span key={key}>

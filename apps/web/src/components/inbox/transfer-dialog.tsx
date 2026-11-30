@@ -51,7 +51,7 @@ export function TransferDialog({ chatId, ownerId }: { chatId: string; ownerId: s
         <div className="grid gap-1">
           <Label htmlFor="transfer-member">Member</Label>
           <NativeSelect id="transfer-member" value={userId} onChange={(e) => setUserId(e.target.value)}>
-            <option value="">{members.isLoading ? 'Loading…' : 'Choose a member'}</option>
+            <option value="">{members.isLoading ? 'Loading members…' : 'Choose a member'}</option>
             {members.data
               ?.filter((m) => m.id !== ownerId)
               .map((m) => (

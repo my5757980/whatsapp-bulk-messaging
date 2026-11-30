@@ -31,10 +31,10 @@ function Ads() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-semibold">Ads</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Ads</h1>
           <p className="text-sm text-muted-foreground">Click-to-WhatsApp, lead form and website ads on Facebook, Instagram and WhatsApp Status.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link href="/ads/audiences">Audiences</Link>
           </Button>
