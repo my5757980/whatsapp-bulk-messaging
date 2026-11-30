@@ -67,15 +67,16 @@ test('a page change ends within 400 ms and lets clicks through', async ({ page }
   await page.setViewportSize({ width: 1280, height: 800 });
   await signInAsAdmin(page);
   const menu = page.getByRole('complementary', { name: 'Main menu' });
-  for (const name of ['Campaigns', 'Templates', 'Contacts']) {
+  for (const name of ['Campaigns', 'Templates', 'Contacts', 'Flows']) {
     await menu.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   }
-  await expect.poll(() => page.evaluate(() => (window as unknown as Timed).__pageChanges.length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Timed).__pageChanges.length)).toBeGreaterThanOrEqual(3);
   const changes = await page.evaluate(() => (window as unknown as Timed).__pageChanges);
-  // The typical page change (the median of the three): one late frame on a busy runner is not the design.
+  // The typical page change (the lower median of four): one or two late frames on a busy runner are not the
+  // design, which is a 260 ms animation (DESIGN.md "Motion").
   const sorted = [...changes].sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)]!;
+  const median = sorted[Math.floor((sorted.length - 1) / 2)]!;
   expect(median, `page changes took ${changes.map((ms) => Math.round(ms)).join(', ')} ms`).toBeLessThan(400);
 
   // The transition's overlay never catches a click.

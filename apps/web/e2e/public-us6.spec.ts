@@ -9,8 +9,9 @@ import { csrfHeaders, LINK_BASE, signInAsAdmin } from './growth-helpers';
 // - the website button starts in the new palette, and a chosen colour still wins;
 // - the phone screens show the logo and the tokens, and the offline banner still comes and goes.
 
-const INK_TEXT = 'rgb(16, 23, 31)';
-const LAGOON = 'rgb(0, 125, 101)';
+// The Relay colours (feature 013, DESIGN.md): text #13252b and lagoon #0e6b66.
+const INK_TEXT = 'rgb(19, 37, 43)';
+const LAGOON = 'rgb(14, 107, 102)';
 
 async function expectLinkPage(page: Page, title: string, wording: RegExp): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);

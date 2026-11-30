@@ -20,7 +20,8 @@ follow and are signed by name and date.
 | 1 | d96158f | fail (audit) | skipped | skipped | skipped | new critical advisory for cross-spawn on every branch |
 | 2 | 99b9cbd | fail (types) | skipped | skipped | skipped | image imports had no types in CI (next-env.d.ts is generated) |
 | 3 | 0ad48eb | pass | fail | 74 screens: one axe issue each | **pass** | the account button's name did not start with the visible name (label in name) and its "Account" label clashed with the Account field; "Reply tools" clashed with the Reply box; long template names at 320 px |
-| 4 | (next) | | | | | the account button named by its visible text; no label on the tools row; headings wrap long names |
+| 4 | 8cbe74a | pass | 4 failed, 1 flaky | **88 of 88 pass** | pass | old colours in public-us6; page-change median of two samples (301, 464 ms); phone service worker control |
+| 5 | (next) | | | | | Relay colours in public-us6; four page changes, lower median |
 
 ## 2. Owner's review (on the running app)
 
