@@ -61,7 +61,7 @@ export default function LoginPage() {
 
   if (step !== 'PASSWORD') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted p-4">
+      <main data-pattern="A" className="flex min-h-screen items-center justify-center bg-muted p-4">
         <Card className="w-full max-w-sm">
           {step === 'CODE' ? <CodeStep onSignedIn={signedIn} onExpired={() => setStep('PASSWORD')} /> : <SetupStep onSignedIn={signedIn} onExpired={() => setStep('PASSWORD')} />}
         </Card>
@@ -70,7 +70,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted p-4">
+    <main data-pattern="A" className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>

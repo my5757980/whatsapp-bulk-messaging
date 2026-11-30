@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PageSkeleton } from '@/components/ui/skeleton';
+import { patternFor } from '@/lib/design/patterns';
 import { api } from '@/lib/api-client';
 import { signOutOnThisPhone } from '@/lib/app/sign-out';
 import { SETTINGS_ITEM, visibleGroups } from '@/lib/design/nav';
@@ -62,6 +63,8 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
   const member = `${me.data.name} · ${me.data.role.toLowerCase()}`;
   const paletteGroups = settings ? [...groups, { id: 'settings', label: 'Settings', items: [settings] }] : groups;
   const edge = EDGE_TO_EDGE.some((route) => route.test(pathname));
+  // The screen's layout pattern on its root, from one list (T048).
+  const pattern = patternFor(pathname);
 
   return (
     <>
@@ -96,11 +99,11 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
             </div>
           ) : null}
           {edge ? (
-            <main id="main" className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <main id="main" data-pattern={pattern} className="flex min-h-0 min-w-0 flex-1 flex-col">
               {children}
             </main>
           ) : (
-            <main id="main" className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+            <main id="main" data-pattern={pattern} className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
               <div className="mx-auto w-full min-w-0 max-w-[100rem]">{children}</div>
             </main>
           )}
