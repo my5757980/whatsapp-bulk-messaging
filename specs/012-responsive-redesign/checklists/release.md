@@ -5,15 +5,15 @@ the people-based checks follow and are signed by name and date.
 
 ## 1. Automated gates (CI on the branch pull request)
 
-- [ ] `build-test` green: lint, type-check, unit, contract and integration tests (overview, first steps,
+- [x] `build-test` green: lint, type-check, unit, contract and integration tests (overview, first steps,
   RBAC, OpenAPI).
-- [ ] `e2e-smoke` green: every 001–011 spec with only selector and landing changes (SC-008), and the 012
+- [x] `e2e-smoke` green: every 001–011 spec with only selector and landing changes (SC-008), and the 012
   specs `responsive-us1-*`, `identity-us2`, `motion-us3`, `empty-us4`, `home-us5`, `public-us6`.
-- [ ] `screens` project: every route in `e2e/screens-inventory.ts` marked `ready: true`, and no overflow,
+- [x] `screens` project: every route in `e2e/screens-inventory.ts` marked `ready: true`, and no overflow,
   touch-size, axe, reduced-motion or pattern failure at any of the 11 widths (SC-001–SC-004).
-- [ ] `web-perf` green: each route's first-load JS within +25 KB of `main`; LCP ≤ 2.5 s, INP ≤ 200 ms and
+- [x] `web-perf` green: each route's first-load JS within +25 KB of `main`; LCP ≤ 2.5 s, INP ≤ 200 ms and
   CLS < 0.1 on the throttled phone for sign-in, home, campaigns, live chat and the phone app (SC-005).
-- [ ] Secret scan and Docker images green.
+- [x] Secret scan and Docker images green.
 
 **CI rounds**: record each round's commit and result here until all gates are green in one run.
 
@@ -26,6 +26,7 @@ the people-based checks follow and are signed by name and date.
 | 5 | d0c4af2 | pass | pass | 16 screens reported | pass | first screen fixes: touch sizes, names, scroll boxes, 320 px pages |
 | 6 | bdba359 | pass | pass (3 flaky) | 16 screens reported | pass | the motion checks time the motion itself |
 | 7 | 5b072b7 | pass | fail (screens only) | strict: 87 of 88 pass | pass | every screen `ready`; left: the carousel cards on `/templates/samples` took no keyboard focus |
+| 8 | 989f723 | pass | pass (no flaky spec) | strict: 88 of 88 pass | pass | **every gate green in one run** (2026-11-30) |
 
 **web-perf results (T088, SC-005, FR-034), run of 0b931ed:**
 

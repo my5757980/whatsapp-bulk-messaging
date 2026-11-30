@@ -300,7 +300,7 @@ Each task also makes its inventory rows pass `screens.spec.ts`.
 - [X] T047 [P] [US1] Reports and API messages:
   - `reports/page.tsx`: tab strips scroll sideways inside themselves, and charts and tables resize;
   - `api-messages/page.tsx`.
-- [ ] T048 [US1] Mark every page root with `data-pattern` from the inventory. Run `screens.spec.ts`
+- [X] T048 [US1] Mark every page root with `data-pattern` from the inventory. Run `screens.spec.ts`
   in CI and fix the leftovers until 100% of inventory routes pass at the 11 widths (SC-001,
   SC-002).
 
@@ -555,7 +555,7 @@ screen check.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T087 Run the full `screens` project (`apps/web/e2e/screens.spec.ts`) in CI and fix every remaining overflow, touch, axe or
+- [X] T087 Run the full `screens` project (`apps/web/e2e/screens.spec.ts`) in CI and fix every remaining overflow, touch, axe or
   pattern failure (SC-001–SC-003).
 - [X] T088 [P] Make the `web-perf` job (`.github/workflows/ci.yml`, `tools/perf/`) pass and record its results (SC-005, FR-034):
   - each route's first-load JS within +25 KB, and the home page within its own budget;
