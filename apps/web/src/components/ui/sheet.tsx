@@ -15,9 +15,9 @@ export const SheetClose = DialogPrimitive.Close;
 
 const SIDE_CLASS = {
   bottom:
-    'inset-x-0 bottom-0 mx-auto max-h-[90dvh] w-full max-w-md rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] data-[state=open]:animate-rise',
-  left: 'inset-y-0 left-0 h-dvh w-[min(20rem,85vw)] rounded-r-2xl data-[state=open]:animate-[rise_var(--dur-base)_var(--ease-soft)_both]',
-  right: 'inset-y-0 right-0 h-dvh w-[min(26rem,92vw)] rounded-l-2xl data-[state=open]:animate-[rise_var(--dur-base)_var(--ease-soft)_both]',
+    'inset-x-0 bottom-0 mx-auto max-h-[90dvh] w-full max-w-md rounded-t-2xl pb-[max(1rem,env(safe-area-inset-bottom))] data-[state=open]:animate-sheet-up data-[state=closed]:animate-sheet-down',
+  left: 'inset-y-0 left-0 h-dvh w-[min(20rem,85vw)] rounded-r-2xl data-[state=open]:animate-sheet-in-left data-[state=closed]:animate-sheet-out-left',
+  right: 'inset-y-0 right-0 h-dvh w-[min(26rem,92vw)] rounded-l-2xl data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out',
 } as const;
 
 export function SheetContent({
@@ -29,7 +29,7 @@ export function SheetContent({
 }: ComponentProps<typeof DialogPrimitive.Content> & { title: string; side?: keyof typeof SIDE_CLASS }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] data-[state=open]:animate-scrim-in data-[state=closed]:animate-scrim-out" />
       <DialogPrimitive.Content
         className={cn('fixed z-50 grid content-start gap-3 overflow-y-auto border bg-card p-4 text-card-foreground shadow-overlay', SIDE_CLASS[side], className)}
         aria-describedby={undefined}

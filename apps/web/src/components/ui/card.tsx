@@ -1,17 +1,18 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-// Feature 012: cards are the main surface: white on the light background, a soft shadow, large corners.
+// Feature 013 (DESIGN.md "Shape and depth"): panels are white on the mist-tinted background, on a hairline
+// with a breath of shadow and the panel radius; only floating layers cast a real shadow.
 export function Card({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('rounded-lg border bg-card text-card-foreground shadow-soft', className)} {...props} />;
+  return <div className={cn('rounded-xl border bg-card text-card-foreground shadow-soft', className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-1.5 p-4 sm:p-5', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-1 p-4 sm:p-5', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
-  return <h3 className={cn('font-display text-lg font-semibold leading-tight tracking-tight', className)} {...props} />;
+  return <h3 className={cn('font-display text-h3 font-semibold tracking-tight', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<'p'>) {

@@ -10,7 +10,7 @@ import { dayLabel, TREND_SERIES, type TrendDay } from '@/lib/overview';
 // the start, so nothing moves when it arrives (CLS).
 const TrendCanvas = dynamic(() => import('./trend-chart'), { ssr: false, loading: () => <Skeleton className="h-full w-full rounded-lg" /> });
 
-const SWATCH: Record<(typeof TREND_SERIES)[number]['key'], string> = { sent: 'bg-chart-1', read: 'bg-chart-3' };
+const SWATCH: Record<(typeof TREND_SERIES)[number]['key'], string> = { sent: 'h-0.5 rounded-full bg-chart-1', read: 'border-t-2 border-dashed border-chart-2' };
 
 /**
  * Messages per day on the home page (feature 012, T070, US5): the legend with the last day's values, the
@@ -29,7 +29,7 @@ export function Trend({ days }: { days: TrendDay[] }) {
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Lines">
           {TREND_SERIES.map((series) => (
             <li key={series.key} className="flex items-center gap-2">
-              <span aria-hidden className={`h-0.5 w-4 rounded-full ${SWATCH[series.key]}`} />
+              <span aria-hidden className={`w-4 ${SWATCH[series.key]}`} />
               {series.label}
               <span className="text-muted-foreground tabular-nums">{formatNumber(last[series.key])} on the last day</span>
             </li>

@@ -89,9 +89,21 @@ const PAIRS: Array<[string, string, number]> = [
   ['input', 'background', UI],
   ['ring', 'card', UI],
   ['ring', 'background', UI],
+  // Feature 013 (Relay, DESIGN.md): mist surfaces, marigold for anything waiting on a person, read-receipt
+  // blue, and the menu's active marker and muted labels on the ink frame.
+  ['mist-foreground', 'mist', TEXT],
+  ['foreground', 'mist', TEXT],
+  ['muted-foreground', 'mist', TEXT],
+  ['marigold-foreground', 'marigold', TEXT],
+  ['marigold-soft-foreground', 'marigold-soft', TEXT],
+  ['read-foreground', 'read', TEXT],
+  ['read', 'card', TEXT],
+  ['read-soft-foreground', 'read-soft', TEXT],
+  ['ink-muted', 'ink-hover', TEXT],
+  ['primary-bright', 'ink', UI],
 ];
 
-describe('Lagoon & Ink contrast (WCAG 2.2 AA)', () => {
+describe('Relay contrast (WCAG 2.2 AA)', () => {
   const values = tokens();
 
   it('reads every token the pairs use from globals.css', () => {

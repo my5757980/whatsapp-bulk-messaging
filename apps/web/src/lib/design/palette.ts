@@ -1,20 +1,20 @@
-// Feature 012 (research R1): the Lagoon & Ink colours as hex, for places that cannot read CSS variables
+// Feature 012 (research R1), Relay colours since 013 (DESIGN.md): the token colours as hex, for places that cannot read CSS variables
 // (the web app manifest, generated icons, the API's link pages). They mirror the OKLCH tokens in
 // app/globals.css; tests/design-palette.test.ts keeps both in step. Components use the tokens, never these.
 
 export const PALETTE = {
-  ink: '#0f1b2b',
-  inkForeground: '#edf2f9',
-  background: '#f8fafd',
+  ink: '#0f2229',
+  inkForeground: '#e8f0ed',
+  background: '#f4f7f6',
   card: '#ffffff',
-  foreground: '#10171f',
-  mutedForeground: '#5c646f',
-  border: '#dee2e7',
-  primary: '#007d65',
-  primaryBright: '#27b892',
-  primarySoft: '#dff9ef',
-  coral: '#f07456',
-  ai: '#6554cd',
+  foreground: '#13252b',
+  mutedForeground: '#53646a',
+  border: '#dce5e2',
+  primary: '#0e6b66',
+  primaryBright: '#62d4be',
+  primarySoft: '#dcefea',
+  coral: '#e7795d',
+  ai: '#5e4bc9',
 } as const;
 
 /** The CSS token each colour mirrors. */

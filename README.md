@@ -649,6 +649,11 @@ Feature 012 ([spec](specs/012-responsive-redesign/spec.md), [plan](specs/012-res
 [quickstart](specs/012-responsive-redesign/quickstart.md)). Every screen works from 320 px phones to
 2560 px monitors, in one identity of our own.
 
+Since feature 013 ([spec](specs/013-premium-experience/spec.md)) the look is **Relay**, documented in
+[DESIGN.md](DESIGN.md): lagoon, mist, marigold and read-receipt blue; Atkinson Hyperlegible Next with
+Bricolage Grotesque; the message journey band on the home page; layered-paper art on sign-in; GSAP (loaded
+on demand) for the few orchestrated moments. The notes below describe the 012 foundation it builds on.
+
 - **Identity (Lagoon & Ink):** colour, type, radius, shadow and motion tokens on Tailwind 4 `@theme` in
   `apps/web/src/app/globals.css`; Inter and Plus Jakarta Sans served from the app; the logo mark next to
   the company's name (`APP_NAME`). Components use the tokens only (`tests/design-tokens-only.test.ts`);

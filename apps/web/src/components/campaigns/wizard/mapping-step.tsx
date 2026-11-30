@@ -167,7 +167,7 @@ export function MappingStep({ campaign, onBack, onDone }: { campaign: CampaignDe
   return (
     <div className="grid max-w-3xl gap-6">
       <div className="rounded-md border bg-muted/40 p-4 text-sm">
-        <div className="mb-1 text-xs font-medium uppercase text-muted-foreground">Template text</div>
+        <div className="mb-1 text-xs font-medium text-muted-foreground">Template text</div>
         <p className="whitespace-pre-wrap">{body}</p>
       </div>
       {!variables.length ? <p className="text-sm text-muted-foreground">This template has no variables. Continue to review.</p> : null}

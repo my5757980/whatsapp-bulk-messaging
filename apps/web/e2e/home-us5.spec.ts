@@ -6,7 +6,7 @@ import { signInAsAdmin } from './growth-helpers';
 // T065 (feature 012, US5, SC-009): the home page.
 // - admin, manager and agent see only the sections of their role;
 // - the cards show the same numbers as the campaigns, live chat and payments pages for the range;
-// - at 390 px the cards stack and the chart fits;
+// - at 390 px the ledger has two columns and the journey band and the chart fit (feature 013, T021);
 // - the period switch changes the numbers.
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
@@ -52,19 +52,25 @@ test('the admin home page: every section, numbers that match the detail pages, a
   await expect(page.getByRole('img', { name: /Messages sent and read per day/ })).toBeVisible();
 });
 
-test('at 390 px the cards stack and the chart fits the screen', async ({ page }) => {
+test('at 390 px the ledger has two columns, and the band and the chart fit the screen', async ({ page }) => {
   await signInAsAdmin(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const cards = page.getByTestId('overview-cards').getByRole('link');
-  await expect(cards.first()).toBeVisible();
+  const entries = page.getByTestId('overview-ledger').getByRole('link');
+  await expect(entries.first()).toBeVisible();
+  const count = await entries.count();
   const lefts = new Set<number>();
-  for (let i = 0; i < (await cards.count()); i++) {
-    const box = await cards.nth(i).boundingBox();
+  for (let i = 0; i < count; i++) {
+    const box = await entries.nth(i).boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(391);
+    expect(box!.height, 'a touch target').toBeGreaterThanOrEqual(44);
     lefts.add(Math.round(box!.x));
   }
-  expect(lefts.size, 'one column of cards').toBe(1);
+  expect(lefts.size, 'two columns of numbers').toBe(Math.min(2, count));
+  for (const stage of await page.getByTestId('journey-band').getByRole('link').all()) {
+    const box = await stage.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(391);
+  }
   const chart = page.getByRole('img', { name: /Messages sent and read per day/ });
   await chart.scrollIntoViewIfNeeded();
   const box = await chart.boundingBox();

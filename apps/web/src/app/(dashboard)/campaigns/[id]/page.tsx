@@ -19,6 +19,7 @@ import { PageSkeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
 import { KeyMoment } from '@/components/ui/key-moment';
+import campaignSentArt from '@/assets/art/campaign-sent.webp';
 import { LiveHighlight } from '@/components/motion/live-highlight';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -141,7 +142,7 @@ export default function CampaignDetailPage() {
         </div>
       </PageHeader>
 
-      <KeyMoment kind="campaign-sent" matches={(moment) => moment.id === c.id} art="campaign-sent" title="Your campaign is on its way">
+      <KeyMoment kind="campaign-sent" matches={(moment) => moment.id === c.id} art="campaign-sent" photo={campaignSentArt} title="Your campaign is on its way">
         {c.state === 'SCHEDULED' ? 'It goes out at the time you chose; this page follows it from there.' : 'Messages are going out now; the numbers below follow them as customers receive, read and reply.'}
       </KeyMoment>
       <PausedBanner campaign={c} />

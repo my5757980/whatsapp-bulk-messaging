@@ -20,7 +20,8 @@ export function MobileDrawer({
   pathname,
   unread,
   canChat,
-  member,
+  name,
+  role,
   onSignOut,
 }: {
   appName: string;
@@ -29,13 +30,14 @@ export function MobileDrawer({
   pathname: string;
   unread: number;
   canChat: boolean;
-  member: string;
+  name: string;
+  role: string;
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const all = settings ? [...groups, { id: 'settings', label: 'Settings', items: [settings] }] : groups;
-  const linkClass = 'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors hover:bg-accent';
+  const linkClass = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-(--dur-fast) hover:bg-mist';
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -48,7 +50,7 @@ export function MobileDrawer({
         <nav aria-label="Sections" className="grid gap-3">
           {all.map((group) => (
             <div key={group.id}>
-              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</p>
+              <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{group.label}</p>
               <ul className="grid gap-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
@@ -73,7 +75,10 @@ export function MobileDrawer({
           ))}
         </nav>
         <div className="grid gap-0.5 border-t pt-3">
-          <p className="px-3 pb-1 text-xs text-muted-foreground">{member}</p>
+          <p className="grid px-3 pb-1">
+            <span className="truncate text-sm font-semibold">{name}</span>
+            <span className="text-xs text-muted-foreground">{role.charAt(0) + role.slice(1).toLowerCase()}</span>
+          </p>
           {canChat && (
             <Link href="/account/notifications" onClick={close} className={linkClass}>
               <BellRing className="h-[18px] w-[18px]" aria-hidden />

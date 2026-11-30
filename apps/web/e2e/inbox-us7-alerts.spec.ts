@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
-import { expectLanded } from './growth-helpers';
+import { expectLanded, openAccountMenu } from './growth-helpers';
 
 // T085: quickstart US7 row - the sound setting persists, and a registered browser appears in the
 // device list and can be paused, resumed and removed. Sending the push itself is covered by the
@@ -25,7 +25,9 @@ test('US7: sound setting and alert devices', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expectLanded(page);
 
-  await page.getByRole('link', { name: 'Alerts' }).click();
+  // Feature 013: the alert settings sit in the account menu of the top bar.
+  await openAccountMenu(page);
+  await page.getByRole('menuitem', { name: 'Alerts' }).click();
   await expect(page).toHaveURL(/\/account\/notifications/);
   const sound = page.getByLabel('Play a sound for new customer messages');
   await expect(sound).toBeEnabled();

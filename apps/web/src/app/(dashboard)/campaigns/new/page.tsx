@@ -88,7 +88,7 @@ function MessagePreview({ templateId }: { templateId: string | null }) {
         <span className="truncate text-xs font-normal text-muted-foreground">{template?.name ?? 'No template yet'}</span>
       </button>
       <div className={cn('mt-3 rounded-xl border bg-card p-4 shadow-soft xl:mt-0 xl:block', open ? 'block' : 'hidden')}>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
+        <p className="mb-3 text-xs font-semibold text-muted-foreground">Preview</p>
         {template ? (
           <TemplatePreview draft={componentsToDraft(template.components)} />
         ) : (
