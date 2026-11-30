@@ -116,7 +116,7 @@ function Wizard() {
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/settings/numbers" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← WhatsApp numbers
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Connect a number with checks</h1>

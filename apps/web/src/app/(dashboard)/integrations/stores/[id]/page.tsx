@@ -73,7 +73,7 @@ function StoreView() {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <Link href="/integrations/stores" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href="/integrations/stores" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Stores
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -514,7 +514,7 @@ function OrdersCard({ storeId }: { storeId: string }) {
                   <TableCell className="font-medium">{o.orderNumber}</TableCell>
                   <TableCell className="text-sm">
                     {o.contact ? (
-                      <Link href={`/contacts/${o.contact.id}`} className="hover:underline">
+                      <Link href={`/contacts/${o.contact.id}`} className="hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {o.contact.name ?? o.contact.phone}
                       </Link>
                     ) : (

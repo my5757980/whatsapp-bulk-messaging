@@ -252,6 +252,15 @@
     background: var(--primary-soft);
     color: var(--primary-soft-foreground);
   }
+
+  /*
+   * A grid without its own columns is one column that may shrink to its container (FR-001). The grid's
+   * implicit column is `auto`, sized to its longest word, nowrap text or select, and that widened whole
+   * pages on 320 px phones. Zero specificity in the base layer: any grid-cols-* utility still wins.
+   */
+  :where(.grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Skip to the main content (WCAG 2.4.1). */
@@ -279,6 +288,20 @@
 @media (max-width: 1023.98px) {
   label:has(input:is([type='checkbox'], [type='radio'])) {
     min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .react-flow .react-flow__controls-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .react-flow .react-flow__attribution a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
   }
 }
 

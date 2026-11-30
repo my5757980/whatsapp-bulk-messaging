@@ -145,7 +145,7 @@ function Designer() {
     if (!script.data) return null;
     const config = { hidden: false, version: 'preview', look: form.look, brandName: form.brandName || 'Your business', brandImageUrl: null, greeting: form.greeting, startUrl: 'about:blank', rules: [] };
     // tokens-ok: a stand-in for the customer's own website, inside the preview frame.
-    return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#71717a">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+    return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#52525b">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   }, [script.data, form.look, form.brandName, form.greeting]);
 
   if (!isNew && widget.isLoading) return <PageSkeleton />;
@@ -156,7 +156,7 @@ function Designer() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/website-button" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href="/website-button" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Website chat button
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New website button' : w?.name}</h1>

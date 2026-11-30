@@ -38,7 +38,7 @@ function RetryRoundsList() {
   return (
     <div data-pattern="L" className="grid max-w-5xl gap-6">
       <div>
-        <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Campaigns
         </Link>
         <h1 className="text-2xl font-semibold">Retry rounds</h1>

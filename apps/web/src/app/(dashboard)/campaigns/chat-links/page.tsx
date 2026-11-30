@@ -47,7 +47,7 @@ function ChatLinkList() {
     <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href="/campaigns" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Campaigns
           </Link>
           <h2 className="text-lg font-semibold">Chat links</h2>

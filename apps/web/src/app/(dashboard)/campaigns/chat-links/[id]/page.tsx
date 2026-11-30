@@ -45,7 +45,7 @@ function ChatLinkView() {
   return (
     <div data-pattern="D" className="grid gap-6">
       <div>
-        <Link href="/campaigns/chat-links" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/campaigns/chat-links" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Chat links
         </Link>
         <h2 className="flex items-center gap-2 text-lg font-semibold">

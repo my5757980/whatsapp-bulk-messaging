@@ -44,7 +44,7 @@ function LeadForm() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads/lead-forms" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/ads/lead-forms" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Lead forms
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">{f.name}</h1>

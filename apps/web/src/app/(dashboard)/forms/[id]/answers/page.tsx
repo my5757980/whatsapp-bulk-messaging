@@ -30,7 +30,7 @@ function Answers() {
     <div className="grid max-w-6xl gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href={`/forms/${id}`} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href={`/forms/${id}`} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← {form.data?.name ?? 'Form'}
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">Answers</h1>

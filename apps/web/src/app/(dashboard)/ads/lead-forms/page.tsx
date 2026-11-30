@@ -43,7 +43,7 @@ function LeadForms() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Ads
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Lead forms</h1>
@@ -67,7 +67,7 @@ function LeadForms() {
             {forms.data.map((f) => (
               <TableRow key={f.id}>
                 <TableCell>
-                  <Link href={`/ads/lead-forms/${f.id}`} className="font-medium hover:underline">
+                  <Link href={`/ads/lead-forms/${f.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                     {f.name}
                   </Link>
                 </TableCell>

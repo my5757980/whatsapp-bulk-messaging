@@ -184,13 +184,16 @@ for (const screen of SCREENS) {
     }
     if ((await page.locator('body').innerText()).includes('Loading…')) problems.push('shows "Loading…"');
 
+    // Every finding goes to the run's summary (GitHub shows only the first 10 failures of a step).
+    if (problems.length > 0 || shell.length > 0) {
+      appendFileSync(PROBLEMS, `${JSON.stringify({ path: screen.path, area: screen.area, pattern: screen.pattern, problems: [...shell, ...problems] })}\n`);
+    }
+    await context.close();
     expect(shell, 'the menu and top bar fit at every width').toEqual([]);
     if (screen.ready) {
       expect(problems).toEqual([]);
     } else if (problems.length > 0) {
       test.info().annotations.push({ type: 'not redesigned yet', description: `${problems.length} problems: ${problems.slice(0, 8).join(' | ')}` });
-      appendFileSync(PROBLEMS, `${JSON.stringify({ path: screen.path, area: screen.area, pattern: screen.pattern, problems })}\n`);
     }
-    await context.close();
   });
 }

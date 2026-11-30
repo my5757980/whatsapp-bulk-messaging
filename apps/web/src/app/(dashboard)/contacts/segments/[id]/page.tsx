@@ -112,7 +112,7 @@ function SegmentEditor() {
   return (
     <div data-pattern="P" className="grid gap-6">
       <div>
-        <Link href="/contacts/segments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/contacts/segments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Segments
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New segment' : segment.data?.name}</h1>

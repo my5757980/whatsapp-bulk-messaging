@@ -135,7 +135,7 @@ function SettingsForm() {
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <Link href="/payments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/payments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Payments
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Payment settings</h1>

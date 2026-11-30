@@ -27,7 +27,7 @@ function NewAd() {
   return (
     <div className="grid gap-4">
       <div>
-        <Link href={id ? `/ads/${id}` : '/ads'} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href={id ? `/ads/${id}` : '/ads'} className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← {id ? 'Campaign' : 'Ads'}
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">{id ? 'Edit draft' : 'New ad'}</h1>

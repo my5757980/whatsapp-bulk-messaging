@@ -53,7 +53,7 @@ function Audiences() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Ads
         </Link>
         <h1 className="font-display text-h1 font-semibold tracking-tight">Audiences</h1>

@@ -78,7 +78,7 @@ function ApiCampaignView() {
     <div data-pattern="D" className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <Link href="/campaigns/api" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href="/campaigns/api" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← API campaigns
           </Link>
           <div className="flex flex-wrap items-center gap-2">

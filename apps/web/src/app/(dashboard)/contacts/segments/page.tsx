@@ -42,7 +42,7 @@ function SegmentList() {
     <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/contacts" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 items-center lg:min-h-0">
+          <Link href="/contacts" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Contacts
           </Link>
           <h1 className="font-display text-h1 font-semibold tracking-tight">Segments</h1>
