@@ -114,7 +114,8 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
               )}
               {canClose && online && (
                 <div className="grid [&_button]:min-h-11 [&_button]:w-full">
-                  <TransferDialog chatId={chat.id} ownerId={chat.intervenedBy?.id ?? null} />
+                  {/* Like taking or closing the chat, a transfer closes the actions sheet. */}
+                  <TransferDialog chatId={chat.id} ownerId={chat.intervenedBy?.id ?? null} onDone={() => setMenuOpen(false)} />
                 </div>
               )}
               {canClose && (

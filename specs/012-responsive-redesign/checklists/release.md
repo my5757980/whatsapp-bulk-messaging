@@ -21,7 +21,11 @@ the people-based checks follow and are signed by name and date.
 |---|---|---|---|---|---|---|
 | 1 | 2f2a768 | pass | 1 flaky (service worker) | did not run | fail | `/` +40.2 KB, home CLS 0.473 |
 | 2 | cc12c26 | pass | — | — | fail | `/` +27.9 KB (motion library gone, trend drawn later); CLS 0.000 |
-| 3 | 0b931ed | pass | — | — | **pass** | `@wbm/shared` free of side effects; no zod on the home page |
+| 3 | df5a40e | pass | pass (2 flaky) | 87 screens reported | **pass** | `@wbm/shared` free of side effects; one e2e retry in CI |
+| 4 | 0b931ed | pass | fail (page-change timing) | 87 screens reported | pass | no zod on the home page |
+| 5 | d0c4af2 | pass | pass | 16 screens reported | pass | first screen fixes: touch sizes, names, scroll boxes, 320 px pages |
+| 6 | bdba359 | pass | pass (3 flaky) | 16 screens reported | pass | the motion checks time the motion itself |
+| 7 | 5b072b7 | pass | fail (screens only) | strict: 87 of 88 pass | pass | every screen `ready`; left: the carousel cards on `/templates/samples` took no keyboard focus |
 
 **web-perf results (T088, SC-005, FR-034), run of 0b931ed:**
 

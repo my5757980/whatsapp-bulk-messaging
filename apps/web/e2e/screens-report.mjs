@@ -11,10 +11,16 @@ if (!existsSync(FILE)) {
   process.exit(0);
 }
 
-const rows = readFileSync(FILE, 'utf8')
-  .split('\n')
-  .filter(Boolean)
-  .map((line) => JSON.parse(line));
+// One row per screen: a retried screen appends its findings again, and the last attempt counts.
+const rows = [
+  ...new Map(
+    readFileSync(FILE, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line))
+      .map((row) => [row.path, row]),
+  ).values(),
+];
 const byArea = new Map();
 for (const row of rows) byArea.set(row.area, [...(byArea.get(row.area) ?? []), row]);
 const areas = [...byArea.keys()].sort();

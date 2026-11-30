@@ -38,7 +38,14 @@ function CarouselPreview({ draft }: { draft: TemplateDraft }) {
   return (
     <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-wa-wallpaper p-3 shadow-lg" aria-label="Message preview">
       <div className="rounded-lg bg-wa-bubble p-2 text-sm shadow-sm">{fillSamples(draft.body.text || 'Your message text', draft.body.examples ?? [])}</div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [contain:inline-size]" data-testid="carousel-preview">
+      {/* The cards scroll sideways, so the row takes the keyboard focus too (arrow keys scroll it). */}
+      <div
+        role="group"
+        aria-label="Carousel cards"
+        tabIndex={0}
+        className="mt-2 flex gap-2 overflow-x-auto rounded-lg pb-1 [contain:inline-size] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="carousel-preview"
+      >
         {(draft.cards ?? []).map((card, i) => {
           const Icon = card.mediaFormat === 'VIDEO' ? Video : ImageIcon;
           return (
