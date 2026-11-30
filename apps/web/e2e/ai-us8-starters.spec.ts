@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // 004 T093: quickstart US8 row - an agent from the "Lead qualification" starter: create the attributes
 // it offers, see publishing refused while example answers are marked "replace me", replace or remove
@@ -19,7 +20,7 @@ test('AI US8: an agent from the Lead qualification starter publishes once its ex
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   // Which of its attributes exist decides whether the dialog offers to create them (a re-run has them).
   const starters = (await (await page.request.get('/api/ai-agent-starters')).json()) as StarterSummary[];
   const lead = starters.find((s) => s.key === 'lead_qualification')!;

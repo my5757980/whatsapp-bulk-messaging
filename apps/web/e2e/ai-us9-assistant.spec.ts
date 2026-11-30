@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T099: quickstart US9 row - the assistant drafts a template (a fake model tool call) that opens
 // in the template editor unsubmitted, then prepares a campaign send that runs only after Confirm.
@@ -21,7 +22,7 @@ test('AI US9: the assistant drafts a template and sends a campaign only after th
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
 
   // A number, the synced templates, and a draft campaign with two uploaded recipients.

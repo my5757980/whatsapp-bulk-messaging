@@ -1,6 +1,7 @@
 import type { Permission } from '@wbm/shared';
 import {
   Bot,
+  House,
   CalendarClock,
   ChartColumn,
   ClipboardList,
@@ -29,7 +30,8 @@ import {
 export interface NavItem {
   href: string;
   label: string;
-  permission: Permission;
+  /** Shown to everyone when left out (the home page). */
+  permission?: Permission;
   icon: LucideIcon;
   /** Other path prefixes that belong to this item. */
   match?: string[];
@@ -42,6 +44,8 @@ export interface NavGroup {
 }
 
 export const NAV_GROUPS: NavGroup[] = [
+  // Feature 012 (T071): the home page, for every member.
+  { id: 'home', label: 'Overview', items: [{ href: '/', label: 'Home', icon: House }] },
   {
     id: 'conversations',
     label: 'Conversations',
@@ -101,7 +105,7 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** Kept at the bottom of the menu. */
-export const SETTINGS_ITEM: NavItem = {
+export const SETTINGS_ITEM: NavItem & { permission: Permission } = {
   href: '/settings/numbers',
   label: 'Settings',
   permission: 'settings.view',
@@ -111,7 +115,7 @@ export const SETTINGS_ITEM: NavItem = {
 
 /** The groups with only the items `can` allows; empty groups left out. */
 export function visibleGroups(can: (permission: Permission) => boolean): NavGroup[] {
-  return NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => can(item.permission)) })).filter((group) => group.items.length > 0);
+  return NAV_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || can(item.permission)) })).filter((group) => group.items.length > 0);
 }
 
 /** Whether `pathname` is inside this item: its first path segment, or one of its extra prefixes. */

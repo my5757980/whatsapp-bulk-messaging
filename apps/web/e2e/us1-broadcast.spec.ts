@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T083: quickstart US1 row against the full local stack with tools/mock-meta.
 // Requires a seeded admin (see quickstart.md); override with E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD.
@@ -15,7 +16,7 @@ test('US1: connect, sync, upload, map, send and see 9 delivered/read + 1 failed'
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   // Connect the mock number (mock-meta accepts the token "mock-token").
   await page.goto('/settings/numbers');

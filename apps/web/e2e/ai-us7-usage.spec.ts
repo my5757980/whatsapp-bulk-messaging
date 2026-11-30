@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T087: quickstart US7 row - with two AI replies left this month (set on the AI usage page),
 // three questions get two answers; the third goes to Waiting for agent with the limit note, the
@@ -43,7 +44,7 @@ test('AI US7: the monthly limit stops the agent, hands the chat over and alerts 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   const number = await page.request.post('/api/numbers', { headers, data: { label: `AI US7 ${suffix}`, wabaId: `MOCK_WABA_AI7${suffix}`, phoneNumberId, accessToken: 'mock-token' } });
   expect(number.status()).toBe(201);

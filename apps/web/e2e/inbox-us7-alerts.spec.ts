@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T085: quickstart US7 row - the sound setting persists, and a registered browser appears in the
 // device list and can be paused, resumed and removed. Sending the push itself is covered by the
@@ -22,7 +23,7 @@ test('US7: sound setting and alert devices', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   await page.getByRole('link', { name: 'Alerts' }).click();
   await expect(page).toHaveURL(/\/account\/notifications/);

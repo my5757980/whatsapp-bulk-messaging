@@ -40,6 +40,8 @@ export const AXE_WIDTHS = [390, 1280] as const;
 export const SHOT_WIDTHS = [390, 1280, 1920] as const;
 
 export const SCREENS: Screen[] = [
+  // Home (US5)
+  { path: '/', pattern: 'H', area: 'home', ready: false },
   // Sign-in and team
   { path: '/login', pattern: 'A', area: 'auth', ready: false, signedOut: true },
   { path: '/invite/[token]', pattern: 'A', area: 'auth', ready: false, special: 'invite', signedOut: true },

@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T080: quickstart US6 row - a Hand to AI agent step added in the flow editor passes the chat to
 // an agent (one that is not the number's agent), which answers the customer's next message.
@@ -39,7 +40,7 @@ test('AI US6: a Hand to AI agent step passes the chat to an agent, which answers
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect((await page.request.post('/api/numbers', { headers, data: { label: `AI US6 ${suffix}`, wabaId: `MOCK_WABA_AI6${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status()).toBe(201);
 

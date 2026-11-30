@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T146: quickstart US4 row - schedule 1,000 recipients ~2 minutes ahead, pause at ~30%, resume,
 // and check that mock-meta recorded exactly 1,000 unique sends.
@@ -20,7 +21,7 @@ test('US4: a scheduled 1,000-recipient campaign starts on time and never double-
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
 
   // Setup through the API: number (fast send rate), templates, draft, 1,000-row upload, mapping.

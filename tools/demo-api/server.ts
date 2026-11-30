@@ -10,7 +10,7 @@
  * Run: npm run demo:api
  */
 import { createServer, type ServerResponse } from 'node:http';
-import { ALL_PERMISSIONS, type Permission, type Role } from '@wbm/shared';
+import { ALL_PERMISSIONS, type FirstSteps, type Overview, type Permission, type Role } from '@wbm/shared';
 import type {
   ChatItem,
   ChatItemPage,
@@ -309,11 +309,8 @@ function appSummary(range: AppSummary['range']): AppSummary {
   };
 }
 
-/**
- * GET /overview and /overview/first-steps (contracts/overview-api.openapi.yaml). The web types for these
- * arrive with the home page (US5); until then the shape follows the contract here.
- */
-function overview(range: 'today' | '7d' | '30d') {
+/** GET /overview and /overview/first-steps (contracts/overview-api.openapi.yaml), typed with the shared types. */
+function overview(range: Overview['range']): Overview {
   const days = range === 'today' ? 1 : range === '7d' ? 7 : 30;
   const list = Array.from({ length: days }, (_, i) => ({
     day: new Date(now - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10),
@@ -332,13 +329,13 @@ function overview(range: 'today' | '7d' | '30d') {
     chats: { open: counts.ACTIVE, waiting: counts.REQUESTING, taken: counts.INTERVENED },
     campaigns: { running: 1, scheduled: 1, totals },
     drips: { active: 2, enrolled: 84 * days, finished: 33 * days },
-    ads: { active: 1, chats: 41 * days, spendMinor: 12_500 * days, currency: 'AED' },
+    ads: { active: 1, chats: 41 * days, spendMinor: null, currency: 'AED' },
     ai: { conversations: 60 * days, replies: 210 * days, handedOver: 7 * days },
     payments: { paidCount: 9 * days, paidMinor: 145_000 * days, currency: 'AED' },
     numbers: [{ id: number.id, label: number.label, tier: number.messagingLimitTier, quality: number.qualityRating }],
   };
 }
-const firstSteps = {
+const firstSteps: FirstSteps = {
   numberConnected: true,
   templateApproved: true,
   contactsAdded: true,

@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T047: quickstart US3 row (browser part) - an admin sets a "talk to a person" keyword; a customer
 // sending it puts the chat under Waiting for agent and raises an alert. Transfer, auto-resolve,
@@ -26,7 +27,7 @@ test('US3: a "talk to a person" keyword moves the chat to Waiting for agent and 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const connect = await page.request.post('/api/numbers', {
     headers: await csrfHeaders(page),
     data: { label: `Routing ${suffix}`, wabaId: `MOCK_WABA_R3${suffix}`, phoneNumberId, accessToken: 'mock-token' },

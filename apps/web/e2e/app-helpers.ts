@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { devices, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { ADMIN_EMAIL, ADMIN_PASSWORD, csrfHeaders } from './growth-helpers';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, csrfHeaders, expectLanded } from './growth-helpers';
 import { totp } from './totp';
 
 // Shared steps for the feature 011 e2e specs (the `phone` Playwright project, T003/T004): signing in
@@ -228,7 +228,7 @@ export async function inviteMember(admin: Page, browser: Browser, email: string,
   await member.getByLabel('Password (at least 12 characters)').fill(MEMBER_PASSWORD);
   await member.getByLabel('Repeat password').fill(MEMBER_PASSWORD);
   await member.getByRole('button', { name: 'Create my account' }).click();
-  await expect(member).toHaveURL(/\/campaigns/);
+  await expectLanded(member);
   return member;
 }
 
@@ -239,7 +239,7 @@ export async function adminOnComputer(browser: Browser): Promise<Page> {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   return page;
 }
 
