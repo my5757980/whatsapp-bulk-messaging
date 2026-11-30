@@ -45,7 +45,7 @@ export default function NumbersPage() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">WhatsApp numbers</h1>
+          <h2 className="font-display text-h2 font-semibold tracking-tight">WhatsApp numbers</h2>
           <p className="text-sm text-muted-foreground">Numbers connected through the WhatsApp Cloud API. Access tokens are stored encrypted and never shown again.</p>
           {/* Feature 010 (US8): guides for moving a number in and out. */}
           <p className="mt-1 flex flex-wrap gap-3 text-sm">

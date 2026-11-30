@@ -39,6 +39,7 @@ export function DataTable<T>({
   empty,
   caption,
   className,
+  testId,
 }: {
   columns: Column<T>[];
   rows: T[] | undefined;
@@ -50,11 +51,13 @@ export function DataTable<T>({
   empty?: ReactNode;
   caption?: string;
   className?: string;
+  /** `data-testid` of the table element itself. */
+  testId?: string;
 }) {
   if (!loading && rows && rows.length === 0 && empty) return <>{empty}</>;
   return (
     <div className={cn('w-full max-w-full rounded-lg border bg-card shadow-soft max-md:border-0 max-md:bg-transparent max-md:shadow-none md:overflow-x-auto', className)}>
-      <table role="table" className="w-full caption-bottom text-sm max-md:block">
+      <table role="table" data-testid={testId} className="w-full caption-bottom text-sm max-md:block">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead role="rowgroup" className="bg-muted/60 max-md:sr-only">
           <tr role="row" className="border-b">

@@ -3,6 +3,7 @@
 import type { Permission } from '@wbm/shared';
 import type { ReactNode } from 'react';
 import { SubNav } from '@/components/ui/sub-nav';
+import { PageHeader } from '@/components/ui/page-header';
 import { usePermissions } from '@/lib/permissions';
 
 const TABS: Array<{ href: string; label: string; permission: Permission }> = [
@@ -31,9 +32,12 @@ const TABS: Array<{ href: string; label: string; permission: Permission }> = [
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   const { can } = usePermissions();
   return (
-    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
-      <SubNav label="Settings" side items={TABS.filter((t) => can(t.permission))} className="lg:sticky lg:top-24" />
-      <div className="min-w-0">{children}</div>
+    <div className="grid gap-5">
+      <PageHeader title="Settings" description="Numbers, people, security, live chat, messages and connections, in one place." />
+      <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
+        <SubNav label="Settings" side items={TABS.filter((t) => can(t.permission))} className="lg:sticky lg:top-24" />
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }
