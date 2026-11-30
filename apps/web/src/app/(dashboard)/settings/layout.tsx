@@ -23,6 +23,8 @@ const TABS: Array<{ href: string; label: string; permission: Permission }> = [
   { href: '/settings/one-time-codes', label: 'One-time codes', permission: 'settings.view' },
   { href: '/settings/webhooks', label: 'Webhooks', permission: 'integrations.manage' },
   { href: '/settings/audit', label: 'Audit log', permission: 'audit.view' },
+  // Feature 012 (T054): the identity as the app draws it.
+  { href: '/settings/design', label: 'Design guide', permission: 'settings.manage' },
 ];
 
 /**

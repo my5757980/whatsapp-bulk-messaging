@@ -102,7 +102,7 @@ function PreviewChat({ agentId, prepare }: { agentId: string; prepare: () => Pro
             </div>
           ) : (
             <div key={i} className="flex justify-end">
-              <div className="grid max-w-[78%] gap-2 rounded-lg bg-emerald-50 px-3 py-2 shadow-sm dark:bg-emerald-950" data-testid="preview-reply">
+              <div className="grid max-w-[78%] gap-2 rounded-2xl rounded-br-md bg-primary-soft px-3 py-2 shadow-soft" data-testid="preview-reply">
                 {turn.text ? <p className="whitespace-pre-wrap text-sm">{turn.text}</p> : <p className="text-sm italic text-muted-foreground">No message would be sent.</p>}
                 {turn.result?.reply.buttons?.length ? (
                   <div className="flex flex-wrap gap-1">
@@ -142,7 +142,7 @@ function PreviewDetails({ result }: { result: PreviewResult }) {
   const seconds = result.usage.durationMs !== undefined ? `${(result.usage.durationMs / 1000).toFixed(1)} s` : null;
   const cost = result.usage.costUsd !== undefined ? `$${result.usage.costUsd.toFixed(4)}` : null;
   return (
-    <div className="grid gap-1 border-t border-emerald-200 pt-2 text-xs text-muted-foreground dark:border-emerald-800">
+    <div className="grid gap-1 border-t border-primary/20 pt-2 text-xs text-muted-foreground">
       {result.sources.length > 0 && (
         <div data-testid="preview-sources">
           <span className="font-medium">Used:</span>{' '}
@@ -152,7 +152,7 @@ function PreviewDetails({ result }: { result: PreviewResult }) {
       {result.wouldDo.length > 0 && (
         <ul className="grid gap-0.5" data-testid="preview-would-do">
           {result.wouldDo.map((item, i) => (
-            <li key={i} className="text-amber-700 dark:text-amber-300">
+            <li key={i} className="text-warning-text">
               {item.description}
             </li>
           ))}

@@ -44,7 +44,7 @@ export default function AcceptInvitationPage() {
   }
 
   return (
-    <main data-pattern="A" className="flex min-h-screen items-center justify-center bg-muted p-4">
+    <div data-pattern="A" className="flex w-full justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Join the team</CardTitle>
@@ -85,6 +85,6 @@ export default function AcceptInvitationPage() {
           ) : null}
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

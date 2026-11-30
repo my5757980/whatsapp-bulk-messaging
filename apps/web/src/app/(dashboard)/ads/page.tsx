@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { OtherAdChats } from '@/components/ads/other-ad-chats';
 import { RequirePermission } from '@/components/require-permission';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { AD_GOAL_LABEL, AD_STATUS_LABEL, AD_STATUS_VARIANT, adsKeys, money, type AdCampaignSummary, type AdsConnection } from '@/lib/ads';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { AD_GOAL_LABEL, AD_STATUS_LABEL, adsKeys, money, type AdCampaignSummary, type AdsConnection } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { formatDateTime } from '@/lib/format';
 import { Can } from '@/lib/permissions';
@@ -93,7 +93,7 @@ function Ads() {
                 </TableCell>
                 <TableCell>{AD_GOAL_LABEL[c.goal]}</TableCell>
                 <TableCell>
-                  <Badge variant={AD_STATUS_VARIANT[c.status]}>{AD_STATUS_LABEL[c.status]}</Badge>
+                  <StatusBadge domain="adCampaign" value={c.status} label={AD_STATUS_LABEL[c.status]} />
                 </TableCell>
                 <TableCell className="text-right">{money(c.dailyBudgetMinor, c.currency)}</TableCell>
                 <TableCell className="text-right">{money(c.spendMinor, c.currency)}</TableCell>

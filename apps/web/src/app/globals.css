@@ -59,6 +59,12 @@
   --info-soft-foreground: oklch(0.42 0.12 245);
 
   --ink: oklch(0.22 0.035 255);
+  /* Always-white surfaces: QR codes (scanners need white) and print sheets. */
+  --paper: oklch(1 0 0);
+  /* The WhatsApp message preview: how a message looks on the customer's phone. */
+  --wa-wallpaper: oklch(0.94 0.012 80);
+  --wa-bubble: oklch(1 0 0);
+  --wa-link: oklch(0.5 0.12 230);
   --ink-foreground: oklch(0.96 0.01 255);
   --ink-muted: oklch(0.74 0.025 255);
   --ink-hover: oklch(0.29 0.04 255);
@@ -129,6 +135,10 @@
   --color-info-soft: var(--info-soft);
   --color-info-soft-foreground: var(--info-soft-foreground);
   --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-wa-wallpaper: var(--wa-wallpaper);
+  --color-wa-bubble: var(--wa-bubble);
+  --color-wa-link: var(--wa-link);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
   --color-ink-hover: var(--ink-hover);

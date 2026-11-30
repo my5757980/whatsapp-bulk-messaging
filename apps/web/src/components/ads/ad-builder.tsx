@@ -413,14 +413,14 @@ export function AdBuilder({ campaign }: { campaign?: AdCampaign }) {
                   value={v.primaryText}
                   onChange={(e) => setVersion(i, { primaryText: e.target.value })}
                 />
-                <p className={`text-xs ${v.primaryText.length > AD_TEXT_RECOMMENDED.primaryText ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                <p className={`text-xs ${v.primaryText.length > AD_TEXT_RECOMMENDED.primaryText ? 'text-warning-text' : 'text-muted-foreground'}`}>
                   {v.primaryText.length}/{AD_TEXT_RECOMMENDED.primaryText} recommended
                 </p>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={`ad-headline-${i}`}>Headline</Label>
                 <Input id={`ad-headline-${i}`} maxLength={AD_TEXT_LIMITS.headline} value={v.headline} onChange={(e) => setVersion(i, { headline: e.target.value })} />
-                <p className={`text-xs ${v.headline.length > AD_TEXT_RECOMMENDED.headline ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                <p className={`text-xs ${v.headline.length > AD_TEXT_RECOMMENDED.headline ? 'text-warning-text' : 'text-muted-foreground'}`}>
                   {v.headline.length}/{AD_TEXT_RECOMMENDED.headline} recommended
                 </p>
               </div>

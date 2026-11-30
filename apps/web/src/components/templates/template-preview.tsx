@@ -11,7 +11,7 @@ const MEDIA_ICON = { IMAGE: ImageIcon, VIDEO: Video, DOCUMENT: FileText } as con
 
 function ButtonRow({ icon: Icon, text }: { icon: typeof Reply; text: string }) {
   return (
-    <div className="mt-1 flex items-center justify-center gap-1 rounded-lg bg-white p-2 text-sm text-sky-700 shadow-sm">
+    <div className="mt-1 flex items-center justify-center gap-1 rounded-lg bg-wa-bubble p-2 text-sm text-wa-link shadow-sm">
       <Icon className="h-3.5 w-3.5" /> {text}
     </div>
   );
@@ -21,8 +21,8 @@ function ButtonRow({ icon: Icon, text }: { icon: typeof Reply; text: string }) {
 function CodePreview({ draft }: { draft: TemplateDraft }) {
   const auth = draft.auth;
   return (
-    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-[#e5ddd5] p-3 shadow-lg" aria-label="Message preview">
-      <div className="rounded-lg bg-white p-2 text-sm shadow-sm">
+    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-wa-wallpaper p-3 shadow-lg" aria-label="Message preview">
+      <div className="rounded-lg bg-wa-bubble p-2 text-sm shadow-sm">
         <div>
           <strong>123456</strong> is your verification code.{auth?.securityNote ? ' For your security, do not share this code.' : ''}
         </div>
@@ -36,19 +36,19 @@ function CodePreview({ draft }: { draft: TemplateDraft }) {
 /** Feature 009: carousel templates, the message and the cards side by side. */
 function CarouselPreview({ draft }: { draft: TemplateDraft }) {
   return (
-    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-[#e5ddd5] p-3 shadow-lg" aria-label="Message preview">
-      <div className="rounded-lg bg-white p-2 text-sm shadow-sm">{fillSamples(draft.body.text || 'Your message text', draft.body.examples ?? [])}</div>
+    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-wa-wallpaper p-3 shadow-lg" aria-label="Message preview">
+      <div className="rounded-lg bg-wa-bubble p-2 text-sm shadow-sm">{fillSamples(draft.body.text || 'Your message text', draft.body.examples ?? [])}</div>
       <div className="mt-2 flex gap-2 overflow-x-auto pb-1" data-testid="carousel-preview">
         {(draft.cards ?? []).map((card, i) => {
           const Icon = card.mediaFormat === 'VIDEO' ? Video : ImageIcon;
           return (
-            <div key={i} className="w-40 shrink-0 rounded-lg bg-white p-2 text-xs shadow-sm">
+            <div key={i} className="w-40 shrink-0 rounded-lg bg-wa-bubble p-2 text-xs shadow-sm">
               <div className="mb-1 flex h-20 items-center justify-center rounded bg-muted text-muted-foreground">
                 <Icon className="h-6 w-6" />
               </div>
               {card.bodyText ? <div className="mb-1">{fillSamples(card.bodyText, card.bodyExamples ?? [])}</div> : null}
               {card.buttons.map((b, j) => (
-                <div key={j} className="mt-1 rounded border p-1 text-center text-sky-700">
+                <div key={j} className="mt-1 rounded border p-1 text-center text-wa-link">
                   {b.text || 'Button'}
                 </div>
               ))}
@@ -67,8 +67,8 @@ export function TemplatePreview({ draft }: { draft: TemplateDraft }) {
   const header = draft.header;
   const MediaIcon = header && header.format !== 'TEXT' ? MEDIA_ICON[header.format] : null;
   return (
-    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-[#e5ddd5] p-3 shadow-lg" aria-label="Message preview">
-      <div className="rounded-lg bg-white p-2 text-sm shadow-sm">
+    <div className="mx-auto w-full max-w-xs rounded-3xl border-8 border-foreground/80 bg-wa-wallpaper p-3 shadow-lg" aria-label="Message preview">
+      <div className="rounded-lg bg-wa-bubble p-2 text-sm shadow-sm">
         {MediaIcon ? (
           <div className="mb-2 flex h-28 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <MediaIcon className="h-8 w-8" />

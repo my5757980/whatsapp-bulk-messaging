@@ -47,6 +47,9 @@ const TEXT = 4.5;
 const UI = 3;
 /** [foreground token, background token, minimum ratio] — every pairing the components use. */
 const PAIRS: Array<[string, string, number]> = [
+  // The WhatsApp message preview's button text on its bubble, and ink on paper (QR codes, posters).
+  ['wa-link', 'wa-bubble', TEXT],
+  ['ink', 'paper', TEXT],
   ['foreground', 'background', TEXT],
   ['foreground', 'card', TEXT],
   ['foreground', 'muted', TEXT],

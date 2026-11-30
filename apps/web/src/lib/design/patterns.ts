@@ -94,6 +94,7 @@ export const ROUTE_PATTERNS: ReadonlyArray<readonly [RegExp, LayoutPattern]> = [
   [route('/settings/webhooks'), 'L'],
   [route('/settings/webhooks/[id]'), 'D'],
   [route('/settings/audit'), 'L'],
+  [route('/settings/design'), 'G'],
   // Account
   [route('/account/notifications'), 'F'],
   [route('/account/two-factor'), 'F'],

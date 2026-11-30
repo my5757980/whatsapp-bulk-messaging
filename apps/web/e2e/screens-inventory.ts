@@ -49,6 +49,7 @@ export const SCREENS: Screen[] = [
   { path: '/settings/security', pattern: 'F', area: 'team', ready: false },
   { path: '/settings/audit', pattern: 'L', area: 'team', ready: false },
   { path: '/settings/api-keys', pattern: 'L', area: 'team', ready: false },
+  { path: '/settings/design', pattern: 'G', area: 'identity', ready: false },
   // Campaigns
   { path: '/campaigns', pattern: 'L', area: 'campaigns', ready: false },
   { path: '/campaigns/new', pattern: 'W', area: 'campaigns', ready: false },

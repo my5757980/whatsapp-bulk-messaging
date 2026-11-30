@@ -1,11 +1,8 @@
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { FlowSummary } from '@/lib/flows';
 
-/** Draft, published (with the version customers meet) or unpublished. */
+/** Draft, published (with the version customers meet) or unpublished, in the one status language (012, T052). */
 export function FlowStatusBadge({ flow }: { flow: Pick<FlowSummary, 'status' | 'publishedVersion'> }) {
-  if (flow.status === 'PUBLISHED') {
-    return <Badge variant="success">Published{flow.publishedVersion ? ` · v${flow.publishedVersion.number}` : ''}</Badge>;
-  }
-  if (flow.status === 'UNPUBLISHED') return <Badge variant="secondary">Unpublished</Badge>;
-  return <Badge variant="outline">Draft</Badge>;
+  const version = flow.status === 'PUBLISHED' && flow.publishedVersion ? ` · v${flow.publishedVersion.number}` : '';
+  return <StatusBadge domain="flow" value={flow.status} label={`${flow.status === 'PUBLISHED' ? 'Published' : flow.status === 'UNPUBLISHED' ? 'Unpublished' : 'Draft'}${version}`} />;
 }

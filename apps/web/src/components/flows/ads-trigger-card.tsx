@@ -62,7 +62,7 @@ export function AdsTriggerCard({ flowId, published }: { flowId: string; publishe
                 />
                 <span className="truncate">{c.name}</span>
                 <span className="text-xs text-muted-foreground">· {AD_STATUS_LABEL[c.status]}</span>
-                {c.flowId && !mine ? <span className="text-xs text-amber-600">(another flow)</span> : null}
+                {c.flowId && !mine ? <span className="text-xs text-warning-text">(another flow)</span> : null}
               </label>
             );
           })

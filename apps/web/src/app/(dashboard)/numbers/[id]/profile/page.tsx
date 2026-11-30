@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -54,7 +55,6 @@ const NAME_STATUS: Record<string, { label: string; variant: 'success' | 'warning
   EXPIRED: { label: 'Expired', variant: 'destructive' },
   NONE: { label: 'Not set', variant: 'secondary' },
 };
-const QUALITY_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'secondary'> = { GREEN: 'success', YELLOW: 'warning', RED: 'destructive' };
 const TEXTAREA = 'min-h-[72px] w-full rounded-md border bg-background px-3 py-2 text-sm';
 
 export default function NumberProfilePage() {
@@ -99,7 +99,7 @@ function NameStatus({ profile }: { profile: BusinessProfile }) {
           <Badge variant={status.variant} data-testid="name-status">
             {status.label}
           </Badge>
-          <Badge variant={QUALITY_VARIANT[profile.qualityRating ?? ''] ?? 'secondary'}>Quality: {(profile.qualityRating ?? 'unknown').toLowerCase()}</Badge>
+          <StatusBadge domain="quality" value={profile.qualityRating ?? 'UNKNOWN'} label={`Quality: ${(profile.qualityRating ?? 'unknown').toLowerCase()}`} />
           {profile.messagingLimit ? <Badge variant="outline">Limit: {profile.messagingLimit.replace('TIER_', '')} a day</Badge> : null}
         </CardTitle>
         <CardDescription>Read from Meta {formatDateTime(profile.readAt)}. The messaging limit is shared by every number of the business portfolio.</CardDescription>

@@ -19,7 +19,7 @@ export function SetupSecret({ setup }: { setup: TwoFactorSetup }) {
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">Scan the code with an authenticator app (such as Google Authenticator or Microsoft Authenticator), or type the key.</p>
       {/* Our own QR image (server-made SVG), shown as an image so no markup is injected. */}
-      <img src={`data:image/svg+xml;utf8,${encodeURIComponent(setup.qrSvg)}`} alt="QR code for your authenticator app" className="h-44 w-44 rounded-md border bg-white p-2" />
+      <img src={`data:image/svg+xml;utf8,${encodeURIComponent(setup.qrSvg)}`} alt="QR code for your authenticator app" className="h-44 w-44 rounded-md border bg-paper p-2" />
       <div className="grid gap-1">
         <span className="text-xs text-muted-foreground">Key</span>
         <code className="break-all rounded-md bg-muted px-2 py-1 font-mono text-sm" data-testid="totp-secret">

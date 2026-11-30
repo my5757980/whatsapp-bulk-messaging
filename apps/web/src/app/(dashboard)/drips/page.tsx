@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@/components/require-permission';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,10 +13,11 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
-import { DRIP_STATUS_LABEL, DRIP_STATUS_VARIANT, growthKeys, type DripDetail, type DripStatus, type DripSummary } from '@/lib/growth';
+import { DRIP_STATUS_LABEL, growthKeys, type DripDetail, type DripStatus, type DripSummary } from '@/lib/growth';
 import { Can } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import type { WhatsAppNumber } from '@/lib/types';
@@ -87,7 +87,7 @@ function DripList() {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={DRIP_STATUS_VARIANT[d.status]}>{DRIP_STATUS_LABEL[d.status]}</Badge>
+                      <StatusBadge domain="drip" value={d.status} label={DRIP_STATUS_LABEL[d.status]} />
                     </TableCell>
                     <TableCell className="text-muted-foreground">{d.number.label}</TableCell>
                     <TableCell className="text-right">{d.steps}</TableCell>

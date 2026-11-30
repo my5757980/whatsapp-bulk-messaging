@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
 import { RowsSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -23,7 +24,6 @@ import { Can } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import type { WhatsAppNumber } from '@/lib/types';
 
-const QUALITY_VARIANT = { GREEN: 'success', YELLOW: 'warning', RED: 'destructive', UNKNOWN: 'outline' } as const;
 const STATUS_VARIANT = { CONNECTED: 'success', ERROR: 'destructive', DISCONNECTED: 'outline' } as const;
 
 /** Settings > WhatsApp numbers (T107). */
@@ -104,7 +104,7 @@ export default function NumbersPage() {
                       <Badge variant={STATUS_VARIANT[n.connectionStatus]}>{n.connectionStatus.toLowerCase()}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={QUALITY_VARIANT[n.qualityRating]}>{n.qualityRating.toLowerCase()}</Badge>
+                      <StatusBadge domain="quality" value={n.qualityRating} label={n.qualityRating.toLowerCase()} />
                     </TableCell>
                     <TableCell>{n.messagingLimitTier ?? '—'}</TableCell>
                     <TableCell>{n.sendRatePerSecond}/s</TableCell>

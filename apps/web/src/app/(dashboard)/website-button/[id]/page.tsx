@@ -26,6 +26,7 @@ import type { ChatWidget, ChatWidgetInput, ChatWidgetStats, WidgetRule } from '.
 const EMPTY: ChatWidgetInput = {
   name: '',
   numberId: '',
+  // tokens-ok: the customer's default button colour, saved as data.
   look: { colour: '#25D366', buttonText: 'Chat with us', corner: 'BOTTOM_RIGHT', offsetX: 20, offsetY: 20, radius: 24 },
   brandName: '',
   brandImageAssetId: null,
@@ -142,6 +143,7 @@ function Designer() {
   const preview = useMemo(() => {
     if (!script.data) return null;
     const config = { hidden: false, version: 'preview', look: form.look, brandName: form.brandName || 'Your business', brandImageUrl: null, greeting: form.greeting, startUrl: 'about:blank', rules: [] };
+    // tokens-ok: a stand-in for the customer's own website, inside the preview frame.
     return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#71717a">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   }, [script.data, form.look, form.brandName, form.greeting]);
 

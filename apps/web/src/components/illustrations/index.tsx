@@ -119,3 +119,38 @@ export function ErrorIllustration({ title = 'Something went wrong', ...props }: 
     </Frame>
   );
 }
+
+/**
+ * The sign-in panel's picture (feature 012, T053): a phone-sized chat card with replies, a broadcast fanning
+ * out to three contacts and a rising results line, on the ink panel. Drawn for this platform.
+ */
+export function SignInIllustration({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 360 260" aria-hidden className={cn('h-auto w-full max-w-md motion-safe:animate-float', className)} data-illustration>
+      {/* Broadcast waves */}
+      <path d="M64 196c24-36 64-56 112-56" className="stroke-primary-bright" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeDasharray="2 8" opacity="0.7" />
+      <path d="M64 196c30-14 70-18 112-12" className="stroke-ai" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeDasharray="2 8" opacity="0.6" />
+      <circle cx="58" cy="200" r="16" className="fill-primary-bright" />
+      <path d="M51 200h14M58 193v14" className="stroke-ink" strokeWidth="3" strokeLinecap="round" />
+      {/* Contacts receiving it */}
+      <circle cx="186" cy="138" r="11" className="fill-coral" />
+      <circle cx="190" cy="184" r="11" className="fill-ai" />
+      <circle cx="150" cy="226" r="11" className="fill-ink-foreground" opacity="0.85" />
+      {/* The chat card */}
+      <rect x="196" y="22" width="140" height="180" rx="22" className="fill-ink-hover stroke-ink-foreground" strokeOpacity="0.18" strokeWidth="1.5" />
+      <rect x="212" y="42" width="78" height="26" rx="13" className="fill-ink-foreground" opacity="0.92" />
+      <rect x="222" y="51" width="50" height="8" rx="4" className="fill-ink" opacity="0.5" />
+      <rect x="236" y="80" width="86" height="34" rx="14" className="fill-primary-bright" />
+      <rect x="248" y="90" width="56" height="7" rx="3.5" className="fill-ink" opacity="0.55" />
+      <rect x="248" y="101" width="36" height="6" rx="3" className="fill-ink" opacity="0.35" />
+      <rect x="212" y="126" width="92" height="26" rx="13" className="fill-ink-foreground" opacity="0.92" />
+      <rect x="222" y="135" width="60" height="8" rx="4" className="fill-ink" opacity="0.5" />
+      <rect x="212" y="166" width="108" height="22" rx="11" className="fill-ink" opacity="0.6" />
+      <circle cx="308" cy="177" r="7" className="fill-primary-bright" />
+      {/* Results line */}
+      <path d="M24 92l34-18 30 10 34-30 30 8" className="stroke-coral" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="152" cy="62" r="5" className="fill-coral" />
+      <rect x="24" y="100" width="128" height="1.5" className="fill-ink-foreground" opacity="0.2" />
+    </svg>
+  );
+}

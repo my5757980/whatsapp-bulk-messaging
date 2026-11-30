@@ -18,7 +18,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
 import { PageSkeleton } from '@/components/ui/skeleton';
-import { AD_GOAL_LABEL, AD_STATUS_LABEL, AD_STATUS_VARIANT, CALL_TO_ACTION_LABEL, adsKeys, money, type AdCampaign, type AdVersion, type CallToAction } from '@/lib/ads';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { AD_GOAL_LABEL, AD_STATUS_LABEL, CALL_TO_ACTION_LABEL, adsKeys, money, type AdCampaign, type AdVersion, type CallToAction } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -79,9 +80,7 @@ function Campaign() {
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-h1 font-semibold tracking-tight">{c.name}</h1>
-          <Badge data-testid="ad-status" variant={AD_STATUS_VARIANT[c.status]}>
-            {AD_STATUS_LABEL[c.status]}
-          </Badge>
+          <StatusBadge domain="adCampaign" value={c.status} label={AD_STATUS_LABEL[c.status]} data-testid="ad-status" />
         </div>
         <p className="text-sm text-muted-foreground">
           {AD_GOAL_LABEL[c.goal]} · {money(c.dailyBudgetMinor, c.currency)} a day · from {formatDateTime(c.startAt)}

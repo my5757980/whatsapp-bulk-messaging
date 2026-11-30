@@ -75,7 +75,7 @@ function LinkCard({ link }: { link: ChatLink }) {
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-[12rem_1fr]">
         {/* A plain img: the QR image is an authenticated response from our own API. */}
-        <img src={qr('svg', 512)} alt={`QR code for ${link.name}`} data-testid="chat-link-qr" className="size-48 rounded-md border bg-white p-2" />
+        <img src={qr('svg', 512)} alt={`QR code for ${link.name}`} data-testid="chat-link-qr" className="size-48 rounded-md border bg-paper p-2" />
         <div className="grid content-start gap-3">
           <div className="grid gap-1">
             <Label htmlFor="cl-short">Short link</Label>

@@ -54,7 +54,7 @@ function Poster() {
       </div>
       <section
         data-testid="chat-link-poster"
-        className="chat-poster mx-auto flex aspect-[210/297] w-full max-w-[560px] flex-col items-center justify-between rounded-lg border bg-white p-10 text-center text-neutral-900 shadow-sm"
+        className="chat-poster mx-auto flex aspect-[210/297] w-full max-w-[560px] flex-col items-center justify-between rounded-lg border bg-paper p-10 text-center text-ink shadow-sm"
       >
         <h1 className="text-4xl font-bold leading-tight">{headline}</h1>
         <div className="grid justify-items-center gap-4">
@@ -63,7 +63,7 @@ function Poster() {
           <p className="text-lg">{note}</p>
         </div>
         <div className="grid gap-1">
-          <p className="text-sm text-neutral-600">or open</p>
+          <p className="text-sm text-ink/70">or open</p>
           <p className="font-mono text-base">{l.shortUrl.replace(/^https?:\/\//, '')}</p>
         </div>
       </section>
