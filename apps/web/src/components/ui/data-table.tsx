@@ -56,7 +56,7 @@ export function DataTable<T>({
 }) {
   if (!loading && rows && rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <div className={cn('w-full max-w-full rounded-lg border bg-card shadow-soft max-md:border-0 max-md:bg-transparent max-md:shadow-none md:overflow-x-auto', className)}>
+    <div className={cn('w-full min-w-0 max-w-full rounded-lg border bg-card shadow-soft [contain:inline-size] max-md:border-0 max-md:bg-transparent max-md:shadow-none md:overflow-x-auto', className)}>
       <table role="table" data-testid={testId} className="w-full caption-bottom text-sm max-md:block">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead role="rowgroup" className="bg-muted/60 max-md:sr-only">

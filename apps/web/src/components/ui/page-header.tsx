@@ -2,6 +2,7 @@
 
 import { MoreHorizontal } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
@@ -74,6 +75,8 @@ export function PageHeader({
   className?: string;
 }) {
   const others = (actions ?? []).filter(Boolean).map((node, i) => <Fragment key={i}>{node}</Fragment>);
+  // Only phone widths have the More menu, so wider screens never hold a second, hidden copy of it.
+  const narrow = useMediaQuery('(max-width: 639.98px)');
   return (
     <header className={cn('grid gap-4', className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -84,7 +87,7 @@ export function PageHeader({
         {(primary || others.length > 0) && (
           <div className="flex flex-wrap items-center gap-2">
             {others.length > 0 && <div className="hidden flex-wrap items-center gap-2 sm:flex">{others}</div>}
-            {others.length > 0 && <MoreActions>{others}</MoreActions>}
+            {others.length > 0 && narrow && <MoreActions>{others}</MoreActions>}
             {primary}
           </div>
         )}

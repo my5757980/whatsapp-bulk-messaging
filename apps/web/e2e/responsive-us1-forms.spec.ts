@@ -62,9 +62,9 @@ test('the new campaign wizard at 390 px: one column, focused fields on screen, b
   await expect(page.getByRole('button', { name: 'Preview the message' })).toBeVisible();
   await buttonsInReach(page, page.getByRole('button', { name: 'Save and continue' }));
 
-  // The keyboard takes the lower half: the focused field still shows.
+  // The keyboard takes the lower half: the focused field still shows. (The template choice waits for a number.)
   await page.setViewportSize({ width: 390, height: 420 });
-  await staysInView(page, template);
+  await staysInView(page, number);
   await staysInView(page, name);
 });
 

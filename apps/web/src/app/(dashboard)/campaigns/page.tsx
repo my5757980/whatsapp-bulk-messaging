@@ -114,7 +114,7 @@ export default function CampaignsPage() {
         primary={<Can permission="campaigns.manage">{newCampaign}</Can>}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <SubNav label="Campaign pages" items={CAMPAIGN_PAGES} />
+          <SubNav label="Campaign pages" items={CAMPAIGN_PAGES} className="flex-1 basis-72" />
           <NativeSelect
             aria-label="Filter by state"
             className="w-full sm:w-44"

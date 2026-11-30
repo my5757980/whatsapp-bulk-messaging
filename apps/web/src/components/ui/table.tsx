@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /** Feature 012: a table scrolls sideways inside its own box, never the page (FR-004). */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
-    <div className="relative w-full max-w-full overflow-x-auto">
+    <div className="relative w-full max-w-full overflow-x-auto [contain:inline-size]">
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   );

@@ -22,7 +22,7 @@ export function SubNav({ items, label, side = false, className }: { items: SubNa
     <nav aria-label={label} className={cn('min-w-0', className)}>
       <ul
         className={cn(
-          'flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          'flex gap-1 overflow-x-auto pb-1 [contain:inline-size] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           side && 'lg:flex-col lg:overflow-visible lg:pb-0',
         )}
       >

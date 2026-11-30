@@ -6,9 +6,13 @@ import { cn } from '@/lib/utils';
 
 export const Tabs = TabsPrimitive.Root;
 
-/** Feature 012: a tab strip that scrolls sideways inside itself instead of widening the page (FR-001). */
+/**
+ * Feature 012: a tab strip that scrolls sideways inside itself instead of widening the page (FR-001). The
+ * wrapper's inline-size containment keeps the tabs' total width from widening the page around it.
+ */
 export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
   return (
+    <div className="max-w-full [contain:inline-size]">
     <TabsPrimitive.List
       className={cn(
         'inline-flex min-h-10 max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -16,6 +20,7 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
       )}
       {...props}
     />
+    </div>
   );
 }
 
