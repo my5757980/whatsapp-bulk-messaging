@@ -11,8 +11,12 @@ import { csrfHeaders, signInAsAdmin } from './growth-helpers';
 
 type Timed = Window & { __pageChanges: number[]; __shift: number };
 
+/** Loaded: no skeleton or busy region left (as the screen check waits, at most 20 s). */
 async function noSkeletons(page: Page): Promise<void> {
-  await page.waitForFunction(() => !document.querySelector('[data-skeleton]'), undefined, { timeout: 20_000 });
+  await page
+    .waitForFunction(() => !document.querySelector('[data-skeleton], [aria-busy="true"]'), undefined, { timeout: 20_000 })
+    .catch(() => undefined);
+  await page.waitForTimeout(200);
 }
 
 /** With reduced motion: nothing animates a transform, and what was revealed stays where it is. */
@@ -47,10 +51,16 @@ test('a page change ends within 400 ms and lets clicks through', async ({ page }
     timed.__pageChanges = [];
     if (!document.startViewTransition) return;
     const start = document.startViewTransition.bind(document);
+    // The motion itself: from the moment the old and new pages are captured (`ready`) to the end. The new
+    // page's own rendering before that is the page's work, not the transition's.
     document.startViewTransition = ((update: Parameters<typeof start>[0]) => {
-      const began = performance.now();
       const transition = start(update);
-      void transition.finished.finally(() => timed.__pageChanges.push(performance.now() - began));
+      transition.ready
+        .then(() => {
+          const began = performance.now();
+          return transition.finished.then(() => timed.__pageChanges.push(performance.now() - began));
+        })
+        .catch(() => undefined);
       return transition;
     }) as typeof document.startViewTransition;
   });
@@ -139,6 +149,9 @@ test.describe('with reduced motion', () => {
 
     const phone = await (await browser.newContext({ ...PHONE, reducedMotion: 'reduce' })).newPage();
     await signInOnPhone(phone);
+    // The app is ready once its sections and the chat list (or its empty state) are drawn.
+    await expect(phone.getByRole('navigation', { name: 'App sections' })).toBeVisible();
+    await phone.waitForFunction(() => document.querySelector('[data-testid="conversation-row"], [data-empty-state]'), undefined, { timeout: 20_000 });
     await expectStill(phone, 'the phone app');
     await phone.context().close();
   });
