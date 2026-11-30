@@ -86,7 +86,8 @@ test.describe('US1: live chat on every screen size', () => {
     await expect(list).toBeVisible();
     await expect(conversation).toBeHidden();
 
-    // The phone's back button walks back the same way.
+    // The phone's back button walks back the same way. Taken, the chat now lists under "Taken".
+    await page.getByRole('tab', { name: /^Taken/ }).click();
     await row.click();
     await expect(conversation).toBeVisible();
     await page.goBack();

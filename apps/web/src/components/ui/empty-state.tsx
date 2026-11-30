@@ -1,22 +1,21 @@
-import type { ReactNode } from 'react';
-import {
-  EmptyIllustration,
-  ErrorIllustration,
-  NoAccessIllustration,
-  NothingFoundIllustration,
-  OfflineIllustration,
-} from '@/components/illustrations';
+'use client';
+
+import dynamic from 'next/dynamic';
+import type { ComponentType, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 
 type Variant = 'empty' | 'nothing-found' | 'error' | 'no-access' | 'offline';
+type Art = ComponentType<{ decorative?: boolean; className?: string }>;
 
-const ILLUSTRATION: Record<Variant, (props: { decorative?: boolean; className?: string }) => ReactNode> = {
-  empty: EmptyIllustration,
-  'nothing-found': NothingFoundIllustration,
-  error: ErrorIllustration,
-  'no-access': NoAccessIllustration,
-  offline: OfflineIllustration,
+// The pictures load after the page, from their own chunk (FR-034); a box of their size holds the place.
+const placeholder = () => <div aria-hidden className="aspect-[4/3] w-full" />;
+const ILLUSTRATION: Record<Variant, Art> = {
+  empty: dynamic(() => import('@/components/illustrations').then((m) => m.EmptyIllustration), { ssr: false, loading: placeholder }),
+  'nothing-found': dynamic(() => import('@/components/illustrations').then((m) => m.NothingFoundIllustration), { ssr: false, loading: placeholder }),
+  error: dynamic(() => import('@/components/illustrations').then((m) => m.ErrorIllustration), { ssr: false, loading: placeholder }),
+  'no-access': dynamic(() => import('@/components/illustrations').then((m) => m.NoAccessIllustration), { ssr: false, loading: placeholder }),
+  offline: dynamic(() => import('@/components/illustrations').then((m) => m.OfflineIllustration), { ssr: false, loading: placeholder }),
 };
 
 /**

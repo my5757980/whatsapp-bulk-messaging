@@ -1,18 +1,21 @@
 'use client';
 
 import { ArrowLeft } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useRef } from 'react';
 import { ChatView } from '@/components/inbox/chat-view';
 import { ConversationList } from '@/components/inbox/conversation-list';
 import { ProfilePanel } from '@/components/inbox/profile-panel';
-import { EmptyIllustration } from '@/components/illustrations';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
 import { Panes, type PaneDef } from '@/components/ui/panes';
 import { PageSkeleton } from '@/components/ui/skeleton';
 import { ONE_PANE_BELOW_PX } from '@/lib/design/panes';
 import { useMe } from '@/lib/session';
+
+// The picture beside "Pick a chat" loads after the page (FR-034).
+const EmptyIllustration = dynamic(() => import('@/components/illustrations').then((m) => m.EmptyIllustration), { ssr: false });
 
 type InboxPane = 'list' | 'chat' | 'profile';
 const PANES: readonly InboxPane[] = ['list', 'chat', 'profile'];
