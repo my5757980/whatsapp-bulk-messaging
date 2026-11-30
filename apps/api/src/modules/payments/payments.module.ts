@@ -82,5 +82,7 @@ const CONTROLLERS: Type[] = [PaymentGatewayController, PaymentSettingsController
   imports: [PaymentsDomainModule, InboxApiModule],
   providers: API_PROVIDERS,
   controllers: CONTROLLERS,
+  // Feature 012: the home page reads the payments summary.
+  exports: [PaymentsReportsService],
 })
 export class PaymentsApiModule {}
