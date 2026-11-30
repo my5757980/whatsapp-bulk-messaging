@@ -328,7 +328,7 @@ function Editor({ campaign, onSaved, onProblems }: { campaign: ApiCampaign; onSa
           <fieldset className="grid gap-2">
             <legend className="text-sm font-medium">Attributes to set</legend>
             {attributes.map((row, index) => (
-              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_12rem_1fr_auto] sm:items-end">
+              <div key={index} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_minmax(0,1fr)_auto] sm:items-end">
                 <div className="grid gap-1">
                   <Label htmlFor={`ac-attr-key-${index}`}>Attribute</Label>
                   <NativeSelect
@@ -418,7 +418,7 @@ function MappingRow({
   const id = variable.replace(/[^A-Za-z0-9]/g, '-');
   const ref = parseVariableKey(variable);
   return (
-    <div data-testid={`mapping-${variable}`} className="grid gap-2 sm:grid-cols-[9rem_13rem_1fr] sm:items-end">
+    <div data-testid={`mapping-${variable}`} className="grid gap-2 sm:grid-cols-[9rem_13rem_minmax(0,1fr)] sm:items-end">
       <div className="text-sm">
         <span className="font-mono">{`{{${ref?.placeholder ?? variable}}}`}</span>
         <span className="ml-1 text-xs text-muted-foreground">{ref ? titleCase(ref.component) : ''}</span>

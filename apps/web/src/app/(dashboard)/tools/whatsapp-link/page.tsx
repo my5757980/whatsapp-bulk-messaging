@@ -79,7 +79,7 @@ function Generator() {
           <CardHeader>
             <CardTitle className="text-base">Your link</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-[1fr_12rem]">
+          <CardContent className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
             <div className="grid content-start gap-2">
               <code className="break-all rounded bg-muted p-2 text-xs" data-testid="generated-url">
                 {result.url}

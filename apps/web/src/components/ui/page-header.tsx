@@ -1,10 +1,54 @@
 'use client';
 
 import { MoreHorizontal } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
-import { Popover, PopoverContent, PopoverTrigger } from './popover';
+
+/**
+ * The "More actions" menu of a phone-width header: a button and a small panel, closed by a tap outside,
+ * Escape or choosing an action. A few lines instead of a popover library on every page (FR-034).
+ */
+function MoreActions({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative sm:hidden">
+      <Button variant="outline" size="icon" aria-label="More actions" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
+        <MoreHorizontal className="h-4 w-4" aria-hidden />
+      </Button>
+      {open ? (
+        <div
+          id={panelId}
+          className="absolute right-0 top-full z-40 mt-2 grid w-60 gap-2 rounded-lg border bg-popover p-2 text-popover-foreground shadow-overlay motion-safe:animate-rise [&>*]:w-full [&>*]:justify-start"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('a, button')) setOpen(false);
+          }}
+        >
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /**
  * The top of every page (feature 012, contracts/design-guide.md §3): the title in the display font, one
@@ -40,20 +84,7 @@ export function PageHeader({
         {(primary || others.length > 0) && (
           <div className="flex flex-wrap items-center gap-2">
             {others.length > 0 && <div className="hidden flex-wrap items-center gap-2 sm:flex">{others}</div>}
-            {others.length > 0 && (
-              <div className="sm:hidden">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="More actions">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent align="end" className="grid w-60 gap-2 p-2 [&>*]:w-full [&>*]:justify-start">
-                    {others}
-                  </PopoverContent>
-                </Popover>
-              </div>
-            )}
+            {others.length > 0 && <MoreActions>{others}</MoreActions>}
             {primary}
           </div>
         )}

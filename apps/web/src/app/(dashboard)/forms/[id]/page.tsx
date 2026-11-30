@@ -201,7 +201,7 @@ function Builder() {
               </div>
             </div>
             {screen.fields.map((field, k) => (
-              <div key={k} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_1fr_10rem]" data-testid={`form-field-${field.key}`}>
+              <div key={k} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem]" data-testid={`form-field-${field.key}`}>
                 <div className="grid gap-1">
                   <Label htmlFor={`field-${i}-${k}-label`}>Field {k + 1} label</Label>
                   <Input id={`field-${i}-${k}-label`} value={field.label} disabled={archived} onChange={(e) => setField(i, k, { label: e.target.value })} />

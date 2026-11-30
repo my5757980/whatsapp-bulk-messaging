@@ -172,7 +172,7 @@ function Designer() {
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_26rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="grid gap-4">
           <Card>
             <CardHeader>
@@ -254,7 +254,7 @@ function Designer() {
             </CardHeader>
             <CardContent className="grid gap-3">
               {form.rules.map((rule, i) => (
-                <div key={rule.id ?? i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[9rem_1fr]" data-testid={`rule-${i + 1}`}>
+                <div key={rule.id ?? i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[9rem_minmax(0,1fr)]" data-testid={`rule-${i + 1}`}>
                   <div className="grid gap-1.5">
                     <Label htmlFor={`wb-rule-${i}-match`}>Rule {i + 1} match</Label>
                     <NativeSelect id={`wb-rule-${i}-match`} value={rule.match} onChange={(e) => setRule(i, { match: e.target.value as WidgetRule['match'] })}>

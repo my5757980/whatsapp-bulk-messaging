@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { LogoMark } from '@/components/brand/logo';
-import { Tooltip } from '@/components/ui/tooltip';
 import { isActive, type NavGroup, type NavItem } from '@/lib/design/nav';
 import { cn } from '@/lib/utils';
+import { RailTip } from './rail-tip';
 
 /** The unread pill on Live chat; one accessible label whatever the menu width. */
 export function UnreadBadge({ count, compact = false }: { count: number; compact?: boolean }) {
@@ -28,7 +28,7 @@ function NavLink({ item, pathname, unread, onNavigate }: { item: NavItem; pathna
   const Icon = item.icon;
   return (
     <li>
-      <Tooltip content={item.label} side="right" className="lg:hidden">
+      <RailTip label={item.label}>
         <Link
           href={item.href}
           onClick={onNavigate}
@@ -43,7 +43,7 @@ function NavLink({ item, pathname, unread, onNavigate }: { item: NavItem; pathna
           <span className="truncate md:sr-only lg:not-sr-only">{item.label}</span>
           {unread !== undefined && <UnreadBadge count={unread} compact />}
         </Link>
-      </Tooltip>
+      </RailTip>
     </li>
   );
 }

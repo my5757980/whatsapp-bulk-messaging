@@ -334,7 +334,7 @@ function AutomationEditor({
             const id = `${kind}-${variable.replace(/[^A-Za-z0-9]/g, '-')}`;
             const set = (next: Source | undefined) => setMapping((m) => ({ ...m, [variable]: next }));
             return (
-              <div key={variable} data-testid={`map-${kind}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_1fr] sm:items-end">
+              <div key={variable} data-testid={`map-${kind}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_minmax(0,1fr)] sm:items-end">
                 <div className="font-mono text-sm">{`{{${parseVariableKey(variable)?.placeholder ?? variable}}}`}</div>
                 <div className="grid gap-1">
                   <Label htmlFor={`src-${id}`}>Source</Label>
@@ -650,7 +650,7 @@ function CartEditor({ store, automation, results, onSaved }: { store: Store; aut
             const variables = (template?.variables ?? []).map((v) => v.key);
             return (
               <div key={index} data-testid={`cart-step-${index + 1}`} className="grid gap-2 rounded-md border p-3">
-                <div className="grid gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
                   <div className="grid gap-1">
                     <Label htmlFor={`cart-tpl-${index}`}>Reminder {index + 1} template</Label>
                     <NativeSelect id={`cart-tpl-${index}`} value={step.templateId} onChange={(e) => update(index, { templateId: e.target.value, mapping: {} })}>
@@ -677,7 +677,7 @@ function CartEditor({ store, automation, results, onSaved }: { store: Store; aut
                   const id = `cart-${index}-${variable.replace(/[^A-Za-z0-9]/g, '-')}`;
                   const set = (next: Source | undefined) => update(index, { mapping: { ...step.mapping, [variable]: next } });
                   return (
-                    <div key={variable} data-testid={`cart-map-${index + 1}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_1fr] sm:items-end">
+                    <div key={variable} data-testid={`cart-map-${index + 1}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_minmax(0,1fr)] sm:items-end">
                       <div className="font-mono text-sm">{`{{${parseVariableKey(variable)?.placeholder ?? variable}}}`}</div>
                       <div className="grid gap-1">
                         <Label htmlFor={`src-${id}`}>Source</Label>
