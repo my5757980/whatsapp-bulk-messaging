@@ -213,7 +213,7 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
                     <span className="truncate text-xs text-muted-foreground">{c.lastMessagePreview ?? ' '}</span>
                     {c.unread > 0 && (
                       <span
-                        className="shrink-0 rounded-full bg-coral px-1.5 py-0.5 text-[11px] font-semibold leading-none text-foreground tabular-nums"
+                        className="shrink-0 rounded-full bg-marigold px-1.5 py-0.5 text-[11px] font-semibold leading-none text-marigold-foreground tabular-nums"
                         aria-label={`${c.unread} unread`}
                       >
                         {c.unread >= 99 ? '99+' : c.unread}

@@ -6,30 +6,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the design system in DESIGN.md (palette with roles, type scale, radius and depth,
+- [X] T001 Record the design system in DESIGN.md (palette with roles, type scale, radius and depth,
   motion, imagery, voice, anti-patterns) and link it from README "Design and responsiveness".
-- [ ] T002 [P] Add `gsap` 3.15.1 (exact pin) to apps/web; remove the unused `motion` dependency.
-- [ ] T003 [P] Copy the Latin variable WOFF2 files and OFL licences of Atkinson Hyperlegible Next, Atkinson
+- [X] T002 [P] Add `gsap` 3.15.1 (exact pin) to apps/web; remove the unused `motion` dependency.
+- [X] T003 [P] Copy the Latin variable WOFF2 files and OFL licences of Atkinson Hyperlegible Next, Atkinson
   Hyperlegible Mono and Bricolage Grotesque into `app/fonts/`; remove Inter and Plus Jakarta Sans.
-- [ ] T004 [P] Add the generated art (`src/assets/art/signin-conversation.webp`, `campaign-sent.webp`) and
+- [X] T004 [P] Add the generated art (`src/assets/art/signin-conversation.webp`, `campaign-sent.webp`) and
   their provenance in DESIGN.md.
 
 ## Phase 2: Foundation (blocks every story)
 
-- [ ] T005 Test: update `tests/design-contrast.test.ts` with the Relay pairs (marigold, read blue, mist) —
+- [X] T005 Test: update `tests/design-contrast.test.ts` with the Relay pairs (marigold, read blue, mist) —
   fails until the tokens exist.
-- [ ] T006 Tokens: new values and tokens in `globals.css` (palette, `--font-*`, radius scale, depth,
+- [X] T006 Tokens: new values and tokens in `globals.css` (palette, `--font-*`, radius scale, depth,
   motion durations and easings, Radix layer open/close keyframes, dark menu scrollbar).
-- [ ] T007 Fonts in `app/layout.tsx` (`--font-body`, `--font-display`, `--font-mono`; mono not preloaded).
-- [ ] T008 Test: `tests/gsap-loader.test.ts` — the loader animates nothing under reduced motion, cleans up
+- [X] T007 Fonts in `app/layout.tsx` (`--font-body`, `--font-display`, `--font-mono`; mono not preloaded).
+- [X] T008 Test: `tests/gsap-loader.test.ts` — the loader animates nothing under reduced motion, cleans up
   on unmount and leaves the final state when GSAP fails to load.
-- [ ] T009 `lib/motion/gsap.ts`: lazy `loadGsap()` and `useGsapMoment(scope, build)`.
+- [X] T009 `lib/motion/gsap.ts`: lazy `loadGsap()` and `useGsapMoment(scope, build)`.
 
 ## Phase 3: User Story 1 — a design language of our own (P1)
 
-- [ ] T010 [P] [US1] Button: sizes, press depth, busy state (`aria-busy` + spinner), icon-only size.
+- [X] T010 [P] [US1] Button: sizes, press depth, busy state (`aria-busy` + spinner), icon-only size.
 - [ ] T011 [P] [US1] Input, NativeSelect, Select, textarea: 40 px fields, inset hairline, focus ring, invalid state.
-- [ ] T012 [P] [US1] Badge and StatusBadge: dot + label, softer fills, no all caps.
+- [X] T012 [P] [US1] Badge and StatusBadge: dot + label, softer fills, no all caps.
 - [ ] T013 [P] [US1] Card, PageHeader, SubNav and Tabs (sliding marker), Table and DataTable (tabular
   numbers, sentence-case headers, row hover).
 - [ ] T014 [P] [US1] Dialog, Sheet, DropdownMenu, Popover, Tooltip, Toaster: open and close animations, depth.
@@ -37,41 +37,41 @@
 
 ## Phase 4: User Story 2 — a calm, clear frame (P1)
 
-- [ ] T016 [US2] Test (e2e): account menu holds Two-factor, Alerts and Sign out; update specs that used the
+- [X] T016 [US2] Test (e2e): account menu holds Two-factor, Alerts and Sign out; update specs that used the
   loose links (`inbox-us7-alerts`, `security-us6-2fa`, desktop sign-out).
-- [ ] T017 [US2] `components/shell/account-menu.tsx`; TopBar uses it (search, assistant, bell, account).
-- [ ] T018 [US2] SideNav: sentence-case group names, active marker, compact rhythm, dark scrollbar.
+- [X] T017 [US2] `components/shell/account-menu.tsx`; TopBar uses it (search, assistant, bell, account).
+- [X] T018 [US2] SideNav: sentence-case group names, active marker, compact rhythm, dark scrollbar.
 - [ ] T019 [US2] MobileDrawer and the phone tab bar in the new language.
 
 ## Phase 5: User Story 3 — a home page with a pulse (P1)
 
-- [ ] T020 [US3] Test (unit): `journeyStages()` shares and labels; ledger entries per role.
-- [ ] T021 [US3] Test (e2e): `home-us5` — band numbers equal the overview, ledger links by label, two
+- [X] T020 [US3] Test (unit): `journeyStages()` shares and labels; ledger entries per role.
+- [X] T021 [US3] Test (e2e): `home-us5` — band numbers equal the overview, ledger links by label, two
   columns at 390 px, page height at 390 px.
-- [ ] T022 [US3] `components/overview/journey-band.tsx` with the GSAP drawing sequence.
-- [ ] T023 [US3] `components/overview/ledger.tsx` replacing OverviewCards; "needs you" list.
-- [ ] T024 [US3] Home page composition, home skeleton to match, first steps restyled.
+- [X] T022 [US3] `components/overview/journey-band.tsx` with the GSAP drawing sequence.
+- [X] T023 [US3] `components/overview/ledger.tsx` replacing OverviewCards; "needs you" list.
+- [X] T024 [US3] Home page composition, home skeleton to match, first steps restyled.
 
 ## Phase 6: User Story 4 — imagery and moments (P2)
 
-- [ ] T025 [US4] Sign-in layout with the art (next/image, blur placeholder, sizes), GSAP entrance.
-- [ ] T026 [US4] KeyMoment "campaign is on its way" with the art and a short flight.
-- [ ] T027 [P] [US4] Restyle the SVG illustrations to the Relay palette.
+- [X] T025 [US4] Sign-in layout with the art (next/image, blur placeholder, sizes), GSAP entrance.
+- [X] T026 [US4] KeyMoment "campaign is on its way" with the art and a short flight.
+- [X] T027 [P] [US4] Restyle the SVG illustrations to the Relay palette.
 
 ## Phase 7: User Story 5 — motion with a purpose (P2)
 
-- [ ] T028 [US5] Live chat list: FLIP reorder when a chat moves to the top (GSAP Flip).
-- [ ] T029 [US5] motion-us3: keep reduced-motion, page-change and CLS checks green; add the home band.
+- [X] T028 [US5] Live chat list: FLIP reorder when a chat moves to the top (GSAP Flip).
+- [X] T029 [US5] motion-us3: keep reduced-motion, page-change and CLS checks green; add the home band.
 
 ## Phase 8: User Story 6 — lists, forms and detail pages (P2)
 
-- [ ] T030 [US6] Live chat: bubbles with tails and ticks, composer tools grouped, profile section labels.
+- [X] T030 [US6] Live chat: bubbles with tails and ticks, composer tools grouped, profile section labels.
 - [ ] T031 [P] [US6] Campaigns, contacts, templates lists and detail headers.
 - [ ] T032 [P] [US6] Forms: campaign wizard, template editor, settings pages.
-- [ ] T033 [P] [US6] Remove all-caps section labels app-wide (profile pane, reports, settings).
+- [X] T033 [P] [US6] Remove all-caps section labels app-wide (profile pane, reports, settings).
 
 ## Phase 9: Polish and verification
 
 - [ ] T034 Render key screens at 390, 768, 1440 and 1920 px, critique, fix (DESIGN.md "QA notes").
-- [ ] T035 CI: build-test, e2e (screens strict), web-perf within budget.
-- [ ] T036 Release checklist `checklists/release.md`.
+- [X] T035 CI: build-test, e2e (screens strict), web-perf within budget.
+- [X] T036 Release checklist `checklists/release.md`.

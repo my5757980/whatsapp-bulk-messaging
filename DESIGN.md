@@ -136,7 +136,19 @@ screens invite the next step. No middle-dot meta strings where a label would be 
 - Fade-and-rise on every section; hover lifts on things that are not clickable.
 - WhatsApp's own logo, colours or marks.
 
-## 10. Accessibility floor
+## 10. QA notes (render → inspect → fix)
+
+Rendered with Playwright on the demo API and checked by the CI screen check (88 screens × 11 widths):
+
+- Sign-in at 1440 and 390 px: the line and the card share one left edge; a duplicated sentence went;
+  the form never waits for the entrance animation.
+- Home at 390, 768, 1440 and 1920 px: long amounts wrap in the ledger; the setup guide folds done steps
+  into chips; the band is two by two on phones and tablets; six ledger columns on wide screens.
+- Live chat at 1440 px: the reply tools are one quiet row, read ticks are blue, unread counts marigold.
+- CI found and we fixed: the account button's name (label in name), names that clashed in the specs,
+  long template names at 320 px, the page-change sample size.
+
+## 11. Accessibility floor
 
 44 px touch targets below 1024 px; visible focus (2 px lagoon ring, 2 px offset); AA contrast; reduced
 motion respected; the screen check (`e2e/screens.spec.ts`) holds all 88 screens to this at 11 widths.

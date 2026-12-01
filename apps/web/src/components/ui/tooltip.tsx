@@ -68,7 +68,7 @@ export function Tooltip({
             <span
               aria-hidden
               style={place}
-              className={cn('pointer-events-none fixed z-[60] max-w-xs rounded-md bg-ink px-2.5 py-1.5 text-xs font-medium text-ink-foreground shadow-overlay', className)}
+              className={cn('pointer-events-none fixed z-[60] max-w-xs animate-layer-in rounded-md bg-ink px-2.5 py-1.5 text-xs font-medium text-ink-foreground shadow-overlay', className)}
             >
               {content}
             </span>,
