@@ -1,0 +1,99 @@
+# Production stack on one server, behind the host's reverse proxy (docs/go-live.md, C1-C4).
+#
+# Secrets live in ops/deploy/.env, written by deploy.sh on the server the first time (git ignores it).
+# Nothing listens on a public port: the reverse proxy reaches the web app on 127.0.0.1:3101 and the api
+# (its /api and /l routes) on 127.0.0.1:4101. The database starts empty: migrations, then one admin.
+name: wbm
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://wbm:${POSTGRES_PASSWORD:?run deploy.sh}@postgres:5432/wbm
+  REDIS_URL: redis://redis:6379
+  S3_ENDPOINT: http://minio:9000
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wbm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy.sh}
+      POSTGRES_DB: wbm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wbm']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    # noeviction + AOF are required by BullMQ (001 research R6); the api refuses to start otherwise.
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+
+  minio:
+    # MinIO stopped publishing community images (Oct 2025); Chainguard's free MinIO image is a drop-in.
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: ['server', '/data']
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?run deploy.sh}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?run deploy.sh}
+    volumes:
+      - miniodata:/data
+
+  migrate:
+    image: wbm-migrate
+    profiles: ['tools']
+    env_file: .env
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: wbm-api
+    restart: unless-stopped
+    env_file: .env
+    environment: *api-env
+    ports:
+      - '127.0.0.1:4101:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  worker:
+    image: wbm-api
+    restart: unless-stopped
+    command: ['node', 'dist/worker.js']
+    env_file: .env
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  web:
+    image: wbm-web
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-WhatsApp Platform}
+    ports:
+      - '127.0.0.1:3101:3000'
+    depends_on:
+      - api
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  miniodata: {}
