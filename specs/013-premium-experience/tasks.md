@@ -28,12 +28,12 @@
 ## Phase 3: User Story 1 — a design language of our own (P1)
 
 - [X] T010 [P] [US1] Button: sizes, press depth, busy state (`aria-busy` + spinner), icon-only size.
-- [ ] T011 [P] [US1] Input, NativeSelect, Select, textarea: 40 px fields, inset hairline, focus ring, invalid state.
+- [X] T011 [P] [US1] Input, NativeSelect, Select, textarea: 40 px fields, inset hairline, focus ring, invalid state.
 - [X] T012 [P] [US1] Badge and StatusBadge: dot + label, softer fills, no all caps.
-- [ ] T013 [P] [US1] Card, PageHeader, SubNav and Tabs (sliding marker), Table and DataTable (tabular
+- [X] T013 [P] [US1] Card, PageHeader, SubNav and Tabs (sliding marker), Table and DataTable (tabular
   numbers, sentence-case headers, row hover).
-- [ ] T014 [P] [US1] Dialog, Sheet, DropdownMenu, Popover, Tooltip, Toaster: open and close animations, depth.
-- [ ] T015 [P] [US1] Skeleton and EmptyState: mist surfaces, illustration palette.
+- [X] T014 [P] [US1] Dialog, Sheet, DropdownMenu, Popover, Tooltip, Toaster: open and close animations, depth.
+- [X] T015 [P] [US1] Skeleton and EmptyState: mist surfaces, illustration palette.
 
 ## Phase 4: User Story 2 — a calm, clear frame (P1)
 
@@ -41,7 +41,7 @@
   loose links (`inbox-us7-alerts`, `security-us6-2fa`, desktop sign-out).
 - [X] T017 [US2] `components/shell/account-menu.tsx`; TopBar uses it (search, assistant, bell, account).
 - [X] T018 [US2] SideNav: sentence-case group names, active marker, compact rhythm, dark scrollbar.
-- [ ] T019 [US2] MobileDrawer and the phone tab bar in the new language.
+- [X] T019 [US2] MobileDrawer and the phone tab bar in the new language.
 
 ## Phase 5: User Story 3 — a home page with a pulse (P1)
 
@@ -72,6 +72,6 @@
 
 ## Phase 9: Polish and verification
 
-- [ ] T034 Render key screens at 390, 768, 1440 and 1920 px, critique, fix (DESIGN.md "QA notes").
+- [X] T034 Render key screens at 390, 768, 1440 and 1920 px, critique, fix (DESIGN.md "QA notes").
 - [X] T035 CI: build-test, e2e (screens strict), web-perf within budget.
 - [X] T036 Release checklist `checklists/release.md`.
