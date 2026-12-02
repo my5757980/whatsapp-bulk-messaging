@@ -25,7 +25,8 @@ follow and are signed by name and date.
 | 6 | a81ef37 | pass | pass (no flaky spec) | **88 of 88 pass** | pass | tabs thumb, select and tooltip animation, empty-state mist plate, marigold unread counts |
 | 7 | 03b2b00 | fail (audit) | skipped | skipped | skipped | new high advisories for minimatch (under @nestjs/cli) on every branch |
 | 8 | d4c5212 | pass | 2 failed | **88 of 88 pass** | pass | flows-us3 clicked "Start a flow" on the chat still on screen while the next one loaded; app-us1 reloaded before the service worker was active (the e2e server runs next dev) |
-| 9 | (next) | | | | | both specs wait for the state they need (the chosen chat's header; an active worker) |
+| 9 | 4ce28af | pass | 1 failed | **88 of 88 pass** | pass | flows-us3 and app-us1 pass; the page-change check timed the runner, not the motion (347-505 ms for a 260 ms animation) |
+| 10 | (next) | | | | | the page-change check reads the transition's own animation timing, and still fails a transition that has not settled in 1.5 s |
 
 ## 2. Owner's review (on the running app)
 
