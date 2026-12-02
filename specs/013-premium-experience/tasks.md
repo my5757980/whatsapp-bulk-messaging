@@ -66,8 +66,8 @@
 ## Phase 8: User Story 6 — lists, forms and detail pages (P2)
 
 - [X] T030 [US6] Live chat: bubbles with tails and ticks, composer tools grouped, profile section labels.
-- [ ] T031 [P] [US6] Campaigns, contacts, templates lists and detail headers.
-- [ ] T032 [P] [US6] Forms: campaign wizard, template editor, settings pages.
+- [X] T031 [P] [US6] Campaigns, contacts, templates lists and detail headers.
+- [X] T032 [P] [US6] Forms: campaign wizard, template editor, settings pages.
 - [X] T033 [P] [US6] Remove all-caps section labels app-wide (profile pane, reports, settings).
 
 ## Phase 9: Polish and verification

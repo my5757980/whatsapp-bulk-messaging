@@ -5,13 +5,13 @@ follow and are signed by name and date.
 
 ## 1. Automated gates (CI on pull request #16)
 
-- [ ] `build-test` green: lint, type-check, unit tests (contrast pairs, GSAP loader, journey, FLIP), API
+- [x] `build-test` green: lint, type-check, unit tests (contrast pairs, GSAP loader, journey, FLIP), API
   unit tests for the public pages.
-- [ ] `e2e-smoke` green, with the strict screen check on all 88 screens at 11 widths (overflow, 44 px touch
+- [x] `e2e-smoke` green, with the strict screen check on all 88 screens at 11 widths (overflow, 44 px touch
   targets, axe, layout pattern) and motion-us3 (reduced motion, page change ≤ 400 ms, CLS < 0.1).
-- [ ] `web-perf` green: first-load JavaScript within +25 KB of `main` on every route (GSAP stays out of
+- [x] `web-perf` green: first-load JavaScript within +25 KB of `main` on every route (GSAP stays out of
   first loads); LCP ≤ 2.5 s, INP ≤ 200 ms, CLS < 0.1 on the throttled phone.
-- [ ] Secret scan and Docker images green.
+- [x] Secret scan and Docker images green.
 
 **CI rounds**
 
@@ -26,7 +26,7 @@ follow and are signed by name and date.
 | 7 | 03b2b00 | fail (audit) | skipped | skipped | skipped | new high advisories for minimatch (under @nestjs/cli) on every branch |
 | 8 | d4c5212 | pass | 2 failed | **88 of 88 pass** | pass | flows-us3 clicked "Start a flow" on the chat still on screen while the next one loaded; app-us1 reloaded before the service worker was active (the e2e server runs next dev) |
 | 9 | 4ce28af | pass | 1 failed | **88 of 88 pass** | pass | flows-us3 and app-us1 pass; the page-change check timed the runner, not the motion (347-505 ms for a 260 ms animation) |
-| 10 | (next) | | | | | the page-change check reads the transition's own animation timing, and still fails a transition that has not settled in 1.5 s |
+| 10 | 777dab2 | pass | pass (no flaky spec) | **88 of 88 pass** | pass | **every gate green in one run** (2026-12-02) |
 
 ## 2. Owner's review (on the running app)
 
