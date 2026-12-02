@@ -61,7 +61,6 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
   const groups = visibleGroups(can);
   const settings = can(SETTINGS_ITEM.permission) ? SETTINGS_ITEM : null;
   const unreadCount = unread.data?.total ?? 0;
-  const member = `${me.data.name} · ${me.data.role.toLowerCase()}`;
   const paletteGroups = settings ? [...groups, { id: 'settings', label: 'Settings', items: [settings] }] : groups;
   const edge = EDGE_TO_EDGE.some((route) => route.test(pathname));
   // The screen's layout pattern on its root, from one list (T048).
@@ -81,14 +80,16 @@ export function AppShell({ appName, children }: { appName: string; children: Rea
                 pathname={pathname}
                 unread={unreadCount}
                 canChat={canChat}
-                member={member}
+                name={me.data.name}
+                role={me.data.role}
                 onSignOut={signOut}
               />
             }
             search={<CommandPalette groups={paletteGroups} />}
             canChat={canChat}
             canAssist={can('assistant.use')}
-            member={member}
+            name={me.data.name}
+            role={me.data.role}
             onSignOut={signOut}
           />
           {mustSetUp && !pathname.startsWith('/account/two-factor') ? (

@@ -65,7 +65,8 @@ export function EmptyState({
       data-empty-state={variant}
       className={cn('mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-10 text-center', className)}
     >
-      <div className="w-40 sm:w-48">{illustration ?? (art && variant === 'empty' ? <ScreenPicture art={art} decorative /> : <Art decorative />)}</div>
+      {/* Feature 013 (DESIGN.md "Colour"): the picture sits on the mist plate of the Relay art. */}
+      <div className="w-44 rounded-2xl bg-mist/70 p-3 sm:w-52">{illustration ?? (art && variant === 'empty' ? <ScreenPicture art={art} decorative /> : <Art decorative />)}</div>
       <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {(action || (variant === 'nothing-found' && onClearFilters)) && (

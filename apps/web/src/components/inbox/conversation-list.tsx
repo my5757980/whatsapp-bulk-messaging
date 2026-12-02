@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LiveHighlight } from '@/components/motion/live-highlight';
 import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
+import { flipMoves } from '@/lib/motion/flip';
+import { loadGsap, loadedGsap, prefersReducedMotion } from '@/lib/motion/gsap';
 import { api } from '@/lib/api-client';
 import { CHAT_LIST_TABS, chatListFilters, chatTime, useConversations, useInboxNumbers, type ChatListTab } from '@/lib/inbox-queries';
 import { initials } from '@/lib/initials';
@@ -60,6 +62,30 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
   const list = useConversations(chatListFilters({ tab, q, numberId, tagId, mine }));
   const counts = list.data?.pages[0]?.counts;
   const chats = list.data?.pages.flatMap((p) => p.items) ?? [];
+
+  // Feature 013 (FR-010): when a customer writes and their chat jumps to the top, the rows slide to their
+  // new places (FLIP) instead of jumping, so the member sees what moved. GSAP is fetched once in the
+  // background; until it is there, or with reduced motion, rows simply take their new places.
+  const listRef = useRef<HTMLUListElement>(null);
+  const tops = useRef<Map<string, number>>(new Map());
+  const order = chats.map((c) => c.id).join(',');
+  useEffect(() => {
+    if (!prefersReducedMotion()) void loadGsap().catch(() => undefined);
+  }, []);
+  useLayoutEffect(() => {
+    const box = listRef.current;
+    if (!box) return;
+    const next = new Map<string, number>();
+    box.querySelectorAll<HTMLElement>('[data-flip-id]').forEach((row) => next.set(row.dataset.flipId ?? '', row.offsetTop));
+    const gsap = loadedGsap();
+    if (gsap && !prefersReducedMotion()) {
+      for (const move of flipMoves(tops.current, next)) {
+        const row = box.querySelector<HTMLElement>(`[data-flip-id="${CSS.escape(move.id)}"]`);
+        if (row) gsap.fromTo(row, { y: move.from }, { y: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
+      }
+    }
+    tops.current = next;
+  }, [order]);
   const filtered = Boolean(q || numberId || tagId || mine);
 
   return (
@@ -128,7 +154,7 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
           </label>
         </div>
       </div>
-      <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5" data-testid="conversation-list">
+      <ul ref={listRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5" data-testid="conversation-list">
         {list.isLoading && <ListSkeleton />}
         {!list.isLoading && chats.length === 0 && (
           <li>
@@ -156,7 +182,7 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
           const name = c.contactName ?? c.phone ?? 'Unknown contact';
           const active = selectedId === c.id;
           return (
-            <li key={c.id} className={STAGGER_CLASS} style={staggerStyle(index)}>
+            <li key={c.id} data-flip-id={c.id} className={STAGGER_CLASS} style={staggerStyle(index)}>
               <button
                 onClick={() => onSelect(c.id)}
                 aria-current={active ? 'true' : undefined}
@@ -187,7 +213,7 @@ export function ConversationList({ selectedId, onSelect }: { selectedId: string 
                     <span className="truncate text-xs text-muted-foreground">{c.lastMessagePreview ?? ' '}</span>
                     {c.unread > 0 && (
                       <span
-                        className="shrink-0 rounded-full bg-coral px-1.5 py-0.5 text-[11px] font-semibold leading-none text-foreground tabular-nums"
+                        className="shrink-0 rounded-full bg-marigold px-1.5 py-0.5 text-[11px] font-semibold leading-none text-marigold-foreground tabular-nums"
                         aria-label={`${c.unread} unread`}
                       >
                         {c.unread >= 99 ? '99+' : c.unread}

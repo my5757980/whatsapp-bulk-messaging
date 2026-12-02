@@ -1,12 +1,11 @@
 'use client';
 
 import { FIRST_STEPS, type FirstStep } from '@wbm/shared';
-import { CheckCircle2, Circle, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFirstSteps } from '@/lib/overview';
-import { cn } from '@/lib/utils';
 
 const STEP: Record<FirstStep, { title: string; text: string; href: string }> = {
   numberConnected: { title: 'Connect a WhatsApp number', text: 'The number your company sends from.', href: '/numbers/connect' },
@@ -46,10 +45,14 @@ export function FirstSteps({ userId }: { userId: string }) {
     setHidden(true);
   };
 
+  const remaining = FIRST_STEPS.filter((step) => !steps.data[step]);
+  const finished = FIRST_STEPS.filter((step) => steps.data[step]);
+
+  // Feature 013 (DESIGN.md "Layout"): what is left comes first, as full rows; what is done folds into
+  // small chips, so the guide gets shorter as the admin goes. Every step stays a link to its page.
   return (
-    <section aria-labelledby="first-steps" className="relative grid gap-4 overflow-hidden rounded-xl border bg-card p-5 shadow-soft" data-testid="first-steps">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary-soft" />
-      <div className="relative flex items-start justify-between gap-3">
+    <section aria-labelledby="first-steps" className="grid gap-4 rounded-xl border bg-card p-5 shadow-soft" data-testid="first-steps">
+      <div className="flex items-start justify-between gap-3">
         <div className="grid gap-1">
           <h2 id="first-steps" className="font-display text-h3 font-semibold">
             Get set up
@@ -62,34 +65,46 @@ export function FirstSteps({ userId }: { userId: string }) {
           <X className="h-4 w-4" aria-hidden />
         </Button>
       </div>
-      <div className="relative h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={FIRST_STEPS.length} aria-valuenow={done}>
-        <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary-bright transition-[width] duration-500" style={{ width: `${(done / FIRST_STEPS.length) * 100}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Setup" aria-valuemin={0} aria-valuemax={FIRST_STEPS.length} aria-valuenow={done}>
+        <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(done / FIRST_STEPS.length) * 100}%` }} />
       </div>
-      <ol className="relative grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {FIRST_STEPS.map((step) => {
-          const complete = steps.data[step];
-          const Icon = complete ? CheckCircle2 : Circle;
-          return (
+      {remaining.length > 0 ? (
+        <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {remaining.map((step) => (
             <li key={step}>
               <Link
                 href={STEP[step].href}
-                className={cn(
-                  'flex min-h-11 items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent',
-                  complete && 'border-transparent bg-success-soft/60',
-                )}
+                className="group/step flex min-h-11 items-start gap-3 rounded-lg border p-3 transition-[background-color,border-color] duration-(--dur-fast) hover:border-primary/40 hover:bg-mist/50"
                 data-step={step}
-                data-done={complete || undefined}
               >
-                <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', complete ? 'text-success' : 'text-muted-foreground')} aria-hidden />
-                <span className="grid gap-0.5">
-                  <span className={cn('text-sm font-medium', complete && 'text-muted-foreground line-through decoration-1')}>{STEP[step].title}</span>
-                  <span className="text-xs text-muted-foreground">{complete ? 'Done' : STEP[step].text}</span>
+                <Circle className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="text-sm font-medium">{STEP[step].title}</span>
+                  <span className="text-xs text-muted-foreground">{STEP[step].text}</span>
                 </span>
+                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-[translate,color] duration-(--dur-fast) group-hover/step:translate-x-0.5 group-hover/step:text-primary" aria-hidden />
               </Link>
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ol>
+      ) : null}
+      {finished.length > 0 ? (
+        <ul aria-label="Done" className="flex flex-wrap gap-2">
+          {finished.map((step) => (
+            <li key={step}>
+              <Link
+                href={STEP[step].href}
+                className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-medium text-success-soft-foreground transition-colors duration-(--dur-fast) hover:bg-success-soft/70 max-lg:min-h-11"
+                data-step={step}
+                data-done
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                {STEP[step].title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

@@ -44,7 +44,7 @@ function Steps({ current }: { current: number }) {
             <span
               className={cn(
                 'grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors duration-200',
-                here && 'bg-primary text-primary-foreground shadow-soft',
+                here && 'bg-primary text-primary-foreground shadow-soft ring-4 ring-primary/15',
                 done && 'bg-primary-soft text-primary-soft-foreground',
                 !here && !done && 'border bg-card text-muted-foreground',
               )}
@@ -54,7 +54,12 @@ function Steps({ current }: { current: number }) {
             <span className={cn('truncate text-sm', here ? 'font-medium text-foreground' : 'text-muted-foreground max-sm:sr-only')}>
               {n}. {label}
             </span>
-            {n < STEPS.length && <span aria-hidden className={cn('h-px min-w-3 flex-1 transition-colors duration-200', done ? 'bg-primary' : 'bg-border')} />}
+            {/* Feature 013 (DESIGN.md "Motion"): the line to the next step fills from the left when this step is done. */}
+            {n < STEPS.length && (
+              <span aria-hidden className="relative h-0.5 min-w-3 flex-1 overflow-hidden rounded-full bg-border">
+                <span className={cn('absolute inset-0 origin-left rounded-full bg-primary transition-transform duration-(--dur-emphasis) ease-(--ease-out-expo)', done ? 'scale-x-100' : 'scale-x-0')} />
+              </span>
+            )}
           </li>
         );
       })}
@@ -88,7 +93,7 @@ function MessagePreview({ templateId }: { templateId: string | null }) {
         <span className="truncate text-xs font-normal text-muted-foreground">{template?.name ?? 'No template yet'}</span>
       </button>
       <div className={cn('mt-3 rounded-xl border bg-card p-4 shadow-soft xl:mt-0 xl:block', open ? 'block' : 'hidden')}>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
+        <p className="mb-3 text-xs font-semibold text-muted-foreground">Preview</p>
         {template ? (
           <TemplatePreview draft={componentsToDraft(template.components)} />
         ) : (

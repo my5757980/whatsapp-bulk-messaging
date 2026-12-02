@@ -37,7 +37,7 @@ export function EventPicker({ value, onChange, disabled }: { value: EventType[];
       <legend className="text-sm font-medium">Events</legend>
       {GROUPS.map(({ group, types }) => (
         <div key={group} className="grid gap-1.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{GROUP_LABEL[group]}</div>
+          <div className="text-xs font-medium text-muted-foreground">{GROUP_LABEL[group]}</div>
           {types.map((type) => (
             <label key={type} className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4" checked={chosen.has(type)} onChange={(e) => toggle(type, e.target.checked)} />

@@ -6,9 +6,9 @@ import { formatNumber } from '@/lib/format';
 import { dayLabel, TREND_SERIES, type TrendDay } from '@/lib/overview';
 
 // Feature 012 (T070, US5): the drawing of messages per day, inside the box `Trend` sizes (trend.tsx). Two
-// series only (Sent, Read), whose token colours pass the colour-vision checks for every pair (dataviz
-// validator: lagoon chart-1 and iris chart-3, all-pairs CVD ΔE 18.8). 2px lines, an area wash for Sent,
-// end dots with a surface ring, hairline horizontal grid and a crosshair tooltip with both values.
+// series only: Sent in lagoon (chart-1) and Read in the read-receipt blue (chart-2, feature 013), dashed so
+// the two never rest on colour alone. 2px lines, an area wash for Sent, end dots with a surface ring,
+// hairline horizontal grid and a crosshair tooltip with both values.
 // Loaded with next/dynamic, so the chart library never sits in a page's first load.
 
 /** The token colours as the browser resolves them (SVG attributes cannot read CSS variables everywhere). */
@@ -79,11 +79,12 @@ export default function TrendCanvas({ days }: { days: TrendDay[] }) {
           type="monotone"
           dataKey="read"
           name="Read"
-          stroke={tokens['--chart-3']}
+          stroke={tokens['--chart-2']}
           strokeWidth={2}
+          strokeDasharray="6 4"
           strokeLinejoin="round"
           strokeLinecap="round"
-          dot={endDot(days.length - 1, tokens['--chart-3'], tokens['--card'])}
+          dot={endDot(days.length - 1, tokens['--chart-2'], tokens['--card'])}
           activeDot={{ r: 5, stroke: tokens['--card'], strokeWidth: 2 }}
         />
       </ComposedChart>

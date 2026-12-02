@@ -80,6 +80,9 @@ test('US3: hand-over waits for an agent; a member starts a flow and a reply stop
   const open = page.getByTestId('conversation-row').filter({ hasText: second.name });
   await diag.check(() => expect(open).toBeVisible({ timeout: 15_000 }));
   await open.click();
+  // The chat opened before stays on screen until the navigation lands: starting a flow there would open
+  // that chat's dialog, which goes away with it. Wait for the chosen chat's header first.
+  await expect(page.getByRole('region', { name: 'Chat', exact: true }).getByRole('heading', { name: second.name })).toBeVisible();
   await page.getByRole('button', { name: 'Start a flow', exact: true }).click();
   await page.getByLabel('Flow', { exact: true }).selectOption({ label: flowName });
   await page.getByRole('button', { name: 'Start flow', exact: true }).click();

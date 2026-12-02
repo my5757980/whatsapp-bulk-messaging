@@ -1,6 +1,7 @@
 'use client';
 
 import { formatMinor } from '@wbm/shared';
+import { AlertTriangle, Check, CheckCheck, Clock3 } from 'lucide-react';
 import type { AiItemPayload, ChatItem, ChatItemStatus } from '@/lib/inbox-types';
 import { cn } from '@/lib/utils';
 import { ChatOrderCard } from './chat-order-card';
@@ -25,10 +26,17 @@ export function Ticks({ status }: { status: ChatItemStatus | null }) {
     READ: 'Read',
     FAILED: 'Failed',
   };
-  const symbol = status === 'QUEUED' || status === 'SENDING' ? '🕓' : status === 'SENT' ? '✓' : status === 'FAILED' ? '⚠' : '✓✓';
+  // Feature 013 (DESIGN.md "Colour"): drawn ticks, and read in the read-receipt blue.
+  const Icon = status === 'QUEUED' || status === 'SENDING' ? Clock3 : status === 'SENT' ? Check : status === 'FAILED' ? AlertTriangle : CheckCheck;
   return (
-    <span title={label[status]} aria-label={label[status]} className={cn('ml-1 text-xs', status === 'READ' && 'font-semibold text-info', status === 'FAILED' && 'text-destructive')}>
-      {symbol}
+    <span
+      role="img"
+      title={label[status]}
+      aria-label={label[status]}
+      data-status={status}
+      className={cn('ml-0.5 inline-flex', status === 'READ' ? 'text-read' : status === 'FAILED' ? 'text-destructive' : 'text-muted-foreground')}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden strokeWidth={status === 'READ' ? 2.5 : 2} />
     </span>
   );
 }

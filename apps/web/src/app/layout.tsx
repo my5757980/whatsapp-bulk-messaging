@@ -6,18 +6,28 @@ import { APP_THEME_COLOR } from '@/lib/app/brand';
 import { Providers } from './providers';
 import './globals.css';
 
-// Feature 012 (research R2): self-hosted variable fonts, so builds and pages need no network.
-const inter = localFont({
-  src: './fonts/inter-latin-wght-normal.woff2',
-  variable: '--font-inter',
-  weight: '100 900',
-  display: 'swap',
-});
-const jakarta = localFont({
-  src: './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
-  variable: '--font-jakarta',
+// Self-hosted variable fonts, so builds and pages need no network (012 R2). Feature 013 (DESIGN.md, Type):
+// Atkinson Hyperlegible Next for everything people read and type (phone numbers, codes and names stay
+// unambiguous), Bricolage Grotesque for headings and key numbers, and the Mono cut only for codes and
+// template variables (not preloaded: few pages show it).
+const body = localFont({
+  src: './fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+  variable: '--font-body',
   weight: '200 800',
   display: 'swap',
+});
+const headline = localFont({
+  src: './fonts/bricolage-grotesque-latin-wght-normal.woff2',
+  variable: '--font-headline',
+  weight: '200 800',
+  display: 'swap',
+});
+const code = localFont({
+  src: './fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2',
+  variable: '--font-code',
+  weight: '200 800',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -39,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="en" className={`${body.variable} ${headline.variable} ${code.variable}`}>
       <body className="min-h-screen font-sans antialiased">
         <a href="#main" className="skip-link">
           Skip to content

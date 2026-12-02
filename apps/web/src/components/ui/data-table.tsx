@@ -102,9 +102,9 @@ export function DataTable<T>({
                   {...rowProps?.(row)}
                   style={{ ...staggerStyle(index), ...rowProps?.(row)?.style }}
                   className={cn(
-                    'border-b transition-colors duration-150 hover:bg-muted/50 last:border-0',
+                    'border-b transition-colors duration-(--dur-fast) hover:bg-mist/45 last:border-0',
                     STAGGER_CLASS,
-                    'max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-start max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-lg max-md:border max-md:bg-card max-md:p-4 max-md:shadow-soft max-md:last:border',
+                    'max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-start max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:bg-card max-md:p-4 max-md:shadow-soft max-md:last:border',
                     rowProps?.(row)?.className,
                   )}
                 >

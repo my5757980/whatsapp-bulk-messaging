@@ -16,7 +16,7 @@ export function AdPreview({ version, media, pageName, goal }: { version: AdVersi
   const where = goal === 'WEBSITE' ? 'Opens your website' : goal === 'LEADS' ? 'Opens a short form' : 'Opens a WhatsApp chat';
   return (
     <aside aria-label="Ad preview" className="grid gap-3 rounded-xl border bg-card p-4 shadow-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
+      <p className="text-xs font-semibold text-muted-foreground">Preview</p>
       <div className="overflow-hidden rounded-xl border bg-background">
         <div className="flex items-center gap-2.5 p-3">
           <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { csrfHeaders, signInAsAdmin, expectLanded } from './growth-helpers';
+import { csrfHeaders, signInAsAdmin, expectLanded, signOutFromMenu } from './growth-helpers';
 import { totp } from './totp';
 
 // T067 (feature 010, quickstart US6 row): a member turns on two-factor sign-in with codes computed from the
@@ -50,7 +50,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     await expect(member.getByTestId('two-factor-status')).toHaveText('On');
 
     // 2. Signing in again needs a code (the next step: each code works once).
-    await member.getByRole('button', { name: 'Sign out' }).click();
+    await signOutFromMenu(member);
     // Signing out ends with its own page load; going to /login before it lands would be cut off.
     await expect(member).toHaveURL(/\/login/);
     await passwordStep(member, email);
@@ -71,7 +71,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     const newEmail = `tfa.new.${suffix}@company.test`;
     const newcomer = await invite(page, browser, newEmail, `Newcomer ${suffix}`);
     await expect(newcomer.getByTestId('two-factor-banner')).toBeVisible();
-    await newcomer.getByRole('button', { name: 'Sign out' }).click();
+    await signOutFromMenu(newcomer);
     await expect(newcomer).toHaveURL(/\/login/);
     await passwordStep(newcomer, newEmail);
     await newcomer.getByRole('button', { name: 'Start setup' }).click();

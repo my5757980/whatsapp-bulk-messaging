@@ -22,7 +22,7 @@ export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
 }
 
 export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
-  return <tr className={cn('border-b transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary-soft', className)} {...props} />;
+  return <tr className={cn('border-b transition-colors duration-(--dur-fast) hover:bg-mist/45 data-[state=selected]:bg-primary-soft', className)} {...props} />;
 }
 
 export function TableHead({ className, ...props }: ComponentProps<'th'>) {

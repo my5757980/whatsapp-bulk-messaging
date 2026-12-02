@@ -37,7 +37,7 @@ export function SelectContent({
         position={position}
         sideOffset={4}
         className={cn(
-          'relative z-50 max-h-80 min-w-32 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-overlay data-[state=open]:animate-rise',
+          'relative z-50 max-h-80 min-w-32 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-overlay data-[state=open]:animate-layer-in data-[state=closed]:animate-layer-out',
           className,
         )}
         {...props}

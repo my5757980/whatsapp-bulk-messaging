@@ -65,7 +65,29 @@ export function PageSkeleton({ variant = 'list', label = 'Loading content' }: { 
       {variant === 'list' && <ListShape />}
       {variant === 'home' && (
         <>
-          <CardsGrid cards={4} />
+          {/* Feature 013: the journey band and the ledger, so nothing moves when the numbers arrive (CLS). */}
+          <div className="grid gap-5 rounded-2xl bg-mist p-5 sm:p-6">
+            <Skeleton className="h-6 w-64 max-w-full" />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="grid gap-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-9 w-28" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              ))}
+            </div>
+            <Skeleton className="h-10 w-full rounded-full sm:h-12" />
+          </div>
+          <div className="grid grid-cols-2 overflow-hidden rounded-xl border bg-card lg:grid-cols-3">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="grid gap-2 border-l border-t p-4 sm:p-5">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-7 w-16" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+            ))}
+          </div>
           <div className="grid gap-4 rounded-xl border bg-card p-5">
             <Skeleton className="h-6 w-40" />
             <Skeleton className="h-64 w-full rounded-lg" />

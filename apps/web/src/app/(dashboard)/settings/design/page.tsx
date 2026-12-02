@@ -23,12 +23,15 @@ import { StatCard } from '@/components/ui/stat-card';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { STATUS, type StatusDomain } from '@/lib/design/status';
 
-/** The colour tokens of Lagoon & Ink, in pairs of surface and the text that sits on it. */
+/** The Relay colour tokens (DESIGN.md "Colour"), in pairs of surface and the text that sits on it. */
 const SWATCHES: Array<{ name: string; surface: string; text: string; use: string }> = [
-  { name: 'Ink', surface: 'bg-ink', text: 'text-ink-foreground', use: 'The menu, the sign-in panel, tooltips' },
-  { name: 'Primary', surface: 'bg-primary', text: 'text-primary-foreground', use: 'Main actions, active places, links' },
+  { name: 'Harbor ink', surface: 'bg-ink', text: 'text-ink-foreground', use: 'The menu, tooltips, the scrim behind dialogs' },
+  { name: 'Lagoon', surface: 'bg-primary', text: 'text-primary-foreground', use: 'Main actions, the active place, links' },
+  { name: 'Mist', surface: 'bg-mist', text: 'text-mist-foreground', use: 'The home band, sign-in, moments and empty states' },
+  { name: 'Marigold', surface: 'bg-marigold', text: 'text-marigold-foreground', use: 'Someone is waiting on a person: unread chats, waiting customers' },
+  { name: 'Read blue', surface: 'bg-read', text: 'text-read-foreground', use: 'Read receipts, "read" in charts, information' },
   { name: 'Primary soft', surface: 'bg-primary-soft', text: 'text-primary-soft-foreground', use: 'Selected rows, our chat bubbles' },
-  { name: 'Coral', surface: 'bg-coral', text: 'text-foreground', use: 'Unread counts, highlights in pictures' },
+  { name: 'Coral', surface: 'bg-coral', text: 'text-foreground', use: 'Accents in pictures only' },
   { name: 'AI', surface: 'bg-ai', text: 'text-ai-foreground', use: 'Everything the AI agent or assistant does' },
   { name: 'Success', surface: 'bg-success-soft', text: 'text-success-soft-foreground', use: 'Delivered, paid, opted in' },
   { name: 'Warning', surface: 'bg-warning-soft', text: 'text-warning-text', use: 'Waiting, paused, needs a look' },
@@ -65,7 +68,7 @@ function DesignGuide() {
         <LogoMark className="h-10 w-10" />
         <div>
           <h2 className="font-display text-h2 font-semibold tracking-tight">Design guide</h2>
-          <p className="text-sm text-muted-foreground">Lagoon & Ink: the colours, type, parts and motion every screen is built from.</p>
+          <p className="text-sm text-muted-foreground">Relay: the colours, type, parts and motion every screen is built from (DESIGN.md).</p>
         </div>
       </div>
 
@@ -80,7 +83,7 @@ function DesignGuide() {
         </div>
       </Section>
 
-      <Section title="Type" description="Plus Jakarta Sans for titles and numbers that matter; Inter for everything you read.">
+      <Section title="Type" description="Bricolage Grotesque for titles and the numbers that matter; Atkinson Hyperlegible Next for everything you read and type, so phone numbers, codes and names stay unambiguous.">
         <div className="grid gap-2">
           <p className="font-display text-display font-semibold tracking-tight">Display, for the big moments</p>
           <p className="font-display text-h1 font-semibold tracking-tight">Page title</p>
@@ -119,7 +122,7 @@ function DesignGuide() {
         <div className="grid gap-3">
           {STATUS_SAMPLES.map((domain) => (
             <div key={domain} className="grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{domain}</span>
+              <span className="text-xs font-semibold text-muted-foreground">{domain.charAt(0).toUpperCase() + domain.slice(1)}</span>
               <div className="flex flex-wrap gap-2">
                 {Object.keys(STATUS[domain]).map((value) => (
                   <StatusBadge key={value} domain={domain} value={value} />

@@ -28,7 +28,7 @@ const EMPTY: ChatWidgetInput = {
   numberId: '',
   // The platform's lagoon (feature 012); companies pick their own.
   // tokens-ok: the customer's default button colour, saved as data.
-  look: { colour: '#007d65', buttonText: 'Chat with us', corner: 'BOTTOM_RIGHT', offsetX: 20, offsetY: 20, radius: 24 },
+  look: { colour: '#0e6b66', buttonText: 'Chat with us', corner: 'BOTTOM_RIGHT', offsetX: 20, offsetY: 20, radius: 24 },
   brandName: '',
   brandImageAssetId: null,
   greeting: 'Hi! How can we help you today?',
