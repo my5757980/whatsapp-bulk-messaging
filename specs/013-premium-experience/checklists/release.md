@@ -23,7 +23,8 @@ follow and are signed by name and date.
 | 4 | 8cbe74a | pass | 4 failed, 1 flaky | **88 of 88 pass** | pass | old colours in public-us6; page-change median of two samples (301, 464 ms); phone service worker control |
 | 5 | 9574211 | pass | pass (2 flaky) | **88 of 88 pass** | pass | **every gate green in one run** |
 | 6 | a81ef37 | pass | pass (no flaky spec) | **88 of 88 pass** | pass | tabs thumb, select and tooltip animation, empty-state mist plate, marigold unread counts |
-| 7 | (next) | | | | | the wizard's step line fills when a step is done (T031, T032) |
+| 7 | 03b2b00 | fail (audit) | skipped | skipped | skipped | new high advisories for minimatch (under @nestjs/cli) on every branch |
+| 8 | (next) | | | | | npm audit fix: @nestjs/cli 12.0.15, minimatch 11.0.9 (releases 12+ days old; nest build checked) |
 
 ## 2. Owner's review (on the running app)
 
