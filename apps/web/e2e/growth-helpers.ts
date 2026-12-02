@@ -21,12 +21,29 @@ export async function csrfHeaders(page: Page): Promise<Record<string, string>> {
   return { 'x-csrf-token': decodeURIComponent(csrf?.value ?? '') };
 }
 
+/** After signing in or accepting an invitation on a computer: the home page (feature 012, T071). */
+export async function expectLanded(page: Page): Promise<void> {
+  await expect(page).toHaveURL((url) => url.pathname === '/');
+}
+
+/** The account menu in the top bar (feature 013, FR-005): Alerts, Two-factor and Sign out live there. */
+export async function openAccountMenu(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /account menu$/ }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+}
+
+/** Signs out from the account menu and waits for the sign-in page. */
+export async function signOutFromMenu(page: Page): Promise<void> {
+  await openAccountMenu(page);
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+}
+
 export async function signInAsAdmin(page: Page): Promise<void> {
   await page.goto('/login');
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 }
 
 /** A connected mock number; mock-meta accepts the token "mock-token". */

@@ -1,59 +1,543 @@
 @import 'tailwindcss';
 
-/* Original design tokens (constitution Principle II: no competitor styling). */
+/*
+ * Relay design tokens (feature 013, DESIGN.md at the repository root). The palette comes from the product's
+ * own world: lagoon for actions, mist for tinted surfaces, marigold for anything waiting on a person,
+ * read-receipt blue for "read" and information, a harbor-ink frame, iris for anything AI. Every
+ * text/background pair is checked for WCAG AA in tests/design-contrast.test.ts.
+ * The shadcn-style names (primary, accent, destructive, muted…) stay, so every screen keeps working;
+ * `accent` is the soft hover surface. 012's Lagoon & Ink names are kept where screens use them.
+ */
 :root {
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.18 0.01 260);
+  --background: oklch(0.974 0.003 174.5);
+  --foreground: oklch(0.252 0.026 221.3);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 260);
-  --muted: oklch(0.96 0.005 260);
-  --muted-foreground: oklch(0.52 0.02 260);
-  --primary: oklch(0.55 0.15 160);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.01 260);
-  --secondary-foreground: oklch(0.25 0.02 260);
-  --accent: oklch(0.95 0.02 160);
-  --accent-foreground: oklch(0.25 0.05 160);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.6 0.15 150);
-  --warning: oklch(0.75 0.15 75);
-  --border: oklch(0.91 0.005 260);
-  --input: oklch(0.91 0.005 260);
-  --ring: oklch(0.55 0.15 160);
-  --radius: 0.5rem;
+  --card-foreground: oklch(0.252 0.026 221.3);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.252 0.026 221.3);
+  --muted: oklch(0.953 0.007 174.4);
+  --muted-foreground: oklch(0.491 0.023 221.2);
+
+  --primary: oklch(0.478 0.079 189);
+  --primary-foreground: oklch(0.987 0.005 183);
+  --primary-soft: oklch(0.937 0.021 178.3);
+  --primary-soft-foreground: oklch(0.397 0.065 188.9);
+  --primary-bright: oklch(0.798 0.109 178.8);
+
+  --secondary: oklch(0.953 0.007 174.4);
+  --secondary-foreground: oklch(0.291 0.028 218.8);
+  --accent: oklch(0.949 0.012 178);
+  --accent-foreground: oklch(0.362 0.056 189.7);
+
+  /* Mist: the tinted surface of heroes, the home band and empty states (the paper of the art). */
+  --mist: oklch(0.939 0.014 169.2);
+  --mist-foreground: oklch(0.323 0.04 195.3);
+
+  /* Marigold: waiting on a person (unread chats, waiting customers, pending approvals). */
+  --marigold: oklch(0.803 0.138 77.2);
+  --marigold-foreground: oklch(0.272 0.045 78.4);
+  --marigold-soft: oklch(0.959 0.033 83.7);
+  --marigold-soft-foreground: oklch(0.461 0.097 70.3);
+
+  /* Read: the read-receipt blue, for "read" in charts and statuses, and for information. */
+  --read: oklch(0.529 0.136 254.8);
+  --read-foreground: oklch(0.983 0.007 247.9);
+  --read-soft: oklch(0.945 0.018 250.6);
+  --read-soft-foreground: oklch(0.427 0.111 255.4);
+
+  --coral: oklch(0.695 0.143 35.3);
+  --coral-soft: oklch(0.95 0.021 39.4);
+  --coral-soft-foreground: oklch(0.479 0.134 35.1);
+
+  --ai: oklch(0.505 0.187 284.4);
+  --ai-foreground: oklch(0.985 0.008 293.9);
+  --ai-soft: oklch(0.942 0.024 293.6);
+  --ai-soft-foreground: oklch(0.423 0.159 285.4);
+
+  --destructive: oklch(0.53 0.168 29.2);
+  --destructive-foreground: oklch(0.984 0.008 36.6);
+  --danger-soft: oklch(0.945 0.021 28.3);
+  --danger-soft-foreground: oklch(0.453 0.148 29.3);
+
+  --success: oklch(0.515 0.112 156.4);
+  --success-foreground: oklch(0.985 0.009 161.4);
+  --success-soft: oklch(0.945 0.023 161.7);
+  --success-soft-foreground: oklch(0.435 0.093 156.3);
+
+  --warning: oklch(0.803 0.138 77.2);
+  --warning-foreground: oklch(0.272 0.045 78.4);
+  --warning-soft: oklch(0.959 0.033 83.7);
+  --warning-text: oklch(0.461 0.097 70.3);
+
+  --info: oklch(0.529 0.136 254.8);
+  --info-foreground: oklch(0.983 0.007 247.9);
+  --info-soft: oklch(0.945 0.018 250.6);
+  --info-soft-foreground: oklch(0.427 0.111 255.4);
+
+  /* Harbor ink: the frame (main menu, the scrim behind dialogs). */
+  --ink: oklch(0.239 0.028 224);
+  /* Always-white surfaces: QR codes (scanners need white) and print sheets. */
+  --paper: oklch(1 0 0);
+  /* The WhatsApp message preview: how a message looks on the customer's phone. */
+  --wa-wallpaper: oklch(0.938 0.014 84.6);
+  --wa-bubble: oklch(1 0 0);
+  --wa-link: oklch(0.51 0.121 249.7);
+  --ink-foreground: oklch(0.948 0.009 171.8);
+  --ink-muted: oklch(0.746 0.024 179.7);
+  --ink-hover: oklch(0.3 0.036 219.3);
+  --ink-active: oklch(0.352 0.044 202.1);
+
+  --border: oklch(0.914 0.01 174.3);
+  --input: oklch(0.626 0.021 204.8);
+  --ring: oklch(0.478 0.079 189);
+
+  /* Chart series: lagoon (sent), read blue (read), marigold (replied), iris, slate. */
+  --chart-1: oklch(0.557 0.094 185.4);
+  --chart-2: oklch(0.584 0.138 254.1);
+  --chart-3: oklch(0.742 0.144 71.4);
+  --chart-4: oklch(0.573 0.174 286.5);
+  --chart-5: oklch(0.75 0.016 207.1);
+
+  --radius: 0.625rem;
+
+  --shadow-color: 205deg 40% 14%;
+  /* Motion (DESIGN.md, Motion): fast answers, base changes, emphasis, and the one orchestrated moment. */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-page: 260ms;
+  --dur-emphasis: 420ms;
+  --dur-max: 600ms;
 }
 
 @theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-headline), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary-bright: var(--primary-bright);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-mist: var(--mist);
+  --color-mist-foreground: var(--mist-foreground);
+  --color-marigold: var(--marigold);
+  --color-marigold-foreground: var(--marigold-foreground);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-marigold-soft-foreground: var(--marigold-soft-foreground);
+  --color-read: var(--read);
+  --color-read-foreground: var(--read-foreground);
+  --color-read-soft: var(--read-soft);
+  --color-read-soft-foreground: var(--read-soft-foreground);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-soft-foreground: var(--coral-soft-foreground);
+  --color-ai: var(--ai);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-soft-foreground: var(--ai-soft-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-wa-wallpaper: var(--wa-wallpaper);
+  --color-wa-bubble: var(--wa-bubble);
+  --color-wa-link: var(--wa-link);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-active: var(--ink-active);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 2px);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Radius by hierarchy (DESIGN.md, Shape): chips full, controls md, items lg, panels xl, sheets 2xl. */
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 12px);
+
+  /* Depth: panels sit on a hairline and a breath of shadow; only floating layers cast a real shadow. */
+  --shadow-soft: 0 1px 0 hsl(var(--shadow-color) / 0.04), 0 1px 2px hsl(var(--shadow-color) / 0.05);
+  --shadow-raised: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 8px 20px -8px hsl(var(--shadow-color) / 0.18);
+  --shadow-overlay: 0 18px 40px -12px hsl(var(--shadow-color) / 0.3), 0 4px 12px hsl(var(--shadow-color) / 0.08);
+  --shadow-press: inset 0 1px 2px hsl(var(--shadow-color) / 0.12);
+
+  /* Fluid type (DESIGN.md, Type): display for the home band and sign-in, h1 per page, h2/h3 sections. */
+  --text-display: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+  --text-display--line-height: 1.04;
+  --text-h1: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+  --text-h1--line-height: 1.15;
+  --text-h2: 1.3125rem;
+  --text-h2--line-height: 1.25;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.35;
+
+  /* Width ranges of the spec (012 FR-002): sm 640, md 768, lg 1024, xl 1280, desk 1440, wide 1920. */
+  --breakpoint-desk: 90rem;
+  --breakpoint-wide: 120rem;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-highlight: highlight 1.2s var(--ease-standard) 1;
+  --animate-rise: rise var(--dur-base) var(--ease-soft) both;
+  /* Radix layers (FR-009): every menu, popover, tooltip, dialog and sheet opens and closes. */
+  --animate-layer-in: layer-in var(--dur-fast) var(--ease-out-expo) both;
+  --animate-layer-out: layer-out 110ms var(--ease-in-quick) both;
+  --animate-dialog-in: dialog-in var(--dur-base) var(--ease-out-expo) both;
+  --animate-dialog-out: dialog-out 140ms var(--ease-in-quick) both;
+  --animate-scrim-in: scrim-in var(--dur-base) var(--ease-standard) both;
+  --animate-scrim-out: scrim-out 140ms var(--ease-standard) both;
+  --animate-sheet-in: sheet-in var(--dur-emphasis) var(--ease-out-expo) both;
+  --animate-sheet-out: sheet-out 180ms var(--ease-in-quick) both;
+  --animate-sheet-up: sheet-up var(--dur-emphasis) var(--ease-out-expo) both;
+  --animate-sheet-down: sheet-down 180ms var(--ease-in-quick) both;
+  --animate-sheet-in-left: sheet-in-left var(--dur-emphasis) var(--ease-out-expo) both;
+  --animate-sheet-out-left: sheet-out-left 180ms var(--ease-in-quick) both;
 }
 
-* {
-  border-color: var(--border);
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes highlight {
+  from {
+    background-color: var(--marigold-soft);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes layer-out {
+  to {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sheet-out-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    /* No overflow clipping here on purpose: the screen check must see anything that pushes the page sideways (FR-001). */
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* A long name without spaces (a template, a phone, an e-mail) breaks rather than widening the page. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Numbers line up in tables and metrics (DESIGN.md, Type). */
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  code,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+
+  /* The ink frame scrolls quietly: a thin thumb in the frame's own colour, no white track. */
+  .scroll-ink {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-active) transparent;
+  }
+
+  /*
+   * A grid without its own columns is one column that may shrink to its container (FR-001). The grid's
+   * implicit column is `auto`, sized to its longest word, nowrap text or select, and that widened whole
+   * pages on 320 px phones. Zero specificity in the base layer: any grid-cols-* utility still wins.
+   */
+  :where(.grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Skip to the main content (WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  z-index: 100;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--ink-foreground);
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Touch (FR-009): on phones and tablets a checkbox or radio is tapped through its label, 44 px tall. */
+@media (max-width: 1023.98px) {
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .react-flow .react-flow__controls-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .react-flow .react-flow__attribution a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.5rem;
+  }
+}
+
+/* Skeleton shimmer (FR-021). */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklch, var(--muted) 55%, var(--card)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Page changes with React's <ViewTransition> (FR-018, research R7): a fade out and a short rise in.
+   Clicks pass through the transition to the live page (T057), and reduced motion swaps pages at once. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.page) {
+    animation: 140ms var(--ease-standard) both vt-fade-out;
+  }
+  ::view-transition-new(.page) {
+    animation: var(--dur-page) var(--ease-soft) both vt-rise-in;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Reduced motion (FR-020): no movement anywhere; states change at once. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* 0s, not 0.01ms: with transition-property "all" by default, any duration would give every style
+       change on every element a transition (a moving flow canvas, for one). */
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Printing (FR-012): only the content, no app frame. */
+@media print {
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  /* No motion on paper (T085): everything in its final place, sections not yet revealed included. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
 }

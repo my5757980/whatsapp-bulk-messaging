@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T031: quickstart US2 row - build a question (saved to a contact attribute) and a list in the
 // editor, answer from mock inbound (one wrong answer first), and check the answers in live chat:
@@ -39,7 +40,7 @@ test('US2: a question saves the answer to the contact and a list choice is used 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Flows US2 ${suffix}`, wabaId: `MOCK_WABA_F2${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

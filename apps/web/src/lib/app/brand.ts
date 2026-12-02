@@ -1,7 +1,10 @@
-// Feature 011 (research R1): the installed app's colours and short name.
+import { PALETTE } from '../design/palette';
 
-export const APP_THEME_COLOR = '#008b52';
-export const APP_BACKGROUND_COLOR = '#fcfcfc';
+// Feature 011 (research R1): the installed app's colours and short name. Feature 012 gives them the
+// Lagoon & Ink identity: the ink frame and the light background.
+
+export const APP_THEME_COLOR = PALETTE.ink;
+export const APP_BACKGROUND_COLOR = PALETTE.background;
 export const DEFAULT_APP_NAME = 'WhatsApp Platform';
 
 /** Home screens show about 12 characters: whole words up to that, else the name cut. */

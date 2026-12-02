@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T184: quickstart US7 row - create a key, send one template through the public API (twice with
 // the same Idempotency-Key), look up its status, and see an opted-out number refused.
@@ -16,7 +17,7 @@ test('US7: public API send, idempotency, status and opt-out refusal', async ({ p
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
 
   // A number and templates in mock-meta, then a key from the settings page.

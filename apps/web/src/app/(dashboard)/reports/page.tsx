@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageSkeleton } from '@/components/ui/skeleton';
+import { Reveal } from '@/components/motion/reveal';
+import { STAGGER_CLASS, staggerStyle } from '@/lib/design/motion';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber, titleCase } from '@/lib/format';
@@ -109,7 +112,7 @@ function CountsTable({ title, rows, testId }: { title: string; rows: Array<{ lab
 function Download({ report, range }: { report: 'overview' | 'team' | 'consent'; range: string }) {
   return (
     <Can permission="data.export">
-      <a className="text-sm font-medium underline" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
+      <a className="text-sm font-medium underline print:hidden inline-flex min-h-11 items-center lg:min-h-0" href={`/api/reports/${report}.csv?${range}`} download data-testid={`download-${report}`}>
         Download CSV
       </a>
     </Can>
@@ -118,7 +121,7 @@ function Download({ report, range }: { report: 'overview' | 'team' | 'consent'; 
 
 function OverviewTab({ range }: { range: string }) {
   const q = useQuery({ queryKey: ['reports', 'overview', range], queryFn: () => api<Overview>(`/reports/overview?${range}`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   const o = q.data!;
   return (
@@ -127,8 +130,8 @@ function OverviewTab({ range }: { range: string }) {
         <Download report="overview" range={range} />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="overview-totals">
-        {[...COLUMNS.map(([key, label]) => [label, formatNumber(o.totals[key] as number)] as const), ['Est. cost', usd(o.totals.estimatedCostUsd)] as const].map(([label, value]) => (
-          <Card key={label}>
+        {[...COLUMNS.map(([key, label]) => [label, formatNumber(o.totals[key] as number)] as const), ['Est. cost', usd(o.totals.estimatedCostUsd)] as const].map(([label, value], index) => (
+          <Card key={label} className={STAGGER_CLASS} style={staggerStyle(index)}>
             <CardContent className="pt-4">
               <div className="text-xs text-muted-foreground">{label}</div>
               <div className="text-2xl font-semibold" data-testid={`overview-${label.toLowerCase().replace(/\W+/g, '-')}`}>
@@ -138,9 +141,15 @@ function OverviewTab({ range }: { range: string }) {
           </Card>
         ))}
       </div>
-      <CountsTable title="By template category" testId="overview-categories" rows={o.byCategory.map((c) => ({ label: titleCase(c.category), c }))} />
-      <CountsTable title="By number" testId="overview-numbers" rows={o.byNumber.map((n) => ({ label: n.label, c: n }))} />
-      <CountsTable title="By day" testId="overview-days" rows={o.days.map((d) => ({ label: d.day, c: d }))} />
+      <Reveal>
+        <CountsTable title="By template category" testId="overview-categories" rows={o.byCategory.map((c) => ({ label: titleCase(c.category), c }))} />
+      </Reveal>
+      <Reveal>
+        <CountsTable title="By number" testId="overview-numbers" rows={o.byNumber.map((n) => ({ label: n.label, c: n }))} />
+      </Reveal>
+      <Reveal>
+        <CountsTable title="By day" testId="overview-days" rows={o.days.map((d) => ({ label: d.day, c: d }))} />
+      </Reveal>
       {o.failedByReason.length ? (
         <Card>
           <CardHeader>
@@ -164,7 +173,7 @@ function OverviewTab({ range }: { range: string }) {
 
 function TeamTab({ range }: { range: string }) {
   const q = useQuery({ queryKey: ['reports', 'team', range], queryFn: () => api<Team>(`/reports/team?${range}`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   return (
     <div className="grid gap-4">
@@ -212,7 +221,7 @@ function TeamTab({ range }: { range: string }) {
 function ConsentTab({ range }: { range: string }) {
   const [page, setPage] = useState(1);
   const q = useQuery({ queryKey: ['reports', 'consent', range, page], queryFn: () => api<Consent>(`/reports/consent?${range}&page=${page}&pageSize=50`) });
-  if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (q.isLoading) return <PageSkeleton />;
   if (q.error) return <p className="text-sm text-destructive">{errorMessage(q.error)}</p>;
   const c = q.data!;
   const bySource = new Map<string, { optedIn: number; optedOut: number }>();
@@ -298,10 +307,14 @@ function ReportsView() {
   return (
     <div className="grid gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Reports</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Reports</h1>
         <p className="text-sm text-muted-foreground">Campaign results, your team&apos;s work and opt-ins for the days you choose (company time zone).</p>
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      {/* On paper the days read as a sentence (T085). */}
+      <p className="hidden text-sm print:block">
+        From {from} to {to}
+      </p>
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div className="grid gap-1.5">
           <Label htmlFor="report-from">From</Label>
           <Input id="report-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -318,7 +331,7 @@ function ReportsView() {
       </div>
       {problem ? null : (
         <Tabs defaultValue="overview">
-          <TabsList>
+          <TabsList className="print:hidden">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="consent">Opt-ins</TabsTrigger>

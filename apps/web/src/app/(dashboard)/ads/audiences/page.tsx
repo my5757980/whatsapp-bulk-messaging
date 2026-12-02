@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { EmptyState } from '@/components/ui/empty-state';
 import { adsKeys, type AdAudience } from '@/lib/ads';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
@@ -52,10 +53,10 @@ function Audiences() {
   return (
     <div className="grid max-w-4xl gap-6">
       <div>
-        <Link href="/ads" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/ads" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Ads
         </Link>
-        <h1 className="text-2xl font-semibold">Audiences</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Audiences</h1>
         <p className="text-sm text-muted-foreground">
           Show ads to the company&apos;s own contacts, or to people like them. Only phone numbers are sent, as hashes; opted-out and blocked contacts are never sent. Audiences update once a day.
         </p>
@@ -81,7 +82,7 @@ function Audiences() {
           </TableBody>
         </Table>
       ) : audiences.isSuccess ? (
-        <p className="text-sm text-muted-foreground">No audiences yet.</p>
+        <EmptyState art="ads" title="No audiences yet" description="An audience sends a group of your contacts to Meta, so ads reach them or people like them." />
       ) : null}
     </div>
   );
@@ -127,7 +128,7 @@ function AudienceRow({ audience: a }: { audience: AdAudience }) {
             </span>
             <span className="grid gap-1">
               <Label htmlFor={`look-ratio-${a.id}`}>Size</Label>
-              <NativeSelect id={`look-ratio-${a.id}`} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="w-28">
+              <NativeSelect id={`look-ratio-${a.id}`} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="w-full sm:w-28">
                 {RATIOS.map((r) => (
                   <option key={r} value={r}>
                     {r}% (closest)

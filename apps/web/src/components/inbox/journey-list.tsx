@@ -141,7 +141,7 @@ export function JourneyList({ conversationId }: { conversationId: string }) {
   const journey = useQuery({ queryKey: ['journey', conversationId], queryFn: () => api<JourneyEntry[]>(`/inbox/conversations/${conversationId}/journey`) });
   return (
     <section className="mt-6" aria-label="Journey">
-      <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Journey</h4>
+      <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Journey</h4>
       <ol className="grid gap-2 border-l pl-3" data-testid="journey">
         {journey.data?.length === 0 && <li className="text-xs text-muted-foreground">Nothing yet.</li>}
         {journey.data?.map((entry, i) => (

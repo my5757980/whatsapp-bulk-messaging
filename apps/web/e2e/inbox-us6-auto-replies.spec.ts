@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T078: quickstart US6 row - with working hours that exclude now and an off-hours text, a customer
 // gets exactly one automatic reply, shown as automatic in the chat.
@@ -28,7 +29,7 @@ test('US6: one off-hours reply outside working hours', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Hours ${suffix}`, wabaId: `MOCK_WABA_H6${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

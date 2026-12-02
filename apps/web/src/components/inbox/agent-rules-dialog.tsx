@@ -86,7 +86,7 @@ export function AgentRulesDialog({ userId, name }: { userId: string; name: strin
         </ul>
         <div className="grid gap-2 border-t pt-3">
           <Label htmlFor="rule-tag">Add a tag</Label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 [&>select]:min-w-0 [&>select]:flex-1 [&>select]:basis-40">
             <NativeSelect id="rule-tag" value={tagId} onChange={(e) => setTagId(e.target.value)}>
               <option value="">Choose a tag</option>
               {tags.data?.map((t) => (
@@ -108,7 +108,7 @@ export function AgentRulesDialog({ userId, name }: { userId: string; name: strin
             </Button>
           </div>
           <Label htmlFor="rule-attr">Add an attribute value</Label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 [&>input]:min-w-0 [&>input]:flex-1 [&>input]:basis-32 [&>select]:min-w-0 [&>select]:flex-1 [&>select]:basis-32">
             <NativeSelect id="rule-attr" value={attrKey} onChange={(e) => setAttrKey(e.target.value)}>
               <option value="">Attribute</option>
               {attributes.data?.map((a) => (

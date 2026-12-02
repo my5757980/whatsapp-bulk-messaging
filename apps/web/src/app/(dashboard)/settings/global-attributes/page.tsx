@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { GLOBAL_USAGE_LABELS, globalAttributesKey, globalPlaceholder, useGlobalAttributes, type GlobalAttribute, type GlobalUsageKind } from '@/lib/global-attributes';
@@ -42,7 +44,7 @@ function GlobalAttributes() {
   const globals = useGlobalAttributes();
   const items = globals.data?.items ?? [];
   return (
-    <div className="grid max-w-3xl gap-6">
+    <div data-pattern="L" className="grid max-w-3xl gap-6">
       <div>
         <h2 className="text-lg font-semibold">Global attributes</h2>
         <p className="text-sm text-muted-foreground">
@@ -55,8 +57,10 @@ function GlobalAttributes() {
       </Can>
       <Card>
         <CardContent className="grid gap-2 p-4 text-sm">
-          {globals.isLoading ? <p className="text-muted-foreground">Loading…</p> : null}
-          {!globals.isLoading && !items.length ? <p className="text-muted-foreground">No global attributes yet.</p> : null}
+          {globals.isLoading ? <RowsSkeleton rows={3} label="Loading global attributes" className="p-0" /> : null}
+          {!globals.isLoading && !items.length ? (
+            <EmptyState art="contacts" title="No global attributes yet" description="A global attribute is one value, like your office hours, that every message can use." className="py-6" />
+          ) : null}
           {items.map((g) => (
             <GlobalAttributeRow key={g.id} attribute={g} />
           ))}
@@ -195,7 +199,7 @@ function GlobalAttributeRow({ attribute }: { attribute: GlobalAttribute }) {
             <Label htmlFor={`global-${attribute.id}-value`}>Value</Label>
             <textarea id={`global-${attribute.id}-value`} value={value} maxLength={1024} className={TEXTAREA} onChange={(e) => setValue(e.target.value)} />
           </div>
-          <span className="flex gap-2">
+          <span className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
               Save
             </Button>

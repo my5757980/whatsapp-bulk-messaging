@@ -11,6 +11,7 @@ import { TransferDialog } from '@/components/inbox/transfer-dialog';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api, ApiError } from '@/lib/api-client';
 import { OFFLINE_REASON, useOnline } from '@/lib/app/online';
 import { timeLeft, useChatDetail, useChatTimeline, useMarkRead } from '@/lib/inbox-queries';
@@ -70,7 +71,7 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
     },
   });
 
-  if (detail.isLoading) return <div className="p-4 text-sm text-muted-foreground">Loading chat…</div>;
+  if (detail.isLoading) return <RowsSkeleton rows={4} label="Loading the chat" />;
   // A chat the member may no longer see (taken by another agent, rules changed) is unavailable.
   const lostAccess = detail.error instanceof ApiError && (detail.error.status === 404 || detail.error.status === 403);
   if (!detail.data || lostAccess) {
@@ -113,7 +114,8 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
               )}
               {canClose && online && (
                 <div className="grid [&_button]:min-h-11 [&_button]:w-full">
-                  <TransferDialog chatId={chat.id} ownerId={chat.intervenedBy?.id ?? null} />
+                  {/* Like taking or closing the chat, a transfer closes the actions sheet. */}
+                  <TransferDialog chatId={chat.id} ownerId={chat.intervenedBy?.id ?? null} onDone={() => setMenuOpen(false)} />
                 </div>
               )}
               {canClose && (
@@ -143,7 +145,7 @@ export function ChatScreen({ id, meId }: { id: string; meId: string }) {
         {timeline.hasNextPage && (
           <div className="flex justify-center">
             <Button variant="ghost" className="min-h-11" onClick={() => void timeline.fetchNextPage()} disabled={timeline.isFetchingNextPage}>
-              {timeline.isFetchingNextPage ? 'Loading…' : 'Load earlier messages'}
+              {timeline.isFetchingNextPage ? 'Loading earlier messages…' : 'Load earlier messages'}
             </Button>
           </div>
         )}

@@ -1,14 +1,17 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CreditCard } from 'lucide-react';
 import { currencyExponent, toMinorUnits } from '@wbm/shared';
 import { useState, type FormEvent } from 'react';
+import { TOOL_BUTTON, TOOL_ICON, TOOL_LABEL } from '@/components/inbox/composer-tool';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { Tooltip } from '@/components/ui/tooltip';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import type { ConversationDetail } from '@/lib/inbox-types';
@@ -73,11 +76,14 @@ export function PaymentRequestDialog({ chat, variant = 'outline' }: { chat: Conv
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" size="sm" variant={variant}>
-          Request payment
-        </Button>
-      </DialogTrigger>
+      <Tooltip content="Request a payment">
+        <DialogTrigger asChild>
+          <Button type="button" size="sm" variant={variant} className={TOOL_BUTTON}>
+            <CreditCard className={TOOL_ICON} aria-hidden />
+            <span className={TOOL_LABEL}>Request payment</span>
+          </Button>
+        </DialogTrigger>
+      </Tooltip>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Request payment</DialogTitle>

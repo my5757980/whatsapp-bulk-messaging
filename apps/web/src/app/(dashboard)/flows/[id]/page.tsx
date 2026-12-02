@@ -9,6 +9,7 @@ import { RequirePermission } from '@/components/require-permission';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { flowKeys, type FlowDetail } from '@/lib/flows';
+import { PageSkeleton } from '@/components/ui/skeleton';
 
 /** Flow editor page (003 T027). */
 export default function FlowEditorPage() {
@@ -32,7 +33,7 @@ function EditorLoader() {
     refetchOnWindowFocus: false,
   });
 
-  if (flow.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (flow.isLoading) return <PageSkeleton variant="panes" label="Loading the flow" />;
   if (flow.error || !flow.data) return <p className="text-sm text-destructive">{errorMessage(flow.error)}</p>;
   return (
     <ReactFlowProvider>

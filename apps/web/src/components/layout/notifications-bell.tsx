@@ -43,7 +43,8 @@ export function NotificationsBell() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+        {/* The name repeats the badge as shown ("9+"), so what is read matches what is seen (WCAG 2.5.3). */}
+        <Button variant="ghost" size="icon" className="relative" aria-label={unread ? `Notifications, ${unread > 9 ? '9+' : unread} unread` : 'Notifications'}>
           <Bell className="h-4 w-4" />
           {unread ? (
             <span

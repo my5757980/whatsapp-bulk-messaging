@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T048: quickstart US4 row - build a condition with two rules (any may match) and a tag step in the
 // editor; one customer goes down the Yes branch, another down the No branch, and the tag lands on
@@ -41,7 +42,7 @@ test('US4: a two-rule condition and a tag step send each customer down the right
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: `Flows US4 ${suffix}`, wabaId: `MOCK_WABA_F4${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

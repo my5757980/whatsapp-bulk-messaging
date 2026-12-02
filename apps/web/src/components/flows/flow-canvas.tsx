@@ -34,13 +34,15 @@ interface FlowCanvasProps {
   onChange: GraphChange;
   /** Analytics mode: counts per step (003 US8). */
   stats?: Map<string, StepStats>;
+  /** Phones (feature 012, T040): look, zoom and tap a step; no dragging, linking or deleting on the canvas. */
+  readOnly?: boolean;
 }
 
 /**
  * React Flow canvas over the graph (003 T027): steps are nodes, branches are edges. The graph is
  * the source of truth; positions are written back when a drag ends, so a drag is one undo step.
  */
-export function FlowCanvas({ graph, problems, selectedId, onSelect, onChange, stats }: FlowCanvasProps) {
+export function FlowCanvas({ graph, problems, selectedId, onSelect, onChange, stats, readOnly = false }: FlowCanvasProps) {
   const [measured, setMeasured] = useState<Record<string, Dimensions>>({});
   const [dragging, setDragging] = useState<Record<string, XYPosition>>({});
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
@@ -146,7 +148,9 @@ export function FlowCanvas({ graph, problems, selectedId, onSelect, onChange, st
         onSelect(null);
         setSelectedEdge(null);
       }}
-      deleteKeyCode={['Backspace', 'Delete']}
+      deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
+      nodesDraggable={!readOnly}
+      nodesConnectable={!readOnly}
       fitView
       fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
       minZoom={0.2}
@@ -154,7 +158,8 @@ export function FlowCanvas({ graph, problems, selectedId, onSelect, onChange, st
     >
       <Background />
       <Controls />
-      <MiniMap pannable zoomable />
+      {/* Feature 012: only on wide screens, where it does not cover the steps. */}
+      <MiniMap pannable zoomable className="hidden wide:block" />
     </ReactFlow>
   );
 }

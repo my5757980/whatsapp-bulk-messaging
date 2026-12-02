@@ -1,10 +1,12 @@
 'use client';
 
 import { formatMinor } from '@wbm/shared';
+import { AlertTriangle, Check, CheckCheck, Clock3 } from 'lucide-react';
 import type { AiItemPayload, ChatItem, ChatItemStatus } from '@/lib/inbox-types';
 import { cn } from '@/lib/utils';
 import { ChatOrderCard } from './chat-order-card';
 import { PaymentCard } from './payment-card';
+import { HIGHLIGHT_CLASS } from '@/lib/design/motion';
 
 const mediaUrl = (id: string) => `/api/inbox/media/${id}`;
 const str = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
@@ -24,10 +26,17 @@ export function Ticks({ status }: { status: ChatItemStatus | null }) {
     READ: 'Read',
     FAILED: 'Failed',
   };
-  const symbol = status === 'QUEUED' || status === 'SENDING' ? '🕓' : status === 'SENT' ? '✓' : status === 'FAILED' ? '⚠' : '✓✓';
+  // Feature 013 (DESIGN.md "Colour"): drawn ticks, and read in the read-receipt blue.
+  const Icon = status === 'QUEUED' || status === 'SENDING' ? Clock3 : status === 'SENT' ? Check : status === 'FAILED' ? AlertTriangle : CheckCheck;
   return (
-    <span title={label[status]} aria-label={label[status]} className={cn('ml-1 text-xs', status === 'READ' && 'text-sky-600', status === 'FAILED' && 'text-destructive')}>
-      {symbol}
+    <span
+      role="img"
+      title={label[status]}
+      aria-label={label[status]}
+      data-status={status}
+      className={cn('ml-0.5 inline-flex', status === 'READ' ? 'text-read' : status === 'FAILED' ? 'text-destructive' : 'text-muted-foreground')}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden strokeWidth={status === 'READ' ? 2.5 : 2} />
     </span>
   );
 }
@@ -181,7 +190,7 @@ function Body({ item }: { item: ChatItem }) {
         <div className="grid gap-1 text-sm" data-testid="form-message">
           {str(p.header) && <p className="font-medium">{str(p.header)}</p>}
           <p className="whitespace-pre-wrap break-words">{item.text}</p>
-          <span className="rounded border bg-background px-2 py-1 text-center text-xs">📝 {str(p.cta) ?? 'Open form'}</span>
+          <span className="rounded-md border bg-background px-2 py-1 text-center text-xs">📝 {str(p.cta) ?? 'Open form'}</span>
           {str(p.formName) ? <span className="text-xs text-muted-foreground">Form {str(p.formName)}</span> : null}
         </div>
       );
@@ -267,35 +276,39 @@ function adReferral(value: unknown): { metaAdId: string; headline: string | null
   return typeof metaAdId === 'string' ? { metaAdId, headline: typeof headline === 'string' ? headline : null } : null;
 }
 
-/** One timeline entry; customer messages on the left, ours on the right. */
-export function ChatItemView({ item }: { item: ChatItem }) {
+/** One timeline entry; customer messages on the left, ours on the right, internal notes dashed. */
+export function ChatItemView({ item, fresh = false }: { item: ChatItem; fresh?: boolean }) {
   const ours = item.kind !== 'INBOUND';
+  const note = item.kind === 'NOTE';
   const referral = adReferral(item.payload?.referral);
   return (
-    <div className={cn('flex', ours ? 'justify-end' : 'justify-start')} data-testid="chat-item" data-kind={item.kind}>
+    <div className={cn('flex rounded-xl', ours ? 'justify-end' : 'justify-start', fresh && HIGHLIGHT_CLASS)} data-testid="chat-item" data-kind={item.kind} data-fresh={fresh || undefined}>
       <div
         className={cn(
-          'max-w-[78%] rounded-lg px-3 py-2 shadow-sm',
-          ours ? 'bg-emerald-50 dark:bg-emerald-950' : 'bg-card border',
-          item.kind === 'NOTE' && 'border border-dashed border-amber-400 bg-amber-50 dark:bg-amber-950',
+          'min-w-0 max-w-[min(85%,40rem)] rounded-2xl px-3 py-2 shadow-soft',
+          note
+            ? 'rounded-br-md border border-dashed border-warning bg-warning-soft'
+            : ours
+              ? 'rounded-br-md bg-primary-soft'
+              : 'rounded-bl-md border bg-card',
         )}
       >
         {referral ? (
-          <p className="mb-1 text-[11px] text-sky-700 dark:text-sky-300" data-testid="ad-referral">
+          <p className="mb-1 text-[11px] font-medium text-info-soft-foreground" data-testid="ad-referral">
             From the ad: {referral.headline ?? referral.metaAdId}
           </p>
         ) : null}
         <Body item={item} />
         <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-muted-foreground">
-          {item.kind === 'NOTE' && <span className="font-medium text-amber-700 dark:text-amber-300">Internal note ·</span>}
+          {note && <span className="font-medium text-warning-text">Internal note ·</span>}
           {item.sentBy && <span>{item.sentBy.name} ·</span>}
           {item.origin === 'AUTOMATIC' && <span>{automationName(item) ? `Automatic · ${automationName(item)} ·` : 'Automatic ·'}</span>}
           <span>{time(item.occurredAt)}</span>
-          {ours && item.kind !== 'NOTE' && <Ticks status={item.status} />}
+          {ours && !note && <Ticks status={item.status} />}
         </div>
         <AiUsed item={item} />
         {item.firstClickAt ? (
-          <p className="mt-1 text-right text-[11px] text-emerald-700 dark:text-emerald-300" data-testid="link-opened">
+          <p className="mt-1 text-right text-[11px] font-medium text-success-soft-foreground" data-testid="link-opened">
             Link opened {time(item.firstClickAt)}
           </p>
         ) : null}

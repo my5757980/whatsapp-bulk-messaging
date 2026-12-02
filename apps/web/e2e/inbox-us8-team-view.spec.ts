@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T091: quickstart US8 row - a note with a mention is never sent to the customer and the teammate
 // is alerted; the 7-day team view shows the same figures as the API.
@@ -31,7 +32,7 @@ async function inviteAgent(admin: Page, browser: Browser, name: string, suffix: 
   await member.getByLabel('Password (at least 12 characters)').fill(MEMBER_PASSWORD);
   await member.getByLabel('Repeat password').fill(MEMBER_PASSWORD);
   await member.getByRole('button', { name: 'Create my account' }).click();
-  await expect(member).toHaveURL(/\/campaigns/);
+  await expectLanded(member);
   return member;
 }
 
@@ -47,7 +48,7 @@ test('US8: notes with mentions and the team view', async ({ page, browser }) => 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const connect = await page.request.post('/api/numbers', {
     headers: await csrfHeaders(page),
     data: { label: `Notes ${suffix}`, wabaId: `MOCK_WABA_N8${suffix}`, phoneNumberId, accessToken: 'mock-token' },

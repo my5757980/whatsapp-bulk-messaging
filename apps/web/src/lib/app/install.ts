@@ -66,7 +66,8 @@ export async function promptInstall(): Promise<boolean> {
 
 /** After sign-in: the installed app and phone-sized screens open the phone app, computers the dashboard. */
 export function landingPath(input: { standalone: boolean; width: number }): string {
-  return input.standalone || input.width < PHONE_MAX_WIDTH ? '/m' : '/campaigns';
+  // Feature 012 (T071): computers and tablets open the home page.
+  return input.standalone || input.width < PHONE_MAX_WIDTH ? '/m' : '/';
 }
 
 /** The phone app's first screen: live chat for members who may use it, else the first allowed one. */

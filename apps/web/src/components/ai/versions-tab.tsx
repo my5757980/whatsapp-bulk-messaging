@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type AgentDetail, type AgentVersion } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -38,7 +39,7 @@ export function VersionsTab({ agentId, prepare, onRestored }: VersionsTabProps) 
     onError: toastError,
   });
 
-  if (versions.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (versions.isLoading) return <RowsSkeleton className="p-0" label="Loading versions" />;
   if (versions.error) return <p className="text-sm text-destructive">{errorMessage(versions.error)}</p>;
   if (!versions.data?.length) return <p className="text-sm text-muted-foreground">No versions yet. Each publish keeps one here.</p>;
 

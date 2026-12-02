@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -147,7 +148,7 @@ export function DripResultsView({ dripId }: { dripId: string }) {
                 </TableBody>
               </Table>
             ) : (
-              <p className="p-6 text-sm text-muted-foreground">{contacts.isLoading ? 'Loading…' : 'Nobody here.'}</p>
+              contacts.isLoading ? <RowsSkeleton /> : <p className="p-6 text-sm text-muted-foreground">Nobody here.</p>
             )}
             {pages > 1 ? (
               <div className="flex items-center gap-2 p-4 text-sm">

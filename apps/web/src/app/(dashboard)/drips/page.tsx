@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@/components/require-permission';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -13,10 +12,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
-import { DRIP_STATUS_LABEL, DRIP_STATUS_VARIANT, growthKeys, type DripDetail, type DripStatus, type DripSummary } from '@/lib/growth';
+import { DRIP_STATUS_LABEL, growthKeys, type DripDetail, type DripStatus, type DripSummary } from '@/lib/growth';
 import { Can } from '@/lib/permissions';
 import { queryKeys } from '@/lib/query';
 import type { WhatsAppNumber } from '@/lib/types';
@@ -39,7 +41,7 @@ function DripList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Drips</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Drips</h1>
           <p className="text-sm text-muted-foreground">Series of template messages sent to each contact with waits between them, until they finish or leave.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -81,12 +83,12 @@ function DripList() {
                 {drips.data.map((d) => (
                   <TableRow key={d.id}>
                     <TableCell>
-                      <Link href={`/drips/${d.id}`} className="font-medium hover:underline">
+                      <Link href={`/drips/${d.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {d.name}
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={DRIP_STATUS_VARIANT[d.status]}>{DRIP_STATUS_LABEL[d.status]}</Badge>
+                      <StatusBadge domain="drip" value={d.status} label={DRIP_STATUS_LABEL[d.status]} />
                     </TableCell>
                     <TableCell className="text-muted-foreground">{d.number.label}</TableCell>
                     <TableCell className="text-right">{d.steps}</TableCell>
@@ -99,7 +101,15 @@ function DripList() {
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{drips.isLoading ? 'Loading…' : 'No drips yet. Create one to send a welcome series or reminders automatically.'}</p>
+            drips.isLoading ? (
+              <RowsSkeleton label="Loading drips" />
+            ) : (
+              status ? (
+                <EmptyState variant="nothing-found" title="No drips with this status" onClearFilters={() => setStatus('')} />
+              ) : (
+                <EmptyState art="campaigns" title="No drips yet" description="Create one to send a welcome series or reminders automatically." />
+              )
+            )
           )}
         </CardContent>
       </Card>

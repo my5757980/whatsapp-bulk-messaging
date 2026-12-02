@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { AUTOMATION_STATUS_LABEL, AUTOMATION_STATUS_VARIANT, automationKeys, offsetText, type DateAutomation } from '@/lib/automations';
 import { errorMessage } from '@/lib/errors';
@@ -29,7 +31,7 @@ function AutomationList() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Automations</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Automations</h1>
           <p className="text-sm text-muted-foreground">
             Templates sent on dates stored in contact attributes, such as birthdays or renewals. Each contact gets one message per date.
           </p>
@@ -61,7 +63,7 @@ function AutomationList() {
                 {items.map((a) => (
                   <TableRow key={a.id} data-testid="automation-row">
                     <TableCell>
-                      <Link href={`/automations/${a.id}`} className="font-medium hover:underline">
+                      <Link href={`/automations/${a.id}`} className="font-medium hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {a.name}
                       </Link>
                     </TableCell>
@@ -80,7 +82,11 @@ function AutomationList() {
               </TableBody>
             </Table>
           ) : (
-            <p className="p-6 text-sm text-muted-foreground">{automations.isLoading ? 'Loading…' : 'No automations yet. Create one to greet contacts on their birthday.'}</p>
+            automations.isLoading ? (
+              <RowsSkeleton label="Loading automations" />
+            ) : (
+              <EmptyState art="flows" title="No automations yet" description="Create one to greet contacts on their birthday." />
+            )
           )}
         </CardContent>
       </Card>

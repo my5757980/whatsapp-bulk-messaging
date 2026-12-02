@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T136: quickstart US3 row - an invalid name is blocked; a marketing template with one variable
 // and a URL button goes Pending -> Approved without a manual refresh (mock-meta approves after ~10 s).
@@ -16,7 +17,7 @@ test('US3: create a template and watch it get approved', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   // A connected mock number for the account the template belongs to.
   const wabaId = `MOCK_WABA_T${suffix}`;

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -118,7 +119,7 @@ export function DripEnrolments({
           </TableBody>
         </Table>
       ) : (
-        <p className="text-sm text-muted-foreground">{enrolments.isLoading ? 'Loading…' : 'Nobody here yet.'}</p>
+        enrolments.isLoading ? <RowsSkeleton className="p-0" /> : <p className="text-sm text-muted-foreground">Nobody here yet.</p>
       )}
       {pages > 1 ? (
         <div className="flex items-center gap-2 text-sm">

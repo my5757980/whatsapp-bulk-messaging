@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { BROKEN_ISSUE_TEXT, contacts010Keys, type Segment, type SegmentPreview, type SegmentRule, type SegmentRules } from '@/lib/contacts-010';
 import { errorMessage } from '@/lib/errors';
@@ -107,16 +108,16 @@ function SegmentEditor() {
     setGroups(groups.map((grp, i) => (i === g ? { ...grp, rules: grp.rules.filter((_, j) => j !== r) } : grp)).filter((grp) => grp.rules.length > 0));
   const broken = isNew ? [] : (segment.data?.broken ?? []);
 
-  if (!isNew && segment.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!isNew && segment.isLoading) return <PageSkeleton variant="panes" label="Loading the segment" />;
   return (
-    <div className="grid gap-6">
+    <div data-pattern="P" className="grid gap-6">
       <div>
-        <Link href="/contacts/segments" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/contacts/segments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Segments
         </Link>
-        <h1 className="text-2xl font-semibold">{isNew ? 'New segment' : segment.data?.name}</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New segment' : segment.data?.name}</h1>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="grid content-start gap-4">
           <div className="grid max-w-md gap-1.5">
             <Label htmlFor="segment-name">Name</Label>
@@ -126,7 +127,7 @@ function SegmentEditor() {
             <Card key={g} data-testid={`segment-group-${g + 1}`}>
               <CardHeader className="flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">{g === 0 ? 'Contacts who match' : 'and also'}</CardTitle>
-                <NativeSelect aria-label={`Group ${g + 1} match`} className="w-32" value={group.match} onChange={(e) => setGroups(groups.map((x, i) => (i === g ? { ...x, match: e.target.value as 'all' | 'any' } : x)))}>
+                <NativeSelect aria-label={`Group ${g + 1} match`} className="w-full sm:w-32" value={group.match} onChange={(e) => setGroups(groups.map((x, i) => (i === g ? { ...x, match: e.target.value as 'all' | 'any' } : x)))}>
                   <option value="all">all of</option>
                   <option value="any">any of</option>
                 </NativeSelect>
@@ -162,7 +163,7 @@ function SegmentEditor() {
             </p>
           ) : null}
           <Can permission="campaigns.manage">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => save.mutate()} disabled={!name.trim() || !valid || save.isPending}>
                 {save.isPending ? 'Saving…' : 'Save segment'}
               </Button>
@@ -241,7 +242,7 @@ function RuleRow(props: {
   return (
     <div className="grid gap-2 rounded-md border p-3" data-testid="segment-rule">
       <div className="flex flex-wrap items-end gap-2">
-        <NativeSelect aria-label={`${label} kind`} className="w-48" value={rule.kind} onChange={(e) => onChange(START[e.target.value as SegmentRule['kind']])}>
+        <NativeSelect aria-label={`${label} kind`} className="w-full sm:w-48" value={rule.kind} onChange={(e) => onChange(START[e.target.value as SegmentRule['kind']])}>
           {KINDS.map((k) => (
             <option key={k.value} value={k.value}>
               {k.label}
@@ -250,11 +251,11 @@ function RuleRow(props: {
         </NativeSelect>
         {rule.kind === 'tag' ? (
           <>
-            <NativeSelect aria-label={`${label} has`} className="w-32" value={rule.has ? 'has' : 'not'} onChange={(e) => onChange({ ...rule, has: e.target.value === 'has' })}>
+            <NativeSelect aria-label={`${label} has`} className="w-full sm:w-32" value={rule.has ? 'has' : 'not'} onChange={(e) => onChange({ ...rule, has: e.target.value === 'has' })}>
               <option value="has">has</option>
               <option value="not">does not have</option>
             </NativeSelect>
-            <NativeSelect aria-label={`${label} tag`} className="w-48" value={rule.tag} onChange={(e) => onChange({ ...rule, tag: e.target.value })}>
+            <NativeSelect aria-label={`${label} tag`} className="w-full sm:w-48" value={rule.tag} onChange={(e) => onChange({ ...rule, tag: e.target.value })}>
               <option value="">Choose a tag</option>
               {props.tags.map((t) => (
                 <option key={t.id} value={t.name}>

@@ -22,7 +22,7 @@ export function FreeWindowBadge({ window }: { window: FreeWindowState }) {
 /** The ad a chat came from, under the chat header (feature 007 US3, FR-021). */
 export function AdReferralCard({ adChat }: { adChat: AdChat }) {
   return (
-    <div className="flex items-start gap-3 border-b bg-sky-50 px-4 py-2 text-sm dark:bg-sky-950" data-testid="ad-referral-card">
+    <div className="flex items-start gap-3 border-b bg-info-soft px-4 py-2 text-sm text-info-soft-foreground" data-testid="ad-referral-card">
       {adChat.mediaUrl ? (
         // A plain img: the picture is on Meta's CDN and changes per ad, so it is not optimised here.
         <img src={adChat.mediaUrl} alt="" className="size-12 shrink-0 rounded object-cover" referrerPolicy="no-referrer" />

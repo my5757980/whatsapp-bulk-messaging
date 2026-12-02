@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { PaymentDisplay } from '@wbm/shared';
 import { Badge } from '@/components/ui/badge';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { CHAT_ORDER_STATUS_LABEL, type ChatOrder } from '@/lib/catalog';
 import { PAYMENT_DISPLAY_LABEL, PAYMENT_DISPLAY_TONE, paymentMoney, paymentsKeys, type PaymentRequest } from '@/lib/payments';
@@ -16,8 +17,8 @@ export function ContactPayments({ contactId }: { contactId: string }) {
   const orders = query.data?.chatOrders ?? [];
   return (
     <section className="mb-4" data-testid="contact-payments">
-      <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Payments</h4>
-      {query.isLoading ? <p className="text-xs text-muted-foreground">Loading…</p> : null}
+      <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Payments</h4>
+      {query.isLoading ? <RowsSkeleton rows={1} className="p-0" label="Loading payments" /> : null}
       {query.isSuccess && requests.length === 0 ? <p className="text-xs text-muted-foreground">No payment requests yet.</p> : null}
       <ul className="grid gap-2">
         {requests.slice(0, 10).map((r) => (
@@ -33,7 +34,7 @@ export function ContactPayments({ contactId }: { contactId: string }) {
       </ul>
       {orders.length ? (
         <>
-          <h4 className="mb-2 mt-3 text-xs font-semibold uppercase text-muted-foreground">Chat orders</h4>
+          <h4 className="mb-2 mt-3 text-xs font-semibold text-muted-foreground">Chat orders</h4>
           <ul className="grid gap-2" data-testid="contact-chat-orders">
             {orders.slice(0, 10).map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-2 rounded-md border p-2">

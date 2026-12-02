@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { FlowStatusBadge } from '@/components/flows/flow-status-badge';
 import { RequirePermission } from '@/components/require-permission';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,6 +15,10 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { publishedLabel } from '@/lib/design/status';
 import { api, ApiError } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { flowKeys, type FlowDetail, type FlowSummary } from '@/lib/flows';
@@ -54,10 +57,10 @@ function FlowsList() {
   });
 
   return (
-    <div className="grid gap-6">
+    <div data-pattern="L" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Chatbot flows</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">Chatbot flows</h1>
           <p className="text-sm text-muted-foreground">
             Automatic conversations that start when a customer sends a keyword. Customers only meet published flows.
           </p>
@@ -67,11 +70,11 @@ function FlowsList() {
       <Card>
         <CardContent className="p-0">
           {flows.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton label="Loading flows" />
           ) : flows.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(flows.error)}</p>
           ) : !flows.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No flows yet. Create one to answer customers automatically.</p>
+            <EmptyState art="flows" title="No flows yet" description="Create one to answer customers automatically." />
           ) : (
             <Table>
               <TableHeader>
@@ -95,7 +98,7 @@ function FlowsList() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <FlowStatusBadge flow={flow} />
+                      <StatusBadge domain="flow" value={flow.status} label={publishedLabel(flow)} />
                       {flow.hasUnpublishedChanges && <div className="mt-1 text-xs text-muted-foreground">Changes not published yet</div>}
                     </TableCell>
                     <TableCell>

@@ -643,6 +643,44 @@ The platform installs on Android and iPhone home screens as the team's app; ther
   `wbm_phone_imports_total{result}`. The alert `WbmPushFailing` fires when more than 20% of at least
   20 push alerts fail in 15 minutes.
 
+## Design and responsiveness
+
+Feature 012 ([spec](specs/012-responsive-redesign/spec.md), [plan](specs/012-responsive-redesign/plan.md),
+[quickstart](specs/012-responsive-redesign/quickstart.md)). Every screen works from 320 px phones to
+2560 px monitors, in one identity of our own.
+
+Since feature 013 ([spec](specs/013-premium-experience/spec.md)) the look is **Relay**, documented in
+[DESIGN.md](DESIGN.md): lagoon, mist, marigold and read-receipt blue; Atkinson Hyperlegible Next with
+Bricolage Grotesque; the message journey band on the home page; layered-paper art on sign-in; GSAP (loaded
+on demand) for the few orchestrated moments. The notes below describe the 012 foundation it builds on.
+
+- **Identity (Lagoon & Ink):** colour, type, radius, shadow and motion tokens on Tailwind 4 `@theme` in
+  `apps/web/src/app/globals.css`; Inter and Plus Jakarta Sans served from the app; the logo mark next to
+  the company's name (`APP_NAME`). Components use the tokens only (`tests/design-tokens-only.test.ts`);
+  token pairs meet WCAG AA (`tests/design-contrast.test.ts`). One status map (`lib/design/status.ts`)
+  gives every status one tone and label through `StatusBadge`. *Settings → Design guide* shows it all.
+- **Layout primitives:** `AppShell` (menu, icon rail at 768–1023 px, top bar, command palette with
+  Ctrl/⌘ K), `PageHeader` (its extra actions fold into *More* on phones), `DataTable` (a table on wider
+  screens, cards on phones), `Panes` (live chat's list, chat and contact side by side or one at a time),
+  `StickyActions`, `EmptyState` and skeletons. Each route has a layout pattern
+  (`lib/design/patterns.ts`), set as `data-pattern` on `<main>`.
+- **Pictures:** original illustrations (`components/illustrations/`) for each area's empty state, the
+  sign-in panel and two key moments: a number connected, a campaign sent. They load after the page.
+- **Motion:** page changes with React's `<ViewTransition>`; staggered entrances, reveals, count-ups and
+  a 1.2 s highlight for live updates, all in CSS (no animation library). With reduced motion nothing
+  moves; on paper there is no app frame and no motion.
+- **Home page:** `/` greets the member and shows the numbers their role may see for today, 7 or 30
+  days (`GET /api/overview`), messages per day, the numbers' health, and for admins a setup guide
+  (`GET /api/overview/first-steps`). Members land on it after signing in; phones still open `/m`.
+- **Public pages:** link pages, the QR poster, the website button's defaults and the phone app share
+  the identity; link pages stay inline-only under their CSP.
+- **Proof:** the Playwright `screens` project visits every route at 11 widths with touch-size, axe,
+  reduced-motion and overflow checks, and uploads screenshots as the **screens** artifact. The
+  `web-perf` job holds each route's first-load JS within 25 KB of `main` and checks LCP, INP and CLS
+  on a throttled phone.
+- **Preview without Docker:** `npm run demo:api` serves typed sample data on port 4000 (dev only), then
+  `npm run dev -w @wbm/web`.
+
 ## Getting started
 
 Prerequisites: Node.js 26, npm 11 and Docker Desktop. The full walkthrough, including how to

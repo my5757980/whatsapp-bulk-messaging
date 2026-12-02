@@ -25,7 +25,7 @@ export function StepNode({ data, selected }: NodeProps<StepNodeType>) {
     >
       <Handle type="target" position={Position.Left} />
       <div className="flex items-center justify-between gap-2 border-b px-3 py-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{STEP_LABELS[step.type]}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{STEP_LABELS[step.type]}</span>
         <span className="flex items-center gap-1 text-xs">
           {isStart && <span className="rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground">Start</span>}
           {problems.length > 0 && (

@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -42,11 +44,11 @@ function Webhooks() {
       <Card>
         <CardContent className="p-0">
           {endpoints.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading…</p>
+            <RowsSkeleton />
           ) : endpoints.error ? (
             <p className="p-6 text-sm text-destructive">{errorMessage(endpoints.error)}</p>
           ) : !endpoints.data?.length ? (
-            <p className="p-6 text-sm text-muted-foreground">No endpoints yet.</p>
+            <EmptyState art="flows" title="No endpoints yet" description="An endpoint receives a signed message from us whenever something happens, like a new reply." />
           ) : (
             <Table>
               <TableHeader>
@@ -63,7 +65,7 @@ function Webhooks() {
                 {endpoints.data.map((e) => (
                   <TableRow key={e.id} data-testid="endpoint-row">
                     <TableCell className="font-medium">
-                      <Link href={`/settings/webhooks/${e.id}`} className="underline-offset-2 hover:underline">
+                      <Link href={`/settings/webhooks/${e.id}`} className="underline-offset-2 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {e.name}
                       </Link>
                     </TableCell>

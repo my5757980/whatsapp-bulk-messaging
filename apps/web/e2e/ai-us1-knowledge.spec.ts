@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T031: quickstart US1 row - a manager builds an agent in the editor (goal, a written answer, the
 // number), publishes it, and a customer's question is answered from the knowledge by the fake model,
@@ -41,7 +42,7 @@ test('AI US1: an agent built in the editor answers from its knowledge and collec
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   expect(
     (await page.request.post('/api/numbers', { headers, data: { label: numberLabel, wabaId: `MOCK_WABA_AI1${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),

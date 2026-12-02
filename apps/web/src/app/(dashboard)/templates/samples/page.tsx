@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { titleCase } from '@/lib/format';
@@ -51,7 +53,7 @@ function UseSampleDialog({ sample, onClose }: { sample: TemplateSample; onClose:
           <DialogDescription>A draft is made with the sample&apos;s text and examples. Change anything you like in the editor, then submit it to Meta.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
-          <div className="grid gap-1.5">
+          <div className="grid w-full gap-1.5 sm:w-auto">
             <Label htmlFor="sample-account">Account</Label>
             <NativeSelect id="sample-account" value={account} onChange={(e) => setWabaId(e.target.value)}>
               {accounts.map(([id, label]) => (
@@ -61,7 +63,7 @@ function UseSampleDialog({ sample, onClose }: { sample: TemplateSample; onClose:
               ))}
             </NativeSelect>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid w-full gap-1.5 sm:w-auto">
             <Label htmlFor="sample-name">Template name</Label>
             <Input id="sample-name" value={name} onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))} />
           </div>
@@ -95,7 +97,7 @@ function SamplesView() {
   const samples = useQuery({ queryKey: ['template-samples', query], queryFn: () => api<{ items: TemplateSample[] }>(`/template-samples${query ? `?${query}` : ''}`) });
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-6" data-pattern="L">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Sample templates</h1>
@@ -106,7 +108,7 @@ function SamplesView() {
         </Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-5">
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-industry">Industry</Label>
           <NativeSelect id="sample-industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
             <option value="">All industries</option>
@@ -117,7 +119,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-purpose">Purpose</Label>
           <NativeSelect id="sample-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)}>
             <option value="">All purposes</option>
@@ -128,7 +130,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-type">Type</Label>
           <NativeSelect id="sample-type" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">All types</option>
@@ -139,7 +141,7 @@ function SamplesView() {
             ))}
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-language">Language</Label>
           <NativeSelect id="sample-language" value={language} onChange={(e) => setLanguage(e.target.value)}>
             <option value="">All languages</option>
@@ -147,14 +149,26 @@ function SamplesView() {
             <option value="ar">Arabic</option>
           </NativeSelect>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid w-full gap-1.5 sm:w-auto">
           <Label htmlFor="sample-search">Search</Label>
           <Input id="sample-search" value={search} maxLength={100} placeholder="invoice, booking…" onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
-      {samples.isLoading ? <p className="text-sm text-muted-foreground">Loading samples…</p> : null}
+      {samples.isLoading ? <RowsSkeleton rows={3} label="Loading samples" className="p-0" /> : null}
       {samples.error ? <p className="text-sm text-destructive">{errorMessage(samples.error)}</p> : null}
-      {samples.data && !samples.data.items.length ? <p className="text-sm text-muted-foreground">No sample matches these filters.</p> : null}
+      {samples.data && !samples.data.items.length ? (
+        <EmptyState
+          variant="nothing-found"
+          title="No sample matches these filters"
+          description="Try another industry, purpose, type or language."
+          onClearFilters={() => {
+            setIndustry('');
+            setPurpose('');
+            setType('');
+            setLanguage('');
+          }}
+        />
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         {(samples.data?.items ?? []).map((s) => (
           <Card key={s.id} data-testid={`sample-${s.id}`}>

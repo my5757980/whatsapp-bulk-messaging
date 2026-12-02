@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T157: quickstart US5 row - report totals match the export, the cost uses the rate card, and
 // "Retarget -> Not read" creates a draft with the right audience.
@@ -21,7 +22,7 @@ test('US5: report, export and retarget', async ({ page }) => {
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
 
   // A finished campaign through the API (mock-meta delivers and reads after a few seconds).

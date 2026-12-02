@@ -34,15 +34,26 @@ afterAll(async () => {
   await ctx.close();
 });
 
+/**
+ * A contact with a fresh random number. Other spec files share the database, so a random number can
+ * already be taken there (uaePhone() only avoids repeats within this process): try another one.
+ */
+async function createContact(data: Omit<Prisma.ContactUncheckedCreateInput, 'phoneE164'>) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await ctx.prisma.contact.create({ data: { ...data, phoneE164: uaePhone() } });
+    } catch (error) {
+      if (attempt >= 5 || (error as { code?: string }).code !== 'P2002') throw error;
+    }
+  }
+}
+
 describe('visibility SQL agrees with the in-memory rule', () => {
   it.each(VISIBILITY_CASES)('%s', async (_label, viewer, rules, facts, expected) => {
-    const contact = await ctx.prisma.contact.create({
-      data: {
-        phoneE164: uaePhone(),
-        countryCode: 'AE',
-        attributes: facts.contactAttributes as Prisma.InputJsonValue,
-        tags: { create: facts.contactTagIds.map((tagId) => ({ tagId })) },
-      },
+    const contact = await createContact({
+      countryCode: 'AE',
+      attributes: facts.contactAttributes as Prisma.InputJsonValue,
+      tags: { create: facts.contactTagIds.map((tagId) => ({ tagId })) },
     });
     const chat = await ctx.prisma.conversation.create({
       data: {

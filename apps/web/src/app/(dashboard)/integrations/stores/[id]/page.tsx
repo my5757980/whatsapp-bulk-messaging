@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { formatDateTime, titleCase } from '@/lib/format';
@@ -63,7 +64,7 @@ function StoreView() {
     onError: toastError,
   });
 
-  if (store.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (store.isLoading) return <PageSkeleton />;
   if (store.error || !store.data) return <p className="text-sm text-destructive">{errorMessage(store.error)}</p>;
   const s = store.data;
   const live = s.status !== 'DISCONNECTED';
@@ -72,7 +73,7 @@ function StoreView() {
     <div className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <Link href="/integrations/stores" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/integrations/stores" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Stores
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +89,7 @@ function StoreView() {
         </div>
         {live ? (
           <Can permission="integrations.manage">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => sync.mutate()} disabled={sync.isPending}>
                 Sync now
               </Button>
@@ -333,7 +334,7 @@ function AutomationEditor({
             const id = `${kind}-${variable.replace(/[^A-Za-z0-9]/g, '-')}`;
             const set = (next: Source | undefined) => setMapping((m) => ({ ...m, [variable]: next }));
             return (
-              <div key={variable} data-testid={`map-${kind}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_1fr] sm:items-end">
+              <div key={variable} data-testid={`map-${kind}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_minmax(0,1fr)] sm:items-end">
                 <div className="font-mono text-sm">{`{{${parseVariableKey(variable)?.placeholder ?? variable}}}`}</div>
                 <div className="grid gap-1">
                   <Label htmlFor={`src-${id}`}>Source</Label>
@@ -513,7 +514,7 @@ function OrdersCard({ storeId }: { storeId: string }) {
                   <TableCell className="font-medium">{o.orderNumber}</TableCell>
                   <TableCell className="text-sm">
                     {o.contact ? (
-                      <Link href={`/contacts/${o.contact.id}`} className="hover:underline">
+                      <Link href={`/contacts/${o.contact.id}`} className="hover:underline inline-flex min-h-11 items-center lg:min-h-0">
                         {o.contact.name ?? o.contact.phone}
                       </Link>
                     ) : (
@@ -649,7 +650,7 @@ function CartEditor({ store, automation, results, onSaved }: { store: Store; aut
             const variables = (template?.variables ?? []).map((v) => v.key);
             return (
               <div key={index} data-testid={`cart-step-${index + 1}`} className="grid gap-2 rounded-md border p-3">
-                <div className="grid gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
                   <div className="grid gap-1">
                     <Label htmlFor={`cart-tpl-${index}`}>Reminder {index + 1} template</Label>
                     <NativeSelect id={`cart-tpl-${index}`} value={step.templateId} onChange={(e) => update(index, { templateId: e.target.value, mapping: {} })}>
@@ -676,7 +677,7 @@ function CartEditor({ store, automation, results, onSaved }: { store: Store; aut
                   const id = `cart-${index}-${variable.replace(/[^A-Za-z0-9]/g, '-')}`;
                   const set = (next: Source | undefined) => update(index, { mapping: { ...step.mapping, [variable]: next } });
                   return (
-                    <div key={variable} data-testid={`cart-map-${index + 1}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_1fr] sm:items-end">
+                    <div key={variable} data-testid={`cart-map-${index + 1}-${variable}`} className="grid gap-2 sm:grid-cols-[8rem_12rem_minmax(0,1fr)] sm:items-end">
                       <div className="font-mono text-sm">{`{{${parseVariableKey(variable)?.placeholder ?? variable}}}`}</div>
                       <div className="grid gap-1">
                         <Label htmlFor={`src-${id}`}>Source</Label>

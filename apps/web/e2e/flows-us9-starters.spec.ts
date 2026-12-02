@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T079: quickstart US9 row - create a flow from the "Lead capture" starter, accept the offer to create
 // its missing attributes, give it our own keyword, publish it and run it from a phone.
@@ -23,7 +24,7 @@ test('US9: a flow made from the Lead capture starter can be published and run', 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   expect(
     (await page.request.post('/api/numbers', { headers: await csrfHeaders(page), data: { label: `Flows US9 ${suffix}`, wabaId: `MOCK_WABA_F9${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),
   ).toBe(201);

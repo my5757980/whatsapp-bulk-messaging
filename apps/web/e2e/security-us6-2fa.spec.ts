@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { csrfHeaders, signInAsAdmin } from './growth-helpers';
+import { csrfHeaders, signInAsAdmin, expectLanded, signOutFromMenu } from './growth-helpers';
 import { totp } from './totp';
 
 // T067 (feature 010, quickstart US6 row): a member turns on two-factor sign-in with codes computed from the
@@ -21,7 +21,7 @@ async function invite(admin: Page, browser: Browser, email: string, name: string
   await member.getByLabel('Password (at least 12 characters)').fill(PASSWORD);
   await member.getByLabel('Repeat password').fill(PASSWORD);
   await member.getByRole('button', { name: 'Create my account' }).click();
-  await expect(member).toHaveURL(/\/campaigns/);
+  await expectLanded(member);
   return member;
 }
 
@@ -50,7 +50,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     await expect(member.getByTestId('two-factor-status')).toHaveText('On');
 
     // 2. Signing in again needs a code (the next step: each code works once).
-    await member.getByRole('button', { name: 'Sign out' }).click();
+    await signOutFromMenu(member);
     // Signing out ends with its own page load; going to /login before it lands would be cut off.
     await expect(member).toHaveURL(/\/login/);
     await passwordStep(member, email);
@@ -60,7 +60,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     await expect(member.getByText('That code is not right')).toBeVisible();
     await member.getByLabel('Code from your app').fill(totp(secret, 1));
     await member.getByRole('button', { name: 'Sign in' }).click();
-    await expect(member).toHaveURL(/\/campaigns/);
+    await expectLanded(member);
 
     // 3. The admin requires 2FA; a new member sets it up at sign-in.
     await page.goto('/settings/security');
@@ -71,7 +71,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     const newEmail = `tfa.new.${suffix}@company.test`;
     const newcomer = await invite(page, browser, newEmail, `Newcomer ${suffix}`);
     await expect(newcomer.getByTestId('two-factor-banner')).toBeVisible();
-    await newcomer.getByRole('button', { name: 'Sign out' }).click();
+    await signOutFromMenu(newcomer);
     await expect(newcomer).toHaveURL(/\/login/);
     await passwordStep(newcomer, newEmail);
     await newcomer.getByRole('button', { name: 'Start setup' }).click();
@@ -80,7 +80,7 @@ test('US6: two-factor sign-in, the company requirement and an admin reset', asyn
     await newcomer.getByRole('button', { name: 'Confirm' }).click();
     await expect(newcomer.getByTestId('recovery-codes').locator('li')).toHaveCount(10);
     await newcomer.getByRole('button', { name: 'I saved my codes, continue' }).click();
-    await expect(newcomer).toHaveURL(/\/campaigns/);
+    await expectLanded(newcomer);
     await expect(newcomer.getByTestId('two-factor-banner')).toHaveCount(0);
 
     // 4. The admin resets the first member, who is signed out.

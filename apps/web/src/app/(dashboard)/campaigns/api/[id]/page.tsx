@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { ApiError, api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber, titleCase } from '@/lib/format';
@@ -69,15 +70,15 @@ function ApiCampaignView() {
     },
   });
 
-  if (campaign.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (campaign.isLoading) return <PageSkeleton variant="detail" />;
   if (campaign.error || !campaign.data) return <p className="text-sm text-destructive">{errorMessage(campaign.error)}</p>;
   const c = campaign.data;
 
   return (
-    <div className="grid max-w-5xl gap-6">
+    <div data-pattern="D" className="grid max-w-5xl gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
-          <Link href="/campaigns/api" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/campaigns/api" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← API campaigns
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -327,7 +328,7 @@ function Editor({ campaign, onSaved, onProblems }: { campaign: ApiCampaign; onSa
           <fieldset className="grid gap-2">
             <legend className="text-sm font-medium">Attributes to set</legend>
             {attributes.map((row, index) => (
-              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_12rem_1fr_auto] sm:items-end">
+              <div key={index} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_minmax(0,1fr)_auto] sm:items-end">
                 <div className="grid gap-1">
                   <Label htmlFor={`ac-attr-key-${index}`}>Attribute</Label>
                   <NativeSelect
@@ -417,7 +418,7 @@ function MappingRow({
   const id = variable.replace(/[^A-Za-z0-9]/g, '-');
   const ref = parseVariableKey(variable);
   return (
-    <div data-testid={`mapping-${variable}`} className="grid gap-2 sm:grid-cols-[9rem_13rem_1fr] sm:items-end">
+    <div data-testid={`mapping-${variable}`} className="grid gap-2 sm:grid-cols-[9rem_13rem_minmax(0,1fr)] sm:items-end">
       <div className="text-sm">
         <span className="font-mono">{`{{${ref?.placeholder ?? variable}}}`}</span>
         <span className="ml-1 text-xs text-muted-foreground">{ref ? titleCase(ref.component) : ''}</span>
@@ -490,7 +491,7 @@ function ResultsCard({
           </CardDescription>
         </div>
         <Can permission="data.export">
-          <a href={`/api/api-campaigns/${id}/export`} className="text-sm font-medium underline-offset-4 hover:underline">
+          <a href={`/api/api-campaigns/${id}/export`} className="text-sm font-medium underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
             Export CSV
           </a>
         </Can>

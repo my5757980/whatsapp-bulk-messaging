@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { expectLanded } from './growth-helpers';
 
 // T069: quickstart US7 row - add a test number, change the draft after publishing, and compare what
 // the test number (the draft) and another number (the published version) receive.
@@ -32,7 +33,7 @@ test('US7: a test number gets the draft while other numbers get the published fl
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   expect(
     (await page.request.post('/api/numbers', { headers: await csrfHeaders(page), data: { label: `Flows US7 ${suffix}`, wabaId: `MOCK_WABA_F7${suffix}`, phoneNumberId, accessToken: 'mock-token' } })).status(),
   ).toBe(201);

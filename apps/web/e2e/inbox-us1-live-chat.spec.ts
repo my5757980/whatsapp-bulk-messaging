@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // T026: quickstart US1 row - a customer's message appears in Open within seconds; a member takes
 // the chat, replies, sees the ticks and closes it (specs/002-team-inbox/quickstart.md).
@@ -27,7 +28,7 @@ test('US1: receive a customer message live, take the chat, reply with ticks and 
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
 
   const connect = await page.request.post('/api/numbers', {
     headers: await csrfHeaders(page),

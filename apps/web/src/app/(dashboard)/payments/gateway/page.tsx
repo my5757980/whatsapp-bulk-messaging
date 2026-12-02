@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -43,15 +44,15 @@ function Gateway() {
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <Link href="/payments" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/payments" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Payments
         </Link>
-        <h1 className="text-2xl font-semibold">Stripe connection</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">Stripe connection</h1>
         <p className="text-sm text-muted-foreground">
           Customers pay on Stripe&apos;s own payment page; card details never reach this platform. Use a restricted key with Checkout Sessions, Webhook Endpoints and Events access.
         </p>
       </div>
-      {query.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+      {query.isLoading ? <RowsSkeleton rows={3} className="p-0" /> : null}
       {gateway && !replacing ? <ConnectionCard gateway={gateway} onReplace={() => setReplacing(true)} /> : null}
       {query.isSuccess && (!gateway || replacing) ? (
         can('integrations.manage') ? (
@@ -119,7 +120,7 @@ function KeyForm({ onDone, onCancel }: { onDone: () => void; onCancel?: () => vo
               {error}
             </p>
           ) : null}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={save.isPending || !secretKey.trim()}>
               {save.isPending ? 'Checking…' : 'Save and check'}
             </Button>
@@ -145,8 +146,8 @@ function CheckList({ checks }: { checks: GatewayCheck[] }) {
             <span className="text-sm font-medium">{GATEWAY_CHECK_LABEL[c.check]}</span>
             <Badge variant={RESULT_VARIANT[c.result]}>{RESULT_LABEL[c.result]}</Badge>
           </div>
-          <p className="text-sm">{c.detail}</p>
-          {c.fix ? <p className="text-sm text-muted-foreground">{c.fix}</p> : null}
+          <p className="text-sm [overflow-wrap:anywhere]">{c.detail}</p>
+          {c.fix ? <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{c.fix}</p> : null}
         </li>
       ))}
     </ul>
@@ -196,7 +197,7 @@ function ConnectionCard({ gateway, onReplace }: { gateway: PaymentGateway; onRep
           {check.status === 'FAILED' ? <p className="text-sm text-destructive">{check.fix ?? 'No notification arrived.'}</p> : null}
           {check.status === 'NOT_RUN' ? <p className="text-sm text-muted-foreground">Not tested yet.</p> : null}
           <p className="text-xs text-muted-foreground">
-            Notification address: <code>{gateway.webhookUrl}</code>
+            Notification address: <code className="break-all">{gateway.webhookUrl}</code>
             {gateway.endpointRegistered ? ' (registered in Stripe by the platform)' : ''}
           </p>
         </div>

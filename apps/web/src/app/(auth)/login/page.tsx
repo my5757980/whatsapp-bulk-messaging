@@ -61,20 +61,20 @@ export default function LoginPage() {
 
   if (step !== 'PASSWORD') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted p-4">
-        <Card className="w-full max-w-sm">
+      <div data-pattern="A" className="flex w-full justify-center">
+        <Card className="w-full">
           {step === 'CODE' ? <CodeStep onSignedIn={signedIn} onExpired={() => setStep('PASSWORD')} /> : <SetupStep onSignedIn={signedIn} onExpired={() => setStep('PASSWORD')} />}
         </Card>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted p-4">
-      <Card className="w-full max-w-sm">
+    <div data-pattern="A" className="flex w-full flex-col items-stretch gap-4">
+      <Card className="w-full">
         <CardHeader>
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>WhatsApp Bulk Messaging</CardDescription>
+          <h1 className="font-display text-h2 font-semibold leading-tight tracking-tight">Sign in</h1>
+          <CardDescription>Welcome back. Use the account your admin made for you.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -114,7 +114,7 @@ export default function LoginPage() {
         </CardContent>
       </Card>
       <PhoneSignInExtras />
-    </main>
+    </div>
   );
 }
 

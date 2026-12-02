@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { collectDiagnostics } from './diagnostics';
+import { expectLanded } from './growth-helpers';
 
 // 004 T073: quickstart US5 row - a manager stores a secret (shown masked) and adds an "Order status"
 // skill whose Authorization header uses it, runs the test request, and publishes. The fake model calls
@@ -44,7 +45,7 @@ test('AI US5: an API skill with a masked secret, a test request, and a failed lo
   await page.getByLabel('Email').fill(ADMIN_EMAIL);
   await page.getByLabel('Password').fill(ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/campaigns/);
+  await expectLanded(page);
   const headers = await csrfHeaders(page);
   const number = await page.request.post('/api/numbers', { headers, data: { label: `AI US5 ${suffix}`, wabaId: `MOCK_WABA_AI5${suffix}`, phoneNumberId, accessToken: 'mock-token' } });
   expect(number.status()).toBe(201);

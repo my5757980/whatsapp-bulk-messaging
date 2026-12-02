@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -25,7 +26,9 @@ import type { ChatWidget, ChatWidgetInput, ChatWidgetStats, WidgetRule } from '.
 const EMPTY: ChatWidgetInput = {
   name: '',
   numberId: '',
-  look: { colour: '#25D366', buttonText: 'Chat with us', corner: 'BOTTOM_RIGHT', offsetX: 20, offsetY: 20, radius: 24 },
+  // The platform's lagoon (feature 012); companies pick their own.
+  // tokens-ok: the customer's default button colour, saved as data.
+  look: { colour: '#0e6b66', buttonText: 'Chat with us', corner: 'BOTTOM_RIGHT', offsetX: 20, offsetY: 20, radius: 24 },
   brandName: '',
   brandImageAssetId: null,
   greeting: 'Hi! How can we help you today?',
@@ -49,7 +52,7 @@ function ScaledFrame({ srcDoc, width, height }: { srcDoc: string; width: number;
     return () => observer.disconnect();
   }, [width]);
   return (
-    <div ref={box} className="mx-auto w-full overflow-hidden rounded border" style={{ maxWidth: width, height: Math.round(height * scale) }}>
+    <div ref={box} className="mx-auto w-full overflow-hidden rounded border [contain:inline-size]" style={{ maxWidth: width, height: Math.round(height * scale) }}>
       <iframe title="Button preview" sandbox="allow-scripts" srcDoc={srcDoc} data-testid="widget-preview" style={{ width, height, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
     </div>
   );
@@ -141,10 +144,11 @@ function Designer() {
   const preview = useMemo(() => {
     if (!script.data) return null;
     const config = { hidden: false, version: 'preview', look: form.look, brandName: form.brandName || 'Your business', brandImageUrl: null, greeting: form.greeting, startUrl: 'about:blank', rules: [] };
-    return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#71717a">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+    // tokens-ok: a stand-in for the customer's own website, inside the preview frame.
+    return `<!doctype html><html><body style="margin:0;min-height:100vh;background:#f4f4f5;font-family:sans-serif"><p style="padding:16px;color:#52525b">Your website</p><script data-preview='${attr(JSON.stringify(config))}'>${script.data.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   }, [script.data, form.look, form.brandName, form.greeting]);
 
-  if (!isNew && widget.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!isNew && widget.isLoading) return <PageSkeleton />;
   if (!isNew && widget.error) return <p className="text-sm text-destructive">{errorMessage(widget.error)}</p>;
   const w = widget.data;
 
@@ -152,14 +156,14 @@ function Designer() {
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/website-button" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/website-button" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
             ← Website chat button
           </Link>
-          <h1 className="text-2xl font-semibold">{isNew ? 'New website button' : w?.name}</h1>
+          <h1 className="font-display text-h1 font-semibold tracking-tight">{isNew ? 'New website button' : w?.name}</h1>
         </div>
         {w ? (
           <Can permission="campaigns.manage">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => status.mutate(w.status === 'ACTIVE' ? 'pause' : 'resume')} disabled={status.isPending}>
                 {w.status === 'ACTIVE' ? 'Pause' : 'Show again'}
               </Button>
@@ -171,7 +175,7 @@ function Designer() {
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_26rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="grid gap-4">
           <Card>
             <CardHeader>
@@ -253,7 +257,7 @@ function Designer() {
             </CardHeader>
             <CardContent className="grid gap-3">
               {form.rules.map((rule, i) => (
-                <div key={rule.id ?? i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[9rem_1fr]" data-testid={`rule-${i + 1}`}>
+                <div key={rule.id ?? i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[9rem_minmax(0,1fr)]" data-testid={`rule-${i + 1}`}>
                   <div className="grid gap-1.5">
                     <Label htmlFor={`wb-rule-${i}-match`}>Rule {i + 1} match</Label>
                     <NativeSelect id={`wb-rule-${i}-match`} value={rule.match} onChange={(e) => setRule(i, { match: e.target.value as WidgetRule['match'] })}>

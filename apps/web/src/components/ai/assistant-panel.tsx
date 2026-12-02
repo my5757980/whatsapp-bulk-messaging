@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { aiKeys, type AssistantActionView, type AssistantDraftLink, type AssistantRequestView } from '@/lib/ai';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
@@ -43,8 +45,9 @@ export function AssistantButton() {
   return (
     <Dialog open={open} onOpenChange={(next) => setOpenOn(next ? pathname : null)}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          Assistant
+        <Button variant="outline" size="sm" className="max-sm:w-11 max-sm:px-0">
+          <Sparkles className="h-4 w-4 text-ai" aria-hidden />
+          <span className="max-sm:sr-only">Assistant</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
@@ -103,7 +106,7 @@ function AssistantPanel() {
       </form>
 
       {requests.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <RowsSkeleton rows={2} className="p-0" label="Loading" />
       ) : requests.error ? (
         <p className="text-sm text-destructive">{errorMessage(requests.error)}</p>
       ) : (requests.data ?? []).length === 0 ? (

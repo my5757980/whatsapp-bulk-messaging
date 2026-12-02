@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toaster';
+import { RowsSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatNumber } from '@/lib/format';
@@ -136,7 +137,7 @@ export function ClickResults({ campaignId }: { campaignId: string }) {
                 </TableBody>
               </Table>
             ) : (
-              <p className="text-sm text-muted-foreground">{clickers.isLoading ? 'Loading…' : 'Nobody has clicked yet.'}</p>
+              clickers.isLoading ? <RowsSkeleton rows={3} label="Loading clicks" className="p-0" /> : <p className="text-sm text-muted-foreground">Nobody has clicked yet.</p>
             )}
             {pages > 1 ? (
               <div className="flex items-center gap-2 text-sm">

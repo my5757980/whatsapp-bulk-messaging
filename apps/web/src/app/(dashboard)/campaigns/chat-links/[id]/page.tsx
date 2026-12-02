@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { PageSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api-client';
 import { errorMessage, toastError } from '@/lib/errors';
 import { flowKeys, type FlowSummary } from '@/lib/flows';
@@ -38,13 +39,13 @@ export default function ChatLinkPage() {
 function ChatLinkView() {
   const { id } = useParams<{ id: string }>();
   const link = useQuery({ queryKey: integrationsKeys.chatLink(id), queryFn: () => api<ChatLink>(`/chat-links/${id}`) });
-  if (link.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (link.isLoading) return <PageSkeleton variant="detail" />;
   if (link.error || !link.data) return <p className="text-sm text-destructive">{errorMessage(link.error)}</p>;
   const l = link.data;
   return (
-    <div className="grid gap-6">
+    <div data-pattern="D" className="grid gap-6">
       <div>
-        <Link href="/campaigns/chat-links" className="text-sm text-muted-foreground hover:underline">
+        <Link href="/campaigns/chat-links" className="inline-flex text-sm text-muted-foreground hover:underline min-h-11 min-w-11 items-center lg:min-h-0 lg:min-w-0">
           ← Chat links
         </Link>
         <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -74,7 +75,7 @@ function LinkCard({ link }: { link: ChatLink }) {
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-[12rem_1fr]">
         {/* A plain img: the QR image is an authenticated response from our own API. */}
-        <img src={qr('svg', 512)} alt={`QR code for ${link.name}`} data-testid="chat-link-qr" className="size-48 rounded-md border bg-white p-2" />
+        <img src={qr('svg', 512)} alt={`QR code for ${link.name}`} data-testid="chat-link-qr" className="size-48 rounded-md border bg-paper p-2" />
         <div className="grid content-start gap-3">
           <div className="grid gap-1">
             <Label htmlFor="cl-short">Short link</Label>
@@ -99,13 +100,13 @@ function LinkCard({ link }: { link: ChatLink }) {
             <span data-testid="chat-link-prefilled">{prefilled}</span>
           </div>
           <div className="flex flex-wrap gap-3 text-sm font-medium">
-            <a href={qr('png', 1024)} download={`chat-link-${link.id}.png`} className="underline-offset-4 hover:underline">
+            <a href={qr('png', 1024)} download={`chat-link-${link.id}.png`} className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Download PNG
             </a>
-            <a href={qr('svg', 1024)} download={`chat-link-${link.id}.svg`} className="underline-offset-4 hover:underline">
+            <a href={qr('svg', 1024)} download={`chat-link-${link.id}.svg`} className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Download SVG
             </a>
-            <Link href={`/campaigns/chat-links/${link.id}/poster`} target="_blank" className="underline-offset-4 hover:underline">
+            <Link href={`/campaigns/chat-links/${link.id}/poster`} target="_blank" className="underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
               Open the poster
             </Link>
           </div>
@@ -321,7 +322,7 @@ function ContactsCard({ id }: { id: string }) {
           <CardDescription>{formatNumber(total)} contacts. Tag them to use them as a campaign audience.</CardDescription>
         </div>
         <Can permission="data.export">
-          <a href={`/api/chat-links/${id}/contacts/export`} className="text-sm font-medium underline-offset-4 hover:underline">
+          <a href={`/api/chat-links/${id}/contacts/export`} className="text-sm font-medium underline-offset-4 hover:underline inline-flex min-h-11 items-center lg:min-h-0">
             Export CSV
           </a>
         </Can>
