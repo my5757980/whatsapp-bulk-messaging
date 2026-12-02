@@ -23,6 +23,9 @@ async function offerInstall(page: Page): Promise<void> {
 const prompted = (page: Page) => page.evaluate(() => (window as unknown as { __installPrompted?: boolean }).__installPrompted === true);
 
 test('US1: the manifest, the icons and the service worker', async ({ page }) => {
+  // The e2e web server runs `next dev`: the worker's install fetches every chunk of the phone shell, and
+  // each one may compile first, so the install can take a while on a busy runner.
+  test.setTimeout(180_000);
   const manifest = await page.request.get('/manifest.webmanifest');
   expect(manifest.ok()).toBe(true);
   const body = (await manifest.json()) as {
@@ -54,6 +57,11 @@ test('US1: the manifest, the icons and the service worker', async ({ page }) => 
   await signInOnPhone(page);
   await expect(page.getByRole('heading', { name: 'Chats' })).toBeVisible();
   await expect.poll(() => page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration('/'))), { timeout: 30_000 }).toBe(true);
+  // Registered is not yet active: the worker first caches the app shell. A reload before it is active
+  // is not controlled, so wait until it is (feature 013 round 8: the reload raced the install).
+  await expect
+    .poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration('/'))?.active)), { timeout: 60_000 })
+    .toBe(true);
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 30_000 }).toBe(true);
   await expect(page.getByRole('heading', { name: 'Chats' })).toBeVisible();
