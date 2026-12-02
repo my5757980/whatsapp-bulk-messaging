@@ -98,6 +98,14 @@ take the longest.
 
 ## C. Server and platform
 
+- [ ] **C0. One-command deploy (Ops).** On a server with Docker, as root, from a checkout of this
+  repository: `bash ops/deploy/deploy.sh <domain> "<app name>"`. It writes `ops/deploy/.env` with fresh
+  secrets the first time (C3), builds the images (C2), starts PostgreSQL 16, Redis and MinIO, runs the
+  migrations and starts the api, the worker and the web app (C1, C4) on `127.0.0.1:3101` (web) and
+  `127.0.0.1:4101` (api). Point the site's reverse proxy at the web app and add
+  `ops/deploy/openresty-locations.conf` for `/api` and `/l`. Then `bash ops/deploy/deploy.sh admin
+  <email>` creates the first admin and prints its password once. The database starts empty.
+
 - [ ] **C1. Services (Ops).**
   - PostgreSQL 16 or newer.
   - Redis 7 or newer with `maxmemory-policy noeviction` and AOF on.
